@@ -581,9 +581,9 @@ html {
 }
 
 /* A returning visitor's saved step replaces the server-rendered first question
-   (the age group) on mount. Until then (flag set by lib/funnel/resume-script, cleared by Funnel)
+   (gender) on mount. Until then (flag set by lib/funnel/resume-script, cleared by Funnel)
    it keeps its height but is not shown, announced or clickable. */
-[data-funnel-resume] section[data-step="dob"] {
+[data-funnel-resume] section[data-step="gender"] {
   visibility: hidden;
 }
 

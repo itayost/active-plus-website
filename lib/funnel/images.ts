@@ -45,8 +45,8 @@ export const reinforcement2Image = (gender: Gender) =>
   `${IMG}/${gender === "female" ? "reinforcement2-female" : "reinforcement2-male"}.webp`;
 
 /**
- * The age card's photo. The age group is the first question, before gender, so with no
- * gender yet the cards take turns, a woman then a man (index = the card's place).
+ * The age card's photo, in the visitor's gender. Should the gender be missing (a saved
+ * session from an older order), the cards take turns, a woman then a man (index = place).
  */
 export const ageImage = (gender: Gender, file: string, index = 0) => {
   const male = gender ? gender === "male" : index % 2 === 1;
@@ -77,7 +77,6 @@ export function stepImages(step: Step, answers: Answers): FunnelImage[] {
     case "gender":
       return many(SIZES.card, COPY.gender.options.map((o) => o.image));
     case "dob":
-      // The first question: with no gender yet, the cards take turns (see ageImage).
       return many(SIZES.card, COPY.ageGroup.options.map((o, i) => ageImage(gender, o.file, i)));
     case "goalReinforcement":
       return gender ? many(SIZES.screen, [goalImage(gender, answers.training_goals?.[0])]) : [];

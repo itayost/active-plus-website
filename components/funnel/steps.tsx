@@ -55,7 +55,7 @@ type Question = {
 };
 
 const QUESTIONS: Partial<Record<Step, Question>> = {
-  // Gender is known by now (age, gender, goals), so the continue is gendered like the rest.
+  // Gender is known by now (gender, age, goals), so the continue is gendered like the rest.
   goals: { key: "training_goals", ...COPY.goals, asList: true },
   desiredFeeling: { key: "desired_feeling", ...COPY.desiredFeeling },
   memoryForgetfulness: { key: "memory_forgetfulness", ...COPY.memoryForgetfulness },

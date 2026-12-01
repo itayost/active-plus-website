@@ -13,12 +13,12 @@ function walk(answers: Answers): Step[] {
 
 /**
  * The one deliberate difference from the apps (owner, 2026-12-01): the website asks
- * age, gender, goals where the apps ask goals, gender, age. The rest is the same.
+ * gender, age, goals where the apps ask goals, gender, age. The rest is the same.
  */
 function webOrder(appSequence: readonly string[]): string[] {
   const opening = ["goals", "gender", "dob"];
   expect(appSequence.slice(0, 3)).toEqual(opening);
-  return ["dob", "gender", "goals", ...appSequence.slice(3)];
+  return ["gender", "dob", "goals", ...appSequence.slice(3)];
 }
 
 describe("routing parity with the app's orchestrator fixtures", () => {
@@ -65,11 +65,11 @@ describe("branch hygiene", () => {
     cleanOffBranch(a);
     expect(a.standing_stability).toBe("seated");
   });
-  it("clears history on entering the age group (the first question) only", () => {
-    expect(firstStep()).toBe("dob");
-    expect(clearsHistory("dob")).toBe(true);
+  it("clears history on entering gender (the first question) only", () => {
+    expect(firstStep()).toBe("gender");
+    expect(clearsHistory("gender")).toBe(true);
+    expect(clearsHistory("dob")).toBe(false);
     expect(clearsHistory("goals")).toBe(false);
-    expect(clearsHistory("gender")).toBe(false);
   });
 });
 

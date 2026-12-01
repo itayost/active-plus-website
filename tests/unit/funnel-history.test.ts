@@ -12,9 +12,9 @@ const THROUGH_MEMORY: Answers = {
 const THROUGH_LEVEL: Answers = { ...THROUGH_MEMORY, functionality_level: "balance_issues" };
 
 describe("resumeStep", () => {
-  it("starts at the age question when nothing was saved (the entry screen is gone)", () => {
-    expect(resumeStep(null, {})).toBe("dob");
-    expect(resumeStep("welcome2", { gender: "male" })).toBe("dob");
+  it("starts at the gender question when nothing was saved (the entry screen is gone)", () => {
+    expect(resumeStep(null, {})).toBe("gender");
+    expect(resumeStep("welcome2", { gender: "male" })).toBe("gender");
   });
   it("resumes on the saved step when every earlier answer is present", () => {
     expect(resumeStep("levelPreview", THROUGH_MEMORY)).toBe("levelPreview");
@@ -24,6 +24,7 @@ describe("resumeStep", () => {
     expect(resumeStep("frequency", { training_goals: ["strength"], gender: "male" })).toBe("dob");
     expect(resumeStep("frequency", { age_group: "60_69", gender: "male" })).toBe("goals");
     expect(resumeStep("frequency", { age_group: "60_69" })).toBe("gender");
+    expect(resumeStep("frequency", { gender: "female" })).toBe("dob");
   });
   it("sends a visitor saved on a chair question (before 2026-11-25) to the training preference", () => {
     expect(resumeStep("standingComfort", { ...THROUGH_MEMORY, chair_rise_capability: "with_handles" })).toBe("levelPreview");
@@ -43,13 +44,13 @@ describe("resumeStep", () => {
 });
 
 describe("restoreHistory", () => {
-  it("is empty on welcome2 and the age question (the first question clears history)", () => {
+  it("is empty on welcome2 and the gender question (the first question clears history)", () => {
     expect(restoreHistory("welcome2", {})).toEqual([]);
-    expect(restoreHistory("dob", {})).toEqual([]);
+    expect(restoreHistory("gender", {})).toEqual([]);
   });
   it("rebuilds the route walked so far", () => {
     expect(restoreHistory("levelPreview", THROUGH_MEMORY)).toEqual([
-      "dob", "gender", "goals", "goalReinforcement", "desiredFeeling", "memoryForgetfulness",
+      "gender", "dob", "goals", "goalReinforcement", "desiredFeeling", "memoryForgetfulness",
     ]);
   });
   it("leaves the plan-building loader out, so back from time reaches bodyAreas", () => {
