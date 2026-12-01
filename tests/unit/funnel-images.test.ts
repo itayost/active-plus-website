@@ -23,6 +23,12 @@ describe("stepImages", () => {
     ]);
   });
 
+  it("alternates a woman and a man on the age cards while the gender is unknown", () => {
+    const list = srcs(stepImages("dob", {}));
+    expect(list).toHaveLength(5);
+    expect(list.map((s) => (s.includes("/age-male-") ? "m" : "f")).join("")).toBe("fmfmf");
+  });
+
   it("has no images on a plain question", () => {
     expect(stepImages("frequency", { gender: "female" })).toEqual([]);
   });
@@ -30,17 +36,17 @@ describe("stepImages", () => {
 
 describe("upcomingImages", () => {
   it("warms the gender portraits from the first question", () => {
-    expect(srcs(upcomingImages("goals", {}))).toContain("/img/funnel/app/gender-male.webp");
+    expect(srcs(upcomingImages("dob", {}))).toContain("/img/funnel/app/gender-male.webp");
   });
 
-  it("warms the goal photo while the age question is open", () => {
-    expect(srcs(upcomingImages("dob", { gender: "female", training_goals: ["strength"] }))).toContain(
+  it("warms the goal photo while the goals question is open", () => {
+    expect(srcs(upcomingImages("goals", { gender: "female", training_goals: ["strength"] }))).toContain(
       "/img/funnel/app/goal-female-walk.webp",
     );
   });
 
   it("skips the large photos while the gender is unknown, so nothing is fetched for the wrong one", () => {
-    expect(srcs(upcomingImages("gender", {})).some((s) => s.includes("goal-") || s.includes("reinforcement2"))).toBe(false);
+    expect(srcs(upcomingImages("dob", {})).some((s) => s.includes("goal-") || s.includes("reinforcement2"))).toBe(false);
   });
 
   it("warms the training preference's photos and reinforcement2 from the memory question", () => {

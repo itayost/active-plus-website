@@ -55,7 +55,8 @@ type Question = {
 };
 
 const QUESTIONS: Partial<Record<Step, Question>> = {
-  goals: { key: "training_goals", ...COPY.goals, cta: COPY.common.next, asList: true },
+  // Gender is known by now (age, gender, goals), so the continue is gendered like the rest.
+  goals: { key: "training_goals", ...COPY.goals, asList: true },
   desiredFeeling: { key: "desired_feeling", ...COPY.desiredFeeling },
   memoryForgetfulness: { key: "memory_forgetfulness", ...COPY.memoryForgetfulness },
   chairRise: { key: "chair_rise_capability", ...COPY.chairRise },
@@ -163,7 +164,7 @@ function GenderStep({ state, actions }: { state: FunnelState; actions: StepActio
 }
 
 function AgeGroupStep({ state, actions }: { state: FunnelState; actions: StepActions }) {
-  const options = COPY.ageGroup.options.map((o) => ({ value: o.value, label: o.label, image: ageImage(state.answers.gender, o.file) }));
+  const options = COPY.ageGroup.options.map((o, i) => ({ value: o.value, label: o.label, image: ageImage(state.answers.gender, o.file, i) }));
   const ageGroup = state.draft.age_group;
   return (
     <>
