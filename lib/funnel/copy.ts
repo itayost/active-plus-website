@@ -34,7 +34,7 @@ export const COPY_KEYS = [
 export const COPY = {
   /** The apps' entry screen (PetichaView): full photo, wordmark, one button. */
   welcome2: {
-    title: "לבנות כוח, להרגיש מעולה",
+    title: "תוכנית בהתאמה אישית לאימון וחיזוק הגוף",
     body: "רק 10 דקות ביום, מכל מקום ובקצב שלך.",
     cta: "מתחילים!",
   },
