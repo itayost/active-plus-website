@@ -17,10 +17,10 @@ export const HOME_META = {
   description: "רק 10 דקות ביום כדי לשמור על גוף חזק ובריא ויכולות ריכוז וחשיבה.",
 };
 
-/** Hero copy. The title is the apps' opening line (owner, 2026-12-01: "לבנות כוח, להרגיש מעולה"). */
+/** Hero copy. Says what it is, strength only (owner, 2026-12-01: "תוכנית בהתאמה אישית"; no "חדות המחשבה" for now). */
 export const HERO = {
-  titleLead: "לבנות כוח,",
-  titleAccent: "להרגיש מעולה",
+  titleLead: "תוכנית בהתאמה אישית",
+  titleAccent: "לאימון וחיזוק הגוף",
   sub: "רק 10 דקות ביום מהבית ובקצב שלך",
   cta: "לתוכנית אישית לחצו כאן",
   /** Hero photo: two older adults exercising together in a living room (owner, 2026-11-25; licensed Adobe Stock 578328891). Replaced the family photo of 2026-10-16. */

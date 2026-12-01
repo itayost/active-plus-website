@@ -29,8 +29,8 @@ describe("home content", () => {
     for (const c of WORLD.cards) expect(c.body.length).toBeGreaterThan(10);
   });
   it("has the hero copy, the program heading and both CTA labels", () => {
-    expect(HERO.titleLead).toBe("לבנות כוח,");
-    expect(HERO.titleAccent).toBe("להרגיש מעולה");
+    expect(HERO.titleLead).toBe("תוכנית בהתאמה אישית");
+    expect(HERO.titleAccent).toBe("לאימון וחיזוק הגוף");
     expect(HERO.sub).toBe("רק 10 דקות ביום מהבית ובקצב שלך");
     expect(HERO.cta).toBe("לתוכנית אישית לחצו כאן");
     expect(PROGRAM_HEADING).toBe("מעטפת מקצועית במיוחד בשבילכם");
