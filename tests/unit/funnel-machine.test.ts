@@ -23,13 +23,13 @@ const at = (step: FunnelState["step"], history: FunnelState["step"][], answers: 
 });
 
 describe("funnel machine", () => {
-  it("starts on the goals question with nothing behind it", () => {
-    expect(initialState()).toMatchObject({ step: "goals", history: [], answers: {} });
+  it("starts on the gender question with nothing behind it", () => {
+    expect(initialState()).toMatchObject({ step: "gender", history: [], answers: {} });
   });
 
-  it("entering goals (the first question) clears the back history", () => {
+  it("entering the gender question (the first question) clears the back history", () => {
     const next = advance(at("welcome2", ["frequency"], {}));
-    expect(next.step).toBe("goals");
+    expect(next.step).toBe("gender");
     expect(next.history).toEqual([]);
   });
 

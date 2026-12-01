@@ -17,10 +17,10 @@ export const HOME_META = {
   description: "רק 10 דקות ביום כדי לשמור על גוף חזק ובריא ויכולות ריכוז וחשיבה.",
 };
 
-/** Hero copy, verbatim from the handoff prototype. */
+/** Hero copy. Says what it is, strength only (owner, 2026-12-01: "תוכנית בהתאמה אישית"; no "חדות המחשבה" for now). */
 export const HERO = {
-  titleLead: "תוכנית אישית",
-  titleAccent: "לאימון וחיזוק הגוף וחדות המחשבה",
+  titleLead: "תוכנית בהתאמה אישית",
+  titleAccent: "לאימון וחיזוק הגוף",
   sub: "רק 10 דקות ביום מהבית ובקצב שלך",
   cta: "לתוכנית אישית לחצו כאן",
   /** Hero photo: two older adults exercising together in a living room (owner, 2026-11-25; licensed Adobe Stock 578328891). Replaced the family photo of 2026-10-16. */

@@ -11,10 +11,20 @@ function walk(answers: Answers): Step[] {
   return seq;
 }
 
+/**
+ * The one deliberate difference from the apps (owner, 2026-12-01): the website asks
+ * gender, age, goals where the apps ask goals, gender, age. The rest is the same.
+ */
+function webOrder(appSequence: readonly string[]): string[] {
+  const opening = ["goals", "gender", "dob"];
+  expect(appSequence.slice(0, 3)).toEqual(opening);
+  return ["gender", "dob", "goals", ...appSequence.slice(3)];
+}
+
 describe("routing parity with the app's orchestrator fixtures", () => {
   for (const s of fixtures.scenarios.filter((x) => x.registerEvent === "standard")) {
     it(s.name, () => {
-      expect(walk(s.initialAnswers as Answers)).toEqual(s.expectedSequence);
+      expect(walk(s.initialAnswers as Answers)).toEqual(webOrder(s.expectedSequence));
     });
   }
 });
@@ -55,9 +65,11 @@ describe("branch hygiene", () => {
     cleanOffBranch(a);
     expect(a.standing_stability).toBe("seated");
   });
-  it("clears history on entering goals (the first question) only", () => {
-    expect(clearsHistory("goals")).toBe(true);
-    expect(clearsHistory("gender")).toBe(false);
+  it("clears history on entering gender (the first question) only", () => {
+    expect(firstStep()).toBe("gender");
+    expect(clearsHistory("gender")).toBe(true);
+    expect(clearsHistory("dob")).toBe(false);
+    expect(clearsHistory("goals")).toBe(false);
   });
 });
 

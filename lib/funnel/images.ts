@@ -44,7 +44,14 @@ export function goalImage(gender: Gender, goal: string | undefined): string {
 export const reinforcement2Image = (gender: Gender) =>
   `${IMG}/${gender === "female" ? "reinforcement2-female" : "reinforcement2-male"}.webp`;
 
-export const ageImage = (gender: Gender, file: string) => `${IMG}/age-${gender === "male" ? "male" : "female"}-${file}.webp`;
+/**
+ * The age card's photo, in the visitor's gender. Should the gender be missing (a saved
+ * session from an older order), the cards take turns, a woman then a man (index = place).
+ */
+export const ageImage = (gender: Gender, file: string, index = 0) => {
+  const male = gender ? gender === "male" : index % 2 === 1;
+  return `${IMG}/age-${male ? "male" : "female"}-${file}.webp`;
+};
 
 const BODY_MODEL = {
   // mask: the solid outline the red marks are clipped to (scripts/build-body-masks.mjs).
@@ -58,9 +65,9 @@ export const bodyModel = (gender: Gender) => BODY_MODEL[gender === "female" ? "f
 const many = (sizes: string, srcs: readonly string[]): FunnelImage[] => srcs.map((src) => ({ src, sizes }));
 
 /**
- * The photos a step shows. With the gender still unknown, the small age cards
- * of both sets are listed and the large gendered photos are not: they would
- * fetch a screen-sized photo for the wrong person.
+ * The photos a step shows. With the gender still unknown, the age cards are the
+ * ones the screen shows (taking turns, see ageImage) and the large gendered photos
+ * are not listed: they would fetch a screen-sized photo for the wrong person.
  */
 export function stepImages(step: Step, answers: Answers): FunnelImage[] {
   const gender = answers.gender;
@@ -69,10 +76,8 @@ export function stepImages(step: Step, answers: Answers): FunnelImage[] {
       return many(SIZES.screen, [HERO]);
     case "gender":
       return many(SIZES.card, COPY.gender.options.map((o) => o.image));
-    case "dob": {
-      const sets: Gender[] = gender ? [gender] : ["female", "male"];
-      return many(SIZES.card, sets.flatMap((g) => COPY.ageGroup.options.map((o) => ageImage(g, o.file))));
-    }
+    case "dob":
+      return many(SIZES.card, COPY.ageGroup.options.map((o, i) => ageImage(gender, o.file, i)));
     case "goalReinforcement":
       return gender ? many(SIZES.screen, [goalImage(gender, answers.training_goals?.[0])]) : [];
     case "levelPreview":

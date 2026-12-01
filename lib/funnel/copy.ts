@@ -34,14 +34,15 @@ export const COPY_KEYS = [
 export const COPY = {
   /** The apps' entry screen (PetichaView): full photo, wordmark, one button. */
   welcome2: {
-    title: "תוכנית אישית לאימון וחיזוק הגוף וחדות המחשבה",
+    title: "תוכנית בהתאמה אישית לאימון וחיזוק הגוף",
     body: "רק 10 דקות ביום, מכל מקום ובקצב שלך.",
     cta: "מתחילים!",
   },
   /** The goals question's photo version, tested against the list (lib/funnel/goals-variant). */
   goalsPhoto: {
     title: "מה הכי חשוב לך עכשיו?",
-    subtitle: "בחירה אחת, ונבנה לך תוכנית סביבה",
+    // The first line says who it is for (owner, 2026-12-01: "תכתוב אימון מותאם אישית").
+    subtitle: "אימון מותאם אישית.\nבחירה אחת, ונבנה לך תוכנית סביבה",
     note: "אפשר לשנות את הבחירה גם אחר כך.",
     options: [
       { value: "strength", label: "לחזק את השרירים", image: "/img/v2/hero-home-lunge.webp" },
@@ -59,6 +60,7 @@ export const COPY = {
   goals: {
     // Non-breaking spaces: the only break, when one is needed, is before "שלך?" (as in the apps).
     title: "מה\u00A0המטרה\u00A0העיקרית שלך?",
+    subtitle: "אימון מותאם אישית.\nבחירה אחת, ונבנה לך תוכנית סביבה",
     options: [
       { value: "strength", label: "לחזק את השרירים", icon: "dumbbell" },
       { value: "weight_loss", label: "לרדת במשקל", icon: "scale" },

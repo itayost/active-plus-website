@@ -23,18 +23,24 @@ describe("stepImages", () => {
     ]);
   });
 
+  it("alternates a woman and a man on the age cards if the gender is missing", () => {
+    const list = srcs(stepImages("dob", {}));
+    expect(list).toHaveLength(5);
+    expect(list.map((s) => (s.includes("/age-male-") ? "m" : "f")).join("")).toBe("fmfmf");
+  });
+
   it("has no images on a plain question", () => {
     expect(stepImages("frequency", { gender: "female" })).toEqual([]);
   });
 });
 
 describe("upcomingImages", () => {
-  it("warms the gender portraits from the first question", () => {
-    expect(srcs(upcomingImages("goals", {}))).toContain("/img/funnel/app/gender-male.webp");
+  it("warms the chosen gender's age photos from the first question", () => {
+    expect(srcs(upcomingImages("gender", { gender: "male" }))).toContain("/img/funnel/app/age-male-60-69.webp");
   });
 
-  it("warms the goal photo while the age question is open", () => {
-    expect(srcs(upcomingImages("dob", { gender: "female", training_goals: ["strength"] }))).toContain(
+  it("warms the goal photo while the goals question is open", () => {
+    expect(srcs(upcomingImages("goals", { gender: "female", training_goals: ["strength"] }))).toContain(
       "/img/funnel/app/goal-female-walk.webp",
     );
   });

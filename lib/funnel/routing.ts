@@ -2,8 +2,12 @@ import type { Answers, Step } from "./types";
 
 const onHandlesBranch = (a: Answers) => a.chair_rise_capability === "with_handles";
 
-/** The first question, as in the apps. welcome2 is the website's entry screen before it. */
-export const firstStep = (): Step => "goals";
+/**
+ * The first question. The website opens on gender, then the age group, then goals
+ * (owner, 2026-12-01: most visitors left on the goals question when it came first);
+ * the apps still open on goals. welcome2 is the old entry screen before it.
+ */
+export const firstStep = (): Step => "gender";
 
 /**
  * Mirrors FunnelOrchestrator.nextStep (iOS / Android) for the web's standard (OTP) path.
@@ -13,12 +17,12 @@ export const firstStep = (): Step => "goals";
 export function nextStep(step: Step, answers: Answers): Step | null {
   switch (step) {
     case "welcome2":
-      return "goals";
-    case "goals":
       return "gender";
     case "gender":
       return "dob";
     case "dob":
+      return "goals";
+    case "goals":
       return "goalReinforcement";
     case "goalReinforcement":
       return "desiredFeeling";
@@ -75,7 +79,7 @@ export type Indicator = { index: number; total: number; label: string };
 function sections(answers: Answers): Step[][] {
   void answers;
   return [
-    ["goals", "gender", "dob"],
+    ["gender", "dob", "goals"],
     ["desiredFeeling", "memoryForgetfulness", "levelPreview"],
     ["sedentaryLifestyle", "frequency", "bodyAreas"],
   ];
@@ -91,8 +95,8 @@ export function indicator(step: Step, answers: Answers): Indicator | null {
   return null;
 }
 
-/** goals is the first question: nothing before it may be returned to. */
-export const clearsHistory = (step: Step) => step === "goals";
+/** Gender is the first question: nothing before it may be returned to. */
+export const clearsHistory = (step: Step) => step === firstStep();
 
 /** Remove the follow-up answer that belongs to the branch the user is no longer on. */
 export function cleanOffBranch(answers: Answers): Answers {
