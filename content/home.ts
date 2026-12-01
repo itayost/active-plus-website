@@ -13,8 +13,8 @@ export type Testimonial = {
  * (issue #16), spacing and final period included. The root layout's defaults.
  */
 export const HOME_META = {
-  title: "פעילים+ | אפליקציה לאימון הגוף וחדות המחשבה",
-  description: "רק 10 דקות ביום כדי לשמור על גוף חזק ובריא ויכולות ריכוז וחשיבה.",
+  title: "פעילים+ | תוכנית בהתאמה אישית לאימון וחיזוק הגוף",
+  description: "רק 10 דקות ביום מהבית ובקצב שלך, לגוף חזק ובריא.",
 };
 
 /** Hero copy. Says what it is, strength only (owner, 2026-12-01: "תוכנית בהתאמה אישית"; no "חדות המחשבה" for now). */
