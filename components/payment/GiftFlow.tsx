@@ -108,34 +108,32 @@ export default function GiftFlow({ previewClaimed = false }: Props) {
           </div>
         ) : (
           <>
+            {/* Centred in the space above the button, so the screen never looks empty (owner, 2026-12-01). */}
+            <div className="my-auto flex flex-col pt-2">
             <h1 id="payment-heading" className="text-center font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
               {name ? <span className="text-[#1F6B3D]">{name},</span> : null} {name ? G.headingLead : G.headingLeadPlain}{" "}
               <span className="whitespace-nowrap">{G.headingGift}</span>
             </h1>
 
-            <p className="mx-auto mt-4 inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full bg-white/80 px-3.5 py-2 text-[0.9375rem] font-bold text-ink-soft shadow-[0_2px_10px_rgb(31_107_61/0.08)]">
-              <GiftIcon className="h-5 w-5 text-[#C98A12]" />
-              {G.lede}
-            </p>
-
-            <div className="mx-auto mt-4 w-[min(100%,236px)] overflow-hidden rounded-2xl shadow-[0_6px_18px_rgb(0_0_0/0.08)]">
+            <div className="mx-auto mt-6 w-[min(100%,330px,max(180px,calc((100dvh_-_460px)*1.22)))] overflow-hidden rounded-3xl shadow-[0_10px_28px_rgb(0_0_0/0.10)]">
               <div className="relative aspect-[27/22] w-full">
-                <Image src={picture.image} alt={picture.alt} fill priority sizes="236px" className="object-cover" />
+                <Image src={picture.image} alt={picture.alt} fill priority sizes="330px" className="object-cover" />
               </div>
             </div>
 
             {/* One quiet colour for what is inside (owner, 2026-11-25: too many colours made it hard to see
                 what to tap): the gold button is the only colour that calls. */}
-            <ul className="mx-auto mt-5 grid w-fit grid-cols-2 gap-x-6 gap-y-3">
+            <ul className="mx-auto mt-7 grid w-fit grid-cols-2 gap-x-7 gap-y-4">
               {HIGHLIGHTS.map(({ text }) => (
-                <li key={text} className="flex items-center gap-2 whitespace-nowrap text-[1.0625rem] font-bold text-ink">
+                <li key={text} className="flex items-center gap-2 whitespace-nowrap text-[1.1875rem] font-bold text-ink">
                   <CheckIcon className="h-5 w-5 shrink-0 text-[#1F6B3D]" />
                   {text}
                 </li>
               ))}
             </ul>
+            </div>
 
-            <div className="mt-auto pt-5">
+            <div className="pt-6">
               {/* Gold on the one decisive tap (owner, 2026-11-25): the gift stands out from the green
                   of the pages around it, with the same shape and size as their button. */}
               <button
