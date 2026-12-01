@@ -44,8 +44,8 @@ describe("home content", () => {
     }
   });
   it("has the client's Google title and description, verbatim", () => {
-    expect(HOME_META.title).toBe("פעילים + | פלטפורמה לאימון הגוף וחדות המחשבה.");
-    expect(HOME_META.description).toBe("רק 10 דקות ביום כדי לשמור על גוף חזק ובריא ויכולות ריכוז וחשיבה.");
+    expect(HOME_META.title).toBe("פעילים+ | תוכנית בהתאמה אישית לאימון וחיזוק הגוף");
+    expect(HOME_META.description).toBe("רק 10 דקות ביום מהבית ובקצב שלך, לגוף חזק ובריא.");
   });
   it("has the bottom-half headings", () => {
     expect(TESTIMONIALS_HEADING).toBe("מה אומרים הלקוחות שלנו");
