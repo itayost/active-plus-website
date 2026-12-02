@@ -151,14 +151,9 @@ function GenderStep({ state, actions }: { state: FunnelState; actions: StepActio
         value={gender}
         aspect="portrait"
         onChoose={(value) => actions.setDraft({ gender: value as Gender })}
+        onSettled={(value) => actions.answer({ gender: value as Gender })}
       />
       <FootNote text={COPY.common.trust} lock />
-      <ContinueButton
-        pinned
-        label={continueLabel(gender ?? state.answers.gender)}
-        disabled={!gender}
-        onClick={() => gender && actions.answer({ gender })}
-      />
     </>
   );
 }
@@ -175,14 +170,9 @@ function AgeGroupStep({ state, actions }: { state: FunnelState; actions: StepAct
         value={ageGroup}
         aspect="landscape"
         onChoose={(age_group) => actions.setDraft({ age_group })}
+        onSettled={(age_group) => actions.answer({ age_group })}
       />
       <FootNote text={COPY.common.trust} lock />
-      <ContinueButton
-        pinned
-        label={continueLabel(state.answers.gender)}
-        disabled={!ageGroup}
-        onClick={() => ageGroup && actions.answer({ age_group: ageGroup })}
-      />
     </>
   );
 }
@@ -230,7 +220,7 @@ export function renderStep(state: FunnelState, actions: StepActions, sessionId: 
     case "bodyAreas":
       return <BodyAreasStep state={state} actions={actions} />;
     case "planBuilding":
-      return <PlanBuilding painAreas={answers.pain_areas} onDone={actions.advance} />;
+      return <PlanBuilding painAreas={answers.pain_areas} gender={gender} onDone={actions.advance} />;
     case "time":
       return (
         <TimeStep

@@ -58,8 +58,8 @@ export const COPY = {
     trust: "המידע שלך בטוח ומאובטח",
   },
   goals: {
-    // Non-breaking spaces: the only break, when one is needed, is before "שלך?" (as in the apps).
-    title: "מה\u00A0המטרה\u00A0העיקרית שלך?",
+    // Owner, 2026-12-02 (was "מה המטרה העיקרית שלך?"). One break at most, before "להשיג?" (as in the apps).
+    title: "מה\u00A0הכי\u00A0חשוב\u00A0לך להשיג?",
     subtitle: "אימון מותאם אישית.\nבחירה אחת, ונבנה לך תוכנית סביבה",
     options: [
       { value: "strength", label: "לחזק את השרירים", icon: "dumbbell" },
@@ -234,6 +234,13 @@ export const COPY = {
       knees: "הברך",
       ankle: "הקרסול",
     } as Readonly<Record<string, string>>,
+    /** A man reads a man's review; both are real Google reviews, word for word (owner, 2026-12-02). */
+    reviewMale: {
+      name: "אדם לרר",
+      source: "Google",
+      stars: "5 כוכבים",
+      text: "אפליקציה מצוינת. השילוב של תנועה עם שאלות וחשיבה תוך כדי הופך את האימון למעניין ומאתגר. מרגישים שעובדים גם על הגוף וגם על הראש.",
+    },
     review: {
       name: "אורלי אזולאי",
       source: "Google",
