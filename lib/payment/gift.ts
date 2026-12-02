@@ -42,6 +42,48 @@ export const GIFT_COPY = {
   },
 } as const;
 
+/**
+ * The free taster workout (owner, 2026-12-02): download the app, one short workout as a gift, and the
+ * payment is asked in the app after it. Same screen as the gift; nothing is claimed on the server.
+ */
+export const TASTER_COPY = {
+  ...GIFT_COPY,
+  headingLead: "האימון שלך",
+  headingLeadPlain: "האימון שלך",
+  headingGift: "מחכה לך באפליקציה",
+  highlights: ["תוכנית מותאמת אישית", "רק 10 דקות ביום, מהבית ומכל מקום"],
+  /** The third line: what the visitor gets from the goal they chose (owner, 2026-12-02). */
+  goalBenefit: {
+    strength: "מחזקים את השרירים",
+    weight_loss: "שורפים קלוריות ויורדים במשקל",
+    cognition: "מחדדים ריכוז ומחזקים את הגוף",
+    flexibility_balance: "משפרים גמישות ושיווי משקל",
+  } as Record<string, string>,
+  cta: "לאימון שלי",
+  underCta: "",
+  claiming: "רגע, מכינים לך את האימון",
+  verifyLead: "רגע לפני האימון: מאמתים את מספר הטלפון",
+  claimed: {
+    ...GIFT_COPY.claimed,
+    title: "האימון שלך",
+    titleGift: "מחכה לך באפליקציה",
+    lede: "לוחצים על פתיחת האפליקציה ומתחילים להתאמן.",
+  },
+} as const;
+
+/**
+ * The ending while the office's gift switch is on (owner, 2026-12-02): one workout in the app, not
+ * the 7 days, so no new gift is claimed. false brings the 7 days back.
+ */
+export const TASTER_ENDING = true;
+
+/** Which ending a page shows; a local preview (never in production) picks its own. */
+export function endingOf(giftOn: boolean, preview?: string): { gift: boolean; taster: boolean } {
+  if (preview === "offer" || preview === "claimed") return { gift: true, taster: false };
+  if (preview === "taster" || preview === "taster-claimed") return { gift: true, taster: true };
+  return { gift: giftOn, taster: giftOn && TASTER_ENDING };
+}
+
 export type GiftError = keyof typeof GIFT_COPY.errors;
 
 /** Server only: is the gift on now? Off on any failure, so the plans always remain the fallback. */
@@ -109,14 +151,16 @@ export function wasExistingAccount(): boolean {
  * replaced by the gift page in history, so coming back to the site (an iPhone after the App
  * Store) lands on its "פתיחת האפליקציה" screen. Returns the error when it could not go on.
  */
-export async function claimGiftAndDownload(): Promise<GiftError | null> {
+export async function claimGiftAndDownload(taster = false): Promise<GiftError | null> {
   const [{ loadSupabaseSession }, { createAppSignin, downloadHref }] = await Promise.all([
     import("@/lib/supabase/lazy"),
     import("@/lib/payment/app-signin"),
   ]);
   const supabase = await loadSupabaseSession();
   if (!supabase) return "signed_out";
-  const result = await claimGiftTrial(supabase);
+  // The taster is the app's own free workout: nothing to claim.
+  if (taster && !(await supabase.auth.getSession()).data.session) return "signed_out";
+  const result = taster ? ({ ok: true } as const) : await claimGiftTrial(supabase);
   // Someone the gift is not for (a subscriber, past or present): after the phone and its code
   // they go on to the app signed in like everyone else, never back to the gift button (owner,
   // 2026-11-28: "אחרי הקוד לקבלת המתנה או להתחלת האימון").

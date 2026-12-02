@@ -10,10 +10,13 @@ const STEPS = ["התוכנית שלך", "בחירת מסלול", "אימון ר�
 /** With the 7-day gift on (owner, 2026-11-25) the middle step is the gift, not a plan to choose. */
 const GIFT_STEPS = ["התוכנית שלך", "7 ימים מתנה", "אימון ראשון באפליקציה"] as const;
 
-export default function JourneySteps({ current, className, gift = false }: { current: 0 | 1 | 2; className?: string; gift?: boolean }) {
+/** The taster (owner, 2026-12-02). */
+const TASTER_STEPS = ["התוכנית שלך", "אימון במתנה", "מתאמנים"] as const;
+
+export default function JourneySteps({ current, className, gift = false, taster = false }: { current: 0 | 1 | 2; className?: string; gift?: boolean; taster?: boolean }) {
   return (
     <ol aria-label="השלבים עד האימון הראשון" className={cn("grid grid-cols-3 gap-2", className)}>
-      {(gift ? GIFT_STEPS : STEPS).map((label, i) => {
+      {(taster ? TASTER_STEPS : gift ? GIFT_STEPS : STEPS).map((label, i) => {
         const done = i < current;
         const now = i === current;
         return (

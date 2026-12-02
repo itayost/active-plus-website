@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import MyPlan from "@/components/plan/MyPlan";
-import { loadGiftTrialEnabled } from "@/lib/payment/gift";
+import { endingOf, loadGiftTrialEnabled } from "@/lib/payment/gift";
 
 // The gift switch is read per request, so turning it off needs no deploy.
 export const dynamic = "force-dynamic";
@@ -13,6 +13,6 @@ export const metadata: Metadata = {
 
 export default async function MyPlanPage({ searchParams }: { searchParams: Promise<{ giftPreview?: string }> }) {
   const [{ giftPreview }, giftOn] = await Promise.all([searchParams, loadGiftTrialEnabled()]);
-  const preview = process.env.NODE_ENV !== "production" && giftPreview === "offer";
-  return <MyPlan gift={giftOn || preview} />;
+  const { gift, taster } = endingOf(giftOn, process.env.NODE_ENV !== "production" ? giftPreview : undefined);
+  return <MyPlan gift={gift} taster={taster} />;
 }

@@ -2,12 +2,9 @@ import { describe, expect, it } from "vitest";
 import { planInputsOf } from "@/lib/funnel/storage";
 import { curve, curveAt, PLAN_LINES, smoothPath, targetDate } from "@/lib/plan/twenty-eight";
 
-describe("the plan's two goals", () => {
-  it("are the owner's two boxes, each with its icon", () => {
-    expect(PLAN_LINES.map((l) => [l.label, l.icon])).toEqual([
-      ["חיזוק שרירים", "dumbbell"],
-      ["שיפור הזיכרון", "brain"],
-    ]);
+describe("the plan's line", () => {
+  it("is one line that names no goal (owner, 2026-12-02)", () => {
+    expect(PLAN_LINES.map((line) => line.label)).toEqual(["ההתקדמות שלך"]);
   });
 });
 

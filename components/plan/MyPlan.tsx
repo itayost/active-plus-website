@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import JourneySteps from "@/components/funnel/JourneySteps";
+import WorkoutCta from "@/components/plan/WorkoutCta";
 import Button from "@/components/ui/Button";
 import { GiftIcon, LockIcon } from "@/components/ui/icons";
 import { PAYMENT_PATH } from "@/lib/funnel/constants";
@@ -14,10 +15,10 @@ const toPlans = () => window.location.assign(PAYMENT_PATH);
 
 /**
  * "התוכנית שלך מוכנה!" (owner, 2026-11-15): the visitor's name, the expected progress
- * toward the plan's two goals (muscle strength, memory) by a date 28 days away, then
+ * toward the goal by a date 28 days away, then
  * the plans; the first workout is in the app, after payment (owner, 2026-11-16).
  */
-export default function MyPlan({ gift = false }: { gift?: boolean }) {
+export default function MyPlan({ gift = false, taster = false }: { gift?: boolean; taster?: boolean }) {
   // Read after mount: sessionStorage does not exist on the server.
   const [inputs, setInputs] = useState<PlanInputs | null | undefined>(undefined);
   const [date, setDate] = useState("");
@@ -50,7 +51,7 @@ export default function MyPlan({ gift = false }: { gift?: boolean }) {
       }}
     >
       <div className="gutter-x flex w-full max-w-[560px] flex-col pt-[max(2rem,env(safe-area-inset-top))] md:shadow-lift-2">
-        <JourneySteps current={0} className="mb-5" gift={gift} />
+        <JourneySteps current={0} className="mb-5" gift={gift} taster={taster} />
         <h1 className="font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
           {name === undefined ? (
             "\u00A0"
@@ -63,46 +64,39 @@ export default function MyPlan({ gift = false }: { gift?: boolean }) {
           )}
         </h1>
 
-        <p className="mt-4 inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full bg-white/80 px-3.5 py-2 text-[0.9375rem] font-bold text-ink-soft shadow-[0_2px_10px_rgb(31_107_61/0.08)]">
-          <CalendarIcon />
-          {date ? (
-            <span>
-              הצפי להגיע למטרות שלך עד <span className="text-[#1F6B3D]">{date}</span>
-            </span>
-          ) : (
-            "\u00A0"
-          )}
+        {/* A date to look forward to, as the leading funnels end their forecast (owner, 2026-12-02:
+            no list of goals, only where the plan takes you and by when). */}
+        <p className="mt-4 text-[1.0625rem] font-bold text-ink-soft">
+          הצפי להגיע ליעד שלך
+          <span className="mt-1 flex min-h-[2.5rem] items-center gap-2 font-display text-[1.875rem] font-extrabold leading-tight text-[#1F6B3D]">
+            <CalendarIcon />
+            {date ? `עד ${date}` : "\u00A0"}
+          </span>
         </p>
-        <ul className="mt-4 grid grid-cols-2 gap-3" aria-label="המטרות שלך">
-          {PLAN_LINES.map((line) => (
-            <li key={line.label} className="flex flex-col items-start gap-2.5 rounded-2xl px-4 py-4" style={{ background: line.tint }}>
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgb(0_0_0/0.06)]" style={{ color: line.color }} aria-hidden>
-                <GoalIcon name={line.icon} />
-              </span>
-              <span className="whitespace-nowrap text-[1.125rem] font-extrabold leading-tight" style={{ color: line.deep }}>
-                {line.label}
-              </span>
-            </li>
-          ))}
-        </ul>
 
-        <ProgressChart date={shortDate} />
+        <ProgressChart date={date} shortDate={shortDate} />
 
-        <div className="pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6">
-          <Button size="lg" className="min-h-[64px] w-full rounded-[32px] text-[1.25rem]" onClick={toPlans}>
-            {gift ? (
-              <>
-                <GiftIcon className="h-6 w-6 shrink-0" />
-                ל-7 ימים מתנה
-              </>
-            ) : (
-              "לבחירת המסלול שלי"
-            )}
-          </Button>
+        <div className={`pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 ${taster ? "mt-auto" : ""}`}>
+          {taster ? (
+            <WorkoutCta onClick={toPlans} label="לאימון שלי" />
+          ) : (
+            <Button size="lg" className="min-h-[64px] w-full rounded-[32px] text-[1.25rem]" onClick={toPlans}>
+              {gift ? (
+                <>
+                  <GiftIcon className="h-6 w-6 shrink-0" />
+                  ל-7 ימים מתנה
+                </>
+              ) : (
+                "לבחירת המסלול שלי"
+              )}
+            </Button>
+          )}
+          {taster ? null : (
           <p className="mt-3 flex items-center justify-center gap-2 text-[0.9375rem] font-bold text-ink-soft">
             {gift ? null : <LockIcon className="h-4 w-4 shrink-0" />}
             {gift ? "בלי כרטיס אשראי ובלי התחייבות" : "תשלום מאובטח · אפשר לבטל בכל עת"}
           </p>
+          )}
         </div>
       </div>
     </div>
@@ -110,8 +104,8 @@ export default function MyPlan({ gift = false }: { gift?: boolean }) {
 }
 
 const W = 320;
-const H = 230;
-const PLOT = { left: 8, right: 16, top: 16, bottom: 34 };
+const H = 262;
+const PLOT = { left: 12, right: 16, top: 52, bottom: 34 };
 const PW = W - PLOT.left - PLOT.right;
 const PH = H - PLOT.top - PLOT.bottom;
 const TICKS = [0, 7, 14, 21, 28] as const;
@@ -123,22 +117,22 @@ const TICKS = [0, 7, 14, 21, 28] as const;
  * and the end of each line marked. No values on the y axis: it illustrates, it does not promise.
  * Time runs left to right, as on any chart; the labels are Hebrew.
  */
-function ProgressChart({ date }: { date: string }) {
+function ProgressChart({ date, shortDate }: { date: string; shortDate: string }) {
   const series = PLAN_LINES.map((line, i) => {
     const points = i === 0 ? curve(0, 0.86, 0) : curve(0.04, 0.7, 1.6);
     // Rounded, so the server's and the browser's numbers match to the last digit (hydration).
     const round = (n: number) => Math.round(n * 10) / 10;
     const at = (day: number) => ({ x: round((day / PLAN_DAYS) * PW), y: round((1 - curveAt(points, day)) * PH) });
-    return { ...line, d: smoothPath(points, PW, PH), weeks: [7, 14, 21].map(at), end: at(PLAN_DAYS) };
+    return { ...line, d: smoothPath(points, PW, PH), weeks: [7, 14, 21].map(at), start: at(0), end: at(PLAN_DAYS) };
   });
   return (
     <figure className="mt-4 rounded-2xl bg-white px-4 pb-3 pt-4 shadow-[0_12px_32px_rgb(20_60_40/0.10)]">
-      <figcaption className="font-display text-[1.25rem] font-extrabold text-ink">ההתקדמות הצפויה שלך ל-28 יום</figcaption>
+      <figcaption className="font-display text-[1.25rem] font-extrabold text-ink">התוכנית שלך ל-28 יום</figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="mt-3 w-full"
         role="img"
-        aria-label={`${PLAN_LINES[0].label} ו${PLAN_LINES[1].label} עולים לאורך ${PLAN_DAYS} הימים`}
+        aria-label={`${PLAN_LINES[0].label}: עלייה לאורך ${PLAN_DAYS} הימים`}
         direction="ltr"
       >
         <defs>
@@ -165,7 +159,7 @@ function ProgressChart({ date }: { date: string }) {
             <g key={day} transform={`translate(${(day / PLAN_DAYS) * PW} ${PH})`}>
               <line y2={4} stroke="#D5D9DF" />
               <text y={20} fontSize="12" fill="#5b6470" textAnchor={day === 0 ? "start" : day === PLAN_DAYS ? "end" : "middle"}>
-                {day === 0 ? "היום" : day === PLAN_DAYS && date ? date : `יום ${day}`}
+                {day === 0 ? "היום" : day === PLAN_DAYS && shortDate ? shortDate : `יום ${day}`}
               </text>
             </g>
           ))}
@@ -184,34 +178,28 @@ function ProgressChart({ date }: { date: string }) {
           {series.map((s) => (
             <circle key={`${s.label}-end`} cx={s.end.x} cy={s.end.y} r="6" fill={s.color} stroke="#fff" strokeWidth="2" className="plan-fade" />
           ))}
+          {/* Where the visitor is now, and the day to look forward to. */}
+          <circle cx={series[0].start.x} cy={series[0].start.y} r="6" fill="#fff" stroke={series[0].color} strokeWidth="3" />
+          {date ? (
+            <g className="plan-fade">
+              <path d={`M${PW - 7} ${series[0].end.y - 21} l7 8 l5 -8 z`} fill="#1F6B3D" />
+              <rect x={PW - 112} y={series[0].end.y - 61} width="124" height="41" rx="12" fill="#1F6B3D" />
+              <text x={PW - 50} y={series[0].end.y - 44} fontSize="11.5" fill="#D6F0E0" textAnchor="middle" direction="rtl">היעד שלך</text>
+              <text x={PW - 50} y={series[0].end.y - 28} fontSize="14.5" fontWeight="800" fill="#fff" textAnchor="middle" direction="rtl">{date}</text>
+            </g>
+          ) : null}
         </g>
       </svg>
-      <p className="mt-1 text-[0.875rem] text-ink-faint">הצפי שלך להתקדמות</p>
+      <p className="mt-1 text-[0.875rem] text-ink-faint">הגרף להמחשה. הקצב אישי.</p>
     </figure>
   );
 }
 
 function CalendarIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[#2E9E5B]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+    <svg viewBox="0 0 24 24" className="h-7 w-7 shrink-0 text-[#2E9E5B]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
       <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
       <path d="M3.5 10h17M8 3v4M16 3v4" />
-    </svg>
-  );
-}
-
-/** The questionnaire's own goal icons (components/funnel/AnswerIcon): a dumbbell and a brain. */
-function GoalIcon({ name }: { name: "dumbbell" | "brain" }) {
-  return (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      {name === "dumbbell" ? (
-        <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
-      ) : (
-        <>
-          <path d="M12 5.5a3 3 0 0 0-5.6 1.4A3 3 0 0 0 5 12.2a3 3 0 0 0 2.3 4.9A3 3 0 0 0 12 18.5z" />
-          <path d="M12 5.5a3 3 0 0 1 5.6 1.4 3 3 0 0 1 1.4 5.3 3 3 0 0 1-2.3 4.9A3 3 0 0 1 12 18.5" />
-        </>
-      )}
     </svg>
   );
 }
