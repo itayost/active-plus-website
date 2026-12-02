@@ -50,7 +50,7 @@ describe("restoreHistory", () => {
   });
   it("rebuilds the route walked so far", () => {
     expect(restoreHistory("levelPreview", THROUGH_MEMORY)).toEqual([
-      "gender", "dob", "goals", "goalReinforcement", "desiredFeeling", "memoryForgetfulness",
+      "gender", "dob", "goals", "goalReinforcement", "desiredFeeling",
     ]);
   });
   it("leaves the plan-building loader out, so back from time reaches bodyAreas", () => {

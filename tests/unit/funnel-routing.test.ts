@@ -12,13 +12,14 @@ function walk(answers: Answers): Step[] {
 }
 
 /**
- * The one deliberate difference from the apps (owner, 2026-12-01): the website asks
- * gender, age, goals where the apps ask goals, gender, age. The rest is the same.
+ * The deliberate differences from the apps: the website asks gender, age, goals where
+ * the apps ask goals, gender, age (owner, 2026-12-01), and it no longer asks about
+ * forgetting (owner, 2026-12-02). The rest is the same.
  */
 function webOrder(appSequence: readonly string[]): string[] {
   const opening = ["goals", "gender", "dob"];
   expect(appSequence.slice(0, 3)).toEqual(opening);
-  return ["gender", "dob", "goals", ...appSequence.slice(3)];
+  return ["gender", "dob", "goals", ...appSequence.slice(3)].filter((s) => s !== "memoryForgetfulness");
 }
 
 describe("routing parity with the app's orchestrator fixtures", () => {
@@ -38,14 +39,20 @@ describe("indicator", () => {
     });
     expect(shown).toEqual([
       "נעים להכיר:1/3", "נעים להכיר:2/3", "נעים להכיר:3/3",
-      "מכירים אתכם טוב יותר:1/3", "מכירים אתכם טוב יותר:2/3", "מכירים אתכם טוב יותר:3/3",
+      "מכירים אתכם טוב יותר:1/2", "מכירים אתכם טוב יותר:2/2",
       "התאמה אישית:1/3", "התאמה אישית:2/3", "התאמה אישית:3/3",
     ]);
     expect(indicator("goalReinforcement", a)).toBeNull();
     expect(indicator("register", a)).toBeNull();
   });
   it("ends the second section on the training preference; the chair questions carry no bar", () => {
-    expect(indicator("levelPreview", {})).toMatchObject({ index: 3, total: 3 });
+    expect(indicator("levelPreview", {})).toMatchObject({ index: 2, total: 2 });
+  });
+  it("never shows the forgetting question (owner, 2026-12-02)", () => {
+    expect(walk({})).not.toContain("memoryForgetfulness");
+    expect(nextStep("desiredFeeling", {})).toBe("levelPreview");
+    expect(nextStep("memoryForgetfulness", {})).toBe("levelPreview");
+    expect(indicator("memoryForgetfulness", {})).toBeNull();
     for (const step of ["chairRise", "challengeArea", "standingComfort"] as const) {
       expect(indicator(step, { chair_rise_capability: "with_handles" })).toBeNull();
     }
