@@ -91,10 +91,12 @@ export default function MyPlan({ gift = false, taster = false }: { gift?: boolea
               )}
             </Button>
           )}
+          {taster ? null : (
           <p className="mt-3 flex items-center justify-center gap-2 text-[0.9375rem] font-bold text-ink-soft">
             {gift ? null : <LockIcon className="h-4 w-4 shrink-0" />}
-            {taster ? "10 דקות ביום, מהבית ובקצב שלך" : gift ? "בלי כרטיס אשראי ובלי התחייבות" : "תשלום מאובטח · אפשר לבטל בכל עת"}
+            {gift ? "בלי כרטיס אשראי ובלי התחייבות" : "תשלום מאובטח · אפשר לבטל בכל עת"}
           </p>
+          )}
         </div>
       </div>
     </div>
