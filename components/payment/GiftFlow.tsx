@@ -10,7 +10,7 @@ import Button from "@/components/ui/Button";
 import { CheckIcon, ClipboardIcon, ClockIcon, GiftIcon, HeartIcon, MindIcon, MovementIcon, StrengthIcon } from "@/components/ui/icons";
 import { loadSession, readPlanInputs } from "@/lib/funnel/storage";
 import { tapHaptic } from "@/lib/haptics";
-import { downloadHref, openAppHref, storedAppSignin } from "@/lib/payment/app-signin";
+import { downloadHref, openAppHref, openAppOrStore, storedAppSignin } from "@/lib/payment/app-signin";
 import { readPaymentGender } from "@/lib/payment/checkout";
 import { claimGiftAndDownload, GIFT_COPY, TASTER_COPY, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
 import { paymentPicture } from "./PaymentIncludes";
@@ -48,7 +48,7 @@ function levelPicture(level: string | undefined): { image: string; alt: string; 
  */
 export default function GiftFlow({ previewClaimed = false, taster = false }: Props) {
   const G = taster ? TASTER_COPY : GIFT_COPY;
-  const [stage, setStage] = useState<"offer" | "claiming" | "verify" | "claimed">(previewClaimed ? "claimed" : "offer");
+  const [stage, setStage] = useState<"offer" | "claiming" | "verify" | "claimed">(previewClaimed && !taster ? "claimed" : "offer");
   // Signed out (the sign-in expired, or the page opened in another browser): the phone and its
   // code right here, as the paid checkout does, then the gift is claimed by itself (owner,
   // 2026-11-28: on an iPhone the button only said "צריך לאמת שוב את מספר הטלפון", with no way on).
@@ -74,13 +74,19 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
     const kept = storedAppSignin();
     if (kept) {
       setSigninCode(kept.code);
-      setStage("claimed");
+      // The taster has one screen: its button opens the app (owner, 2026-12-02).
+      if (!taster) setStage("claimed");
     }
-  }, []);
+  }, [taster]);
 
   const claim = async () => {
     tapHaptic();
     setError(null);
+    // Back from the store with the app's code: the same button opens the app.
+    if (taster && signinCode) {
+      openAppOrStore(signinCode);
+      return;
+    }
     setStage("claiming");
     const failed = await claimGiftAndDownload(taster);
     if (failed === "signed_out") {
@@ -88,6 +94,10 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
       setStage("verify");
     } else if (failed) {
       setError(failed);
+      setStage("offer");
+    } else if (taster) {
+      // The store opens over this page: coming back, the button is ready to open the app.
+      setSigninCode(storedAppSignin()?.code ?? null);
       setStage("offer");
     }
   };
@@ -103,7 +113,7 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
       <div className="gutter-x flex w-full max-w-[560px] flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] md:shadow-lift-2">
         <JourneySteps current={stage === "claimed" ? 2 : 1} className="mb-5" gift taster={taster} />
         {stage === "claimed" ? (
-          <Claimed signinCode={signinCode} taster={taster} level={level} />
+          <Claimed signinCode={signinCode} />
         ) : stage === "verify" ? (
           <div>
             <p className="mb-4 text-center text-[1.0625rem] font-bold text-ink-soft">{G.verifyLead}</p>
@@ -228,8 +238,8 @@ function TasterOffer({ name, level, goal }: { name: string | null; level?: strin
 }
 
 /** Back from the store (or after the tap): open the app, signed in, straight to the workout. */
-function Claimed({ signinCode, taster, level }: { signinCode: string | null; taster: boolean; level?: string }) {
-  const G = taster ? TASTER_COPY : GIFT_COPY;
+function Claimed({ signinCode }: { signinCode: string | null }) {
+  const G = GIFT_COPY;
   const [existing, setExisting] = useState(false);
   useEffect(() => setExisting(wasExistingAccount()), []);
   const copy = existing ? { ...G.claimed, ...G.existing } : G.claimed;
@@ -242,13 +252,6 @@ function Claimed({ signinCode, taster, level }: { signinCode: string | null; tas
         <GiftIcon className="h-5 w-5 shrink-0 text-[#C98A12]" />
         {copy.lede}
       </p>
-      {taster ? (
-        <div className="my-auto pt-6">
-          <div className={`relative mx-auto ${levelPicture(level).wide ? "aspect-[2/1] w-full max-w-[400px]" : "aspect-[4/5] w-[min(100%,240px,30dvh)]"} overflow-hidden rounded-3xl shadow-[0_10px_28px_rgb(0_0_0/0.10)]`}>
-            <Image src={levelPicture(level).image} alt={levelPicture(level).alt} fill sizes="400px" className="object-cover" />
-          </div>
-        </div>
-      ) : null}
       <div className="mt-auto pt-6">
         {signinCode ? (
           <Button href={openAppHref(signinCode)} fullPageLoad size="lg" className="min-h-[64px] w-full rounded-[32px] text-[1.25rem]" track="pay:open_app_gift">

@@ -96,3 +96,21 @@ export function downloadHref(code: string | null, gender: "female" | "male" | nu
 export function openAppHref(code: string, gender: "female" | "male" | null = giftGender()): string {
   return gender ? `activeplus://signin?code=${code}&g=${gender}` : `activeplus://signin?code=${code}`;
 }
+
+/** How long the app gets to take over before the store opens instead. */
+const APP_OPEN_WAIT_MS = 1500;
+
+/** Opens the app, signed in; a phone without it goes to the store. */
+export function openAppOrStore(code: string): void {
+  const timer = window.setTimeout(() => {
+    document.removeEventListener("visibilitychange", onHidden);
+    window.location.assign(downloadHref(code));
+  }, APP_OPEN_WAIT_MS);
+  function onHidden() {
+    if (!document.hidden) return;
+    window.clearTimeout(timer);
+    document.removeEventListener("visibilitychange", onHidden);
+  }
+  document.addEventListener("visibilitychange", onHidden);
+  window.location.assign(openAppHref(code));
+}

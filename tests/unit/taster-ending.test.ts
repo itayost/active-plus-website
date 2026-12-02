@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { openAppOrStore } from "@/lib/payment/app-signin";
 import { COPY } from "@/lib/funnel/copy";
 import { endingOf, TASTER_COPY } from "@/lib/payment/gift";
 
@@ -17,5 +18,27 @@ describe("the third line", () => {
   it("has a benefit for every goal of the questionnaire", () => {
     const goals = COPY.goals.options.map((o) => o.value).sort();
     expect(Object.keys(TASTER_COPY.goalBenefit).sort()).toEqual(goals);
+  });
+});
+
+describe("openAppOrStore", () => {
+  const run = (hides: boolean) => {
+    vi.useFakeTimers();
+    const went: string[] = [];
+    let hidden: (() => void) | undefined;
+    vi.stubGlobal("document", { hidden: hides, addEventListener: (_: string, f: () => void) => (hidden = f), removeEventListener: () => {} });
+    vi.stubGlobal("window", { setTimeout, clearTimeout, location: { assign: (u: string) => went.push(u) } });
+    openAppOrStore("c".repeat(43));
+    if (hides) hidden?.();
+    vi.advanceTimersByTime(2000);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    return went;
+  };
+  it("opens the app and stops there when the app takes over", () => {
+    expect(run(true)).toEqual([expect.stringMatching(/^activeplus:\/\/signin/)]);
+  });
+  it("goes to the store when nothing opened", () => {
+    expect(run(false)).toEqual([expect.stringMatching(/^activeplus:/), expect.stringMatching(/^\/download/)]);
   });
 });
