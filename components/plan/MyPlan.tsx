@@ -14,7 +14,7 @@ const toPlans = () => window.location.assign(PAYMENT_PATH);
 
 /**
  * "התוכנית שלך מוכנה!" (owner, 2026-11-15): the visitor's name, the expected progress
- * toward the plan's two goals (muscle strength, memory) by a date 28 days away, then
+ * toward the plan's goal (muscle strength) by a date 28 days away, then
  * the plans; the first workout is in the app, after payment (owner, 2026-11-16).
  */
 export default function MyPlan({ gift = false, taster = false }: { gift?: boolean; taster?: boolean }) {
@@ -73,11 +73,11 @@ export default function MyPlan({ gift = false, taster = false }: { gift?: boolea
             "\u00A0"
           )}
         </p>
-        <ul className="mt-4 grid grid-cols-2 gap-3" aria-label="המטרות שלך">
+        <ul className="mt-4 grid gap-3" aria-label="המטרות שלך">
           {PLAN_LINES.map((line) => (
-            <li key={line.label} className="flex flex-col items-start gap-2.5 rounded-2xl px-4 py-4" style={{ background: line.tint }}>
+            <li key={line.label} className="flex items-center gap-3 rounded-2xl px-4 py-3.5" style={{ background: line.tint }}>
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgb(0_0_0/0.06)]" style={{ color: line.color }} aria-hidden>
-                <GoalIcon name={line.icon} />
+                <GoalIcon />
               </span>
               <span className="whitespace-nowrap text-[1.125rem] font-extrabold leading-tight" style={{ color: line.deep }}>
                 {line.label}
@@ -101,7 +101,7 @@ export default function MyPlan({ gift = false, taster = false }: { gift?: boolea
           </Button>
           <p className="mt-3 flex items-center justify-center gap-2 text-[0.9375rem] font-bold text-ink-soft">
             {gift ? null : <LockIcon className="h-4 w-4 shrink-0" />}
-            {taster ? "כמה דקות, מהבית ובקצב שלך" : gift ? "בלי כרטיס אשראי ובלי התחייבות" : "תשלום מאובטח · אפשר לבטל בכל עת"}
+            {taster ? "10 דקות ביום, מהבית ובקצב שלך" : gift ? "בלי כרטיס אשראי ובלי התחייבות" : "תשלום מאובטח · אפשר לבטל בכל עת"}
           </p>
         </div>
       </div>
@@ -138,7 +138,7 @@ function ProgressChart({ date }: { date: string }) {
         viewBox={`0 0 ${W} ${H}`}
         className="mt-3 w-full"
         role="img"
-        aria-label={`${PLAN_LINES[0].label} ו${PLAN_LINES[1].label} עולים לאורך ${PLAN_DAYS} הימים`}
+        aria-label={`${PLAN_LINES[0].label}: עלייה לאורך ${PLAN_DAYS} הימים`}
         direction="ltr"
       >
         <defs>
@@ -200,18 +200,11 @@ function CalendarIcon() {
   );
 }
 
-/** The questionnaire's own goal icons (components/funnel/AnswerIcon): a dumbbell and a brain. */
-function GoalIcon({ name }: { name: "dumbbell" | "brain" }) {
+/** The questionnaire's own goal icon (components/funnel/AnswerIcon): a dumbbell. */
+function GoalIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      {name === "dumbbell" ? (
-        <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
-      ) : (
-        <>
-          <path d="M12 5.5a3 3 0 0 0-5.6 1.4A3 3 0 0 0 5 12.2a3 3 0 0 0 2.3 4.9A3 3 0 0 0 12 18.5z" />
-          <path d="M12 5.5a3 3 0 0 1 5.6 1.4 3 3 0 0 1 1.4 5.3 3 3 0 0 1-2.3 4.9A3 3 0 0 1 12 18.5" />
-        </>
-      )}
+      <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" />
     </svg>
   );
 }

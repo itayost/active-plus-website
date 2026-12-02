@@ -51,7 +51,14 @@ export const TASTER_COPY = {
   headingLead: "האימון שלך",
   headingLeadPlain: "האימון שלך",
   headingGift: "מחכה לך באפליקציה",
-  highlights: ["מותאם לך", "כמה דקות", "מהבית", "בקצב שלך"],
+  highlights: ["תוכנית מותאמת אישית", "רק 10 דקות ביום, מהבית ומכל מקום"],
+  /** The third line: what the visitor gets from the goal they chose (owner, 2026-12-02). */
+  goalBenefit: {
+    strength: "מחזקים את השרירים",
+    weight_loss: "שורפים קלוריות ויורדים במשקל",
+    cognition: "מחדדים את הריכוז ומחזקים את הגוף",
+    flexibility_balance: "משפרים את הגמישות ושיווי המשקל",
+  } as Record<string, string>,
   cta: "לאימון שלי",
   underCta: "",
   claiming: "רגע, מכינים לך את האימון",

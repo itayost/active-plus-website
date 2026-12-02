@@ -3,11 +3,8 @@ import { planInputsOf } from "@/lib/funnel/storage";
 import { curve, curveAt, PLAN_LINES, smoothPath, targetDate } from "@/lib/plan/twenty-eight";
 
 describe("the plan's two goals", () => {
-  it("are the owner's two boxes, each with its icon", () => {
-    expect(PLAN_LINES.map((l) => [l.label, l.icon])).toEqual([
-      ["חיזוק שרירים", "dumbbell"],
-      ["שיפור הזיכרון", "brain"],
-    ]);
+  it("is muscle strength alone (the memory goal was taken out, owner 2026-12-02)", () => {
+    expect(PLAN_LINES.map((line) => line.label)).toEqual(["חיזוק שרירים"]);
   });
 });
 

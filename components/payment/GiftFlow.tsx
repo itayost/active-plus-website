@@ -6,7 +6,7 @@ import JourneySteps from "@/components/funnel/JourneySteps";
 import Otp from "@/components/funnel/Otp";
 import Register from "@/components/funnel/Register";
 import Button from "@/components/ui/Button";
-import { CheckIcon, GiftIcon } from "@/components/ui/icons";
+import { CheckIcon, ClipboardIcon, ClockIcon, GiftIcon, HeartIcon, MindIcon, MovementIcon, StrengthIcon } from "@/components/ui/icons";
 import { loadSession, readPlanInputs } from "@/lib/funnel/storage";
 import { tapHaptic } from "@/lib/haptics";
 import { downloadHref, openAppHref, storedAppSignin } from "@/lib/payment/app-signin";
@@ -21,15 +21,22 @@ type Props = {
   taster?: boolean;
 };
 
+const GOAL_ICON: Record<string, typeof StrengthIcon> = {
+  strength: StrengthIcon,
+  weight_loss: HeartIcon,
+  cognition: MindIcon,
+  flexibility_balance: MovementIcon,
+};
+
 const HIGHLIGHT_ORDER = [0, 1, 2, 3] as const;
 
 /** A real exercise for the way of training the visitor chose; the trainer is the same man in all (owner, 2026-12-02). */
 function levelPicture(level: string | undefined): { image: string; alt: string; wide?: boolean } {
-  if (level === "chair_only") return { image: "/img/pay/taster/seated.webp", alt: "מאמן בתרגיל בישיבה על כיסא" };
-  if (level === "balance_issues") return { image: "/img/pay/taster/sup.webp", alt: "מאמן בתרגיל בעמידה עם תמיכה בכיסא" };
+  if (level === "chair_only") return { image: "/img/pay/taster/chair.webp", alt: "מאמן בתרגיל בישיבה על כיסא" };
+  if (level === "balance_issues") return { image: "/img/pay/taster/support.webp", alt: "מאמן בתרגיל בעמידה עם תמיכה בכיסא" };
   // Young and fit (preview until the app has a matching taster).
   if (level === "advanced") return { image: "/img/pay/taster/adv.webp", alt: "מאמן בשכיבות סמיכה על כיסא ובמכרע בולגרי", wide: true };
-  return { image: "/img/pay/taster/ind.webp", alt: "מאמן בתרגיל בעמידה" };
+  return { image: "/img/pay/taster/standing.webp", alt: "מאמן בתרגיל בעמידה" };
 }
 
 /**
@@ -51,6 +58,7 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
   const [signinCode, setSigninCode] = useState<string | null>(previewClaimed ? "preview-only-code-preview-only-code-0000000" : null);
   const [name, setName] = useState<string | null>(null);
   const [level, setLevel] = useState<string | undefined>(undefined);
+  const [goal, setGoal] = useState("strength");
   const [picture, setPicture] = useState(paymentPicture(undefined, undefined));
 
   useEffect(() => {
@@ -58,6 +66,9 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
     setName(inputs?.firstName ?? null);
     const previewLevel = process.env.NODE_ENV !== "production" ? new URLSearchParams(window.location.search).get("level") : null;
     setLevel(previewLevel ?? inputs?.level ?? undefined);
+    const previewGoal = process.env.NODE_ENV !== "production" ? new URLSearchParams(window.location.search).get("goal") : null;
+    const chosen = previewGoal ?? inputs?.goal;
+    if (chosen && chosen in TASTER_COPY.goalBenefit) setGoal(chosen);
     setPicture(paymentPicture(inputs?.level, readPaymentGender()));
     const kept = storedAppSignin();
     if (kept) {
@@ -65,9 +76,6 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
       setStage("claimed");
     }
   }, []);
-
-  // The taster is a workout, so it shows a workout (the plan picture also shows a memory game).
-  const shown: { image: string; alt: string; wide?: boolean } = taster ? levelPicture(level) : picture;
 
   const claim = async () => {
     tapHaptic();
@@ -121,23 +129,26 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
           </div>
         ) : (
           <>
-            {/* Centred in the space above the button, so the screen never looks empty (owner, 2026-12-01). */}
+            {taster ? (
+              <TasterOffer name={name} level={level} goal={goal} />
+            ) : (
+            /* Centred in the space above the button, so the screen never looks empty (owner, 2026-12-01). */
             <div className="my-auto flex flex-col pt-2">
             <h1 id="payment-heading" className="text-center font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
               {name ? <span className="text-[#1F6B3D]">{name},</span> : null} {name ? G.headingLead : G.headingLeadPlain}{" "}
               <span className="whitespace-nowrap">{G.headingGift}</span>
             </h1>
 
-            <div className={`mx-auto mt-6 ${taster && shown.wide ? "w-full max-w-[400px]" : taster ? "w-[min(100%,250px,34dvh)]" : "w-[min(100%,330px,max(180px,calc((100dvh_-_460px)*1.22)))]"} overflow-hidden rounded-3xl shadow-[0_10px_28px_rgb(0_0_0/0.10)]`}>
-              <div className={`relative w-full ${taster && shown.wide ? "aspect-[2/1]" : taster ? "aspect-[4/5]" : "aspect-[27/22]"}`}>
-                <Image src={shown.image} alt={shown.alt} fill priority sizes="330px" className="object-cover" />
+            <div className={`mx-auto mt-6 w-[min(100%,330px,max(180px,calc((100dvh_-_460px)*1.22)))] overflow-hidden rounded-3xl shadow-[0_10px_28px_rgb(0_0_0/0.10)]`}>
+              <div className="relative aspect-[27/22] w-full">
+                <Image src={picture.image} alt={picture.alt} fill priority sizes="330px" className="object-cover" />
               </div>
             </div>
 
             {/* One quiet colour for what is inside (owner, 2026-11-25: too many colours made it hard to see
                 what to tap): the gold button is the only colour that calls. */}
             <ul className="mx-auto mt-7 grid w-fit grid-cols-2 gap-x-7 gap-y-4">
-              {HIGHLIGHT_ORDER.map((i) => G.highlights[i]).map((text) => (
+              {HIGHLIGHT_ORDER.map((i) => GIFT_COPY.highlights[i]).map((text) => (
                 <li key={text} className="flex items-center gap-2 whitespace-nowrap text-[1.1875rem] font-bold text-ink">
                   <CheckIcon className="h-5 w-5 shrink-0 text-[#1F6B3D]" />
                   {text}
@@ -145,8 +156,9 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
               ))}
             </ul>
             </div>
+            )}
 
-            <div className="pt-6">
+            <div className={taster ? "pt-4" : "pt-6"}>
               {/* Gold on the one decisive tap (owner, 2026-11-25): the gift stands out from the green
                   of the pages around it, with the same shape and size as their button. */}
               <button
@@ -171,6 +183,41 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The taster's offer (owner, 2026-12-02): a fuller, happier page. A picture the width of the page,
+ * and three long lines: the plan, the 10 minutes, and the benefit of the goal the visitor chose.
+ */
+function TasterOffer({ name, level, goal }: { name: string | null; level?: string; goal: string }) {
+  const G = TASTER_COPY;
+  const photo = levelPicture(level);
+  const rows = [
+    { Icon: ClipboardIcon, text: G.highlights[0] },
+    { Icon: ClockIcon, text: G.highlights[1] },
+    { Icon: GOAL_ICON[goal], text: G.goalBenefit[goal] },
+  ];
+  return (
+    <div className="my-auto flex flex-col">
+      <h1 id="payment-heading" className="text-center font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
+        {name ? <span className="text-[#1F6B3D]">{name},</span> : null} {G.headingLead}{" "}
+        <span className="whitespace-nowrap text-[#1F6B3D]">{G.headingGift}</span>
+      </h1>
+      <div className={`relative mx-auto mt-5 overflow-hidden rounded-[28px] shadow-[0_14px_34px_rgb(20_60_40/0.18)] ${photo.wide ? "aspect-[2/1] w-full" : "aspect-square w-[clamp(150px,100dvh_-_550px,280px)]"}`}>
+        <Image src={photo.image} alt={photo.alt} fill priority sizes="(max-width: 560px) 100vw, 560px" className="object-cover object-[50%_8%]" />
+      </div>
+      <ul className="mt-5 grid gap-2.5">
+        {rows.map(({ Icon, text }, i) => (
+          <li key={text} className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 text-[clamp(1rem,4.5vw,1.125rem)] font-bold leading-snug text-ink shadow-[0_4px_14px_rgb(20_60_40/0.07)]">
+            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${i === 2 ? "bg-[#FCEFC9] text-[#9A6A08]" : "bg-[#E3F4E9] text-[#1F6B3D]"}`}>
+              <Icon className="h-6 w-6" />
+            </span>
+            {text}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
