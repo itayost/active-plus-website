@@ -23,11 +23,13 @@ type Props = {
 
 const HIGHLIGHT_ORDER = [0, 1, 2, 3] as const;
 
-/** The way of training the visitor chose, as its card showed it. */
-function levelPicture(level: string | undefined): { image: string; alt: string } {
-  if (level === "chair_only") return { image: "/img/funnel/level/seated.webp", alt: "תרגיל בישיבה על כיסא" };
-  if (level === "balance_issues") return { image: "/img/funnel/level/support.webp", alt: "תרגיל בעמידה ליד כיסא" };
-  return { image: "/img/funnel/level/standing.webp", alt: "תרגיל בעמידה" };
+/** A real exercise for the way of training the visitor chose; the trainer is the same man in all (owner, 2026-12-02). */
+function levelPicture(level: string | undefined): { image: string; alt: string; wide?: boolean } {
+  if (level === "chair_only") return { image: "/img/pay/taster/sit.webp", alt: "מאמן בתרגיל בישיבה על כיסא" };
+  if (level === "balance_issues") return { image: "/img/pay/taster/sup.webp", alt: "מאמן בתרגיל בעמידה עם תמיכה בכיסא" };
+  // Young and fit (preview until the app has a matching taster).
+  if (level === "advanced") return { image: "/img/pay/taster/adv.webp", alt: "מאמן בשכיבות סמיכה על כיסא ובמכרע בולגרי", wide: true };
+  return { image: "/img/pay/taster/ind.webp", alt: "מאמן בתרגיל בעמידה" };
 }
 
 /**
@@ -54,7 +56,8 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
   useEffect(() => {
     const inputs = readPlanInputs();
     setName(inputs?.firstName ?? null);
-    setLevel(inputs?.level ?? undefined);
+    const previewLevel = process.env.NODE_ENV !== "production" ? new URLSearchParams(window.location.search).get("level") : null;
+    setLevel(previewLevel ?? inputs?.level ?? undefined);
     setPicture(paymentPicture(inputs?.level, readPaymentGender()));
     const kept = storedAppSignin();
     if (kept) {
@@ -64,7 +67,7 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
   }, []);
 
   // The taster is a workout, so it shows a workout (the plan picture also shows a memory game).
-  const shown = taster ? levelPicture(level) : picture;
+  const shown: { image: string; alt: string; wide?: boolean } = taster ? levelPicture(level) : picture;
 
   const claim = async () => {
     tapHaptic();
@@ -125,8 +128,8 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
               <span className="whitespace-nowrap">{G.headingGift}</span>
             </h1>
 
-            <div className={`mx-auto mt-6 ${taster ? "w-[min(100%,250px,34dvh)]" : "w-[min(100%,330px,max(180px,calc((100dvh_-_460px)*1.22)))]"} overflow-hidden rounded-3xl shadow-[0_10px_28px_rgb(0_0_0/0.10)]`}>
-              <div className={`relative w-full ${taster ? "aspect-[4/5]" : "aspect-[27/22]"}`}>
+            <div className={`mx-auto mt-6 ${taster && shown.wide ? "w-full max-w-[400px]" : taster ? "w-[min(100%,250px,34dvh)]" : "w-[min(100%,330px,max(180px,calc((100dvh_-_460px)*1.22)))]"} overflow-hidden rounded-3xl shadow-[0_10px_28px_rgb(0_0_0/0.10)]`}>
+              <div className={`relative w-full ${taster && shown.wide ? "aspect-[2/1]" : taster ? "aspect-[4/5]" : "aspect-[27/22]"}`}>
                 <Image src={shown.image} alt={shown.alt} fill priority sizes="330px" className="object-cover" />
               </div>
             </div>
@@ -187,8 +190,8 @@ function Claimed({ signinCode, taster, level }: { signinCode: string | null; tas
       </p>
       {taster ? (
         <div className="my-auto pt-6">
-          <div className="relative mx-auto aspect-[4/5] w-[min(100%,240px,30dvh)] overflow-hidden rounded-3xl shadow-[0_10px_28px_rgb(0_0_0/0.10)]">
-            <Image src={levelPicture(level).image} alt={levelPicture(level).alt} fill sizes="240px" className="object-cover" />
+          <div className={`relative mx-auto ${levelPicture(level).wide ? "aspect-[2/1] w-full max-w-[400px]" : "aspect-[4/5] w-[min(100%,240px,30dvh)]"} overflow-hidden rounded-3xl shadow-[0_10px_28px_rgb(0_0_0/0.10)]`}>
+            <Image src={levelPicture(level).image} alt={levelPicture(level).alt} fill sizes="400px" className="object-cover" />
           </div>
         </div>
       ) : null}
