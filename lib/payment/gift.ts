@@ -52,8 +52,8 @@ export const TASTER_COPY = {
   headingLeadPlain: "האימון שלך",
   headingGift: "מחכה לך באפליקציה",
   highlights: ["מותאם לך", "כמה דקות", "מהבית", "בקצב שלך"],
-  cta: "לאימון שלי במתנה",
-  underCta: "מורידים את האפליקציה ומתחילים את האימון",
+  cta: "לאימון שלי",
+  underCta: "",
   claiming: "רגע, מכינים לך את האימון",
   verifyLead: "רגע לפני האימון: מאמתים את מספר הטלפון",
   claimed: {

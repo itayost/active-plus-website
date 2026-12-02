@@ -93,7 +93,7 @@ export default function MyPlan({ gift = false, taster = false }: { gift?: boolea
             {gift ? (
               <>
                 <GiftIcon className="h-6 w-6 shrink-0" />
-                {taster ? "לאימון שלי במתנה" : "ל-7 ימים מתנה"}
+                {taster ? "לאימון שלי" : "ל-7 ימים מתנה"}
               </>
             ) : (
               "לבחירת המסלול שלי"

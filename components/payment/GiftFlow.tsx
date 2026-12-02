@@ -159,7 +159,9 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
                 <GiftIcon className="h-7 w-7 shrink-0" />
                 {stage === "claiming" ? G.claiming : G.cta}
               </button>
-              <p className="mt-3 text-center text-[0.9375rem] font-bold text-ink-soft">{G.underCta}</p>
+              {G.underCta ? (
+                <p className="mt-3 text-center text-[0.9375rem] font-bold text-ink-soft">{G.underCta}</p>
+              ) : null}
               {error ? (
                 <p role="alert" className="mt-3 rounded-2xl bg-white/80 px-4 py-3 text-center text-[1rem] font-medium">
                   {G.errors[error]}
@@ -182,7 +184,7 @@ function Claimed({ signinCode, taster, level }: { signinCode: string | null; tas
   return (
     <div className="flex flex-1 flex-col">
       <h1 className="font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
-        {copy.title} <span className="text-[#1F6B3D]">{copy.titleGift}</span>
+        {copy.title} <span className="inline-block text-[#1F6B3D]">{copy.titleGift}</span>
       </h1>
       <p className="mx-auto mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-white/80 px-3.5 py-2 text-[0.9375rem] font-bold text-ink-soft shadow-[0_2px_10px_rgb(31_107_61/0.08)]">
         <GiftIcon className="h-5 w-5 shrink-0 text-[#C98A12]" />
