@@ -220,7 +220,7 @@ export function renderStep(state: FunnelState, actions: StepActions, sessionId: 
     case "bodyAreas":
       return <BodyAreasStep state={state} actions={actions} />;
     case "planBuilding":
-      return <PlanBuilding painAreas={answers.pain_areas} onDone={actions.advance} />;
+      return <PlanBuilding painAreas={answers.pain_areas} gender={gender} onDone={actions.advance} />;
     case "time":
       return (
         <TimeStep

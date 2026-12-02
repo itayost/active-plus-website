@@ -6,6 +6,7 @@ import { COPY } from "@/lib/funnel/copy";
 import { PLAN_BUILD_HOLD_MS, PLAN_BUILD_MS } from "@/lib/funnel/constants";
 import { planBuildPercent } from "@/lib/funnel/plan-build";
 import { planChecklist } from "@/lib/funnel/plan-lines";
+import type { Answers } from "@/lib/funnel/types";
 import { cn } from "@/lib/utils";
 import { ContinueButton, StepTitle, STEP_TITLE_ID, Tick } from "./parts";
 
@@ -15,6 +16,7 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 type Props = {
   /** The body areas answered just before: the checklist names them. */
   painAreas?: readonly string[];
+  gender?: Answers["gender"];
   onDone: () => void;
 };
 
@@ -25,7 +27,7 @@ type Props = {
  * Under reduced motion it is finished on arrival and waits for "המשך" instead.
  * Under the checklist, a Google review, as in the apps.
  */
-export default function PlanBuilding({ painAreas, onDone }: Props) {
+export default function PlanBuilding({ painAreas, gender, onDone }: Props) {
   const [percent, setPercent] = useState(0);
   const [waitForTap, setWaitForTap] = useState(false);
   // The run starts once per visit to the step; a new onDone identity must not restart it.
@@ -133,15 +135,14 @@ export default function PlanBuilding({ painAreas, onDone }: Props) {
           );
         })}
       </ul>
-      <Review />
+      <Review gender={gender} />
       {waitForTap ? <ContinueButton pinned onClick={onDone} /> : null}
     </div>
   );
 }
 
-const R = COPY.planBuilding.review;
-
-function Review() {
+function Review({ gender }: { gender?: Answers["gender"] }) {
+  const R = gender === "male" ? COPY.planBuilding.reviewMale : COPY.planBuilding.review;
   return (
     <figure className="mx-auto mt-[3dvh] w-full max-w-[30rem] rounded-card bg-surface px-5 py-[min(1.25rem,2dvh)] text-start shadow-lift-1">
       <figcaption className="flex items-center justify-between gap-3">

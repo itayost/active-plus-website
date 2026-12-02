@@ -234,6 +234,13 @@ export const COPY = {
       knees: "הברך",
       ankle: "הקרסול",
     } as Readonly<Record<string, string>>,
+    /** A man reads a man's review; both are real Google reviews, word for word (owner, 2026-12-02). */
+    reviewMale: {
+      name: "אדם לרר",
+      source: "Google",
+      stars: "5 כוכבים",
+      text: "אפליקציה מצוינת. השילוב של תנועה עם שאלות וחשיבה תוך כדי הופך את האימון למעניין ומאתגר. מרגישים שעובדים גם על הגוף וגם על הראש.",
+    },
     review: {
       name: "אורלי אזולאי",
       source: "Google",
