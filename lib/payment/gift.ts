@@ -50,7 +50,7 @@ export const TASTER_COPY = {
   ...GIFT_COPY,
   headingLead: "האימון שלך",
   headingLeadPlain: "האימון שלך",
-  headingGift: "מחכה באפליקציה",
+  headingGift: "מחכה לך באפליקציה",
   highlights: ["מותאם לך", "כמה דקות", "מהבית", "בקצב שלך"],
   cta: "לאימון שלי במתנה",
   underCta: "מורידים את האפליקציה ומתחילים את האימון",
@@ -59,7 +59,7 @@ export const TASTER_COPY = {
   claimed: {
     ...GIFT_COPY.claimed,
     title: "האימון שלך",
-    titleGift: "מחכה באפליקציה",
+    titleGift: "מחכה לך באפליקציה",
     lede: "לוחצים על פתיחת האפליקציה ומתחילים להתאמן.",
   },
 } as const;

@@ -17,7 +17,7 @@ const toPlans = () => window.location.assign(PAYMENT_PATH);
  * toward the plan's two goals (muscle strength, memory) by a date 28 days away, then
  * the plans; the first workout is in the app, after payment (owner, 2026-11-16).
  */
-export default function MyPlan({ gift = false }: { gift?: boolean }) {
+export default function MyPlan({ gift = false, taster = false }: { gift?: boolean; taster?: boolean }) {
   // Read after mount: sessionStorage does not exist on the server.
   const [inputs, setInputs] = useState<PlanInputs | null | undefined>(undefined);
   const [date, setDate] = useState("");
@@ -50,7 +50,7 @@ export default function MyPlan({ gift = false }: { gift?: boolean }) {
       }}
     >
       <div className="gutter-x flex w-full max-w-[560px] flex-col pt-[max(2rem,env(safe-area-inset-top))] md:shadow-lift-2">
-        <JourneySteps current={0} className="mb-5" gift={gift} />
+        <JourneySteps current={0} className="mb-5" gift={gift} taster={taster} />
         <h1 className="font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
           {name === undefined ? (
             "\u00A0"
@@ -93,7 +93,7 @@ export default function MyPlan({ gift = false }: { gift?: boolean }) {
             {gift ? (
               <>
                 <GiftIcon className="h-6 w-6 shrink-0" />
-                ל-7 ימים מתנה
+                {taster ? "לאימון שלי במתנה" : "ל-7 ימים מתנה"}
               </>
             ) : (
               "לבחירת המסלול שלי"
@@ -101,7 +101,7 @@ export default function MyPlan({ gift = false }: { gift?: boolean }) {
           </Button>
           <p className="mt-3 flex items-center justify-center gap-2 text-[0.9375rem] font-bold text-ink-soft">
             {gift ? null : <LockIcon className="h-4 w-4 shrink-0" />}
-            {gift ? "בלי כרטיס אשראי ובלי התחייבות" : "תשלום מאובטח · אפשר לבטל בכל עת"}
+            {taster ? "כמה דקות, מהבית ובקצב שלך" : gift ? "בלי כרטיס אשראי ובלי התחייבות" : "תשלום מאובטח · אפשר לבטל בכל עת"}
           </p>
         </div>
       </div>

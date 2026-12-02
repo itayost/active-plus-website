@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 
 export default async function MyPlanPage({ searchParams }: { searchParams: Promise<{ giftPreview?: string }> }) {
   const [{ giftPreview }, giftOn] = await Promise.all([searchParams, loadGiftTrialEnabled()]);
-  const preview = process.env.NODE_ENV !== "production" && giftPreview === "offer";
-  return <MyPlan gift={giftOn || preview} />;
+  const taster = process.env.NODE_ENV !== "production" && giftPreview === "taster";
+  const preview = taster || (process.env.NODE_ENV !== "production" && giftPreview === "offer");
+  return <MyPlan gift={giftOn || preview} taster={taster} />;
 }
