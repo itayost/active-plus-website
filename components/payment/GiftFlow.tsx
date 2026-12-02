@@ -210,7 +210,7 @@ function TasterOffer({ name, level, goal }: { name: string | null; level?: strin
         {name ? <span className="text-[#1F6B3D]">{name},</span> : null} {G.headingLead}{" "}
         <span className="whitespace-nowrap text-[#1F6B3D]">{G.headingGift}</span>
       </h1>
-      <div className={`relative mx-auto mt-5 overflow-hidden rounded-[28px] shadow-[0_14px_34px_rgb(20_60_40/0.18)] ${photo.wide ? "aspect-[2/1] w-full" : "aspect-square w-[clamp(150px,100dvh_-_572px,280px)]"}`}>
+      <div className={`relative mx-auto mt-5 overflow-hidden rounded-[28px] shadow-[0_14px_34px_rgb(20_60_40/0.18)] ${photo.wide ? "aspect-[2/1] w-full" : "aspect-square w-[clamp(140px,100dvh_-_572px,280px)]"}`}>
         <Image src={photo.image} alt={photo.alt} fill priority sizes="(max-width: 560px) 100vw, 560px" className="object-cover object-[50%_8%]" />
       </div>
       <ul className="mt-5 grid gap-2.5">

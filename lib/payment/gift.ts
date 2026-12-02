@@ -71,6 +71,19 @@ export const TASTER_COPY = {
   },
 } as const;
 
+/**
+ * The ending while the office's gift switch is on (owner, 2026-12-02): one workout in the app, not
+ * the 7 days, so no new gift is claimed. false brings the 7 days back.
+ */
+export const TASTER_ENDING = true;
+
+/** Which ending a page shows; a local preview (never in production) picks its own. */
+export function endingOf(giftOn: boolean, preview?: string): { gift: boolean; taster: boolean } {
+  if (preview === "offer" || preview === "claimed") return { gift: true, taster: false };
+  if (preview === "taster" || preview === "taster-claimed") return { gift: true, taster: true };
+  return { gift: giftOn, taster: giftOn && TASTER_ENDING };
+}
+
 export type GiftError = keyof typeof GIFT_COPY.errors;
 
 /** Server only: is the gift on now? Off on any failure, so the plans always remain the fallback. */

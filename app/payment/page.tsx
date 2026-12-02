@@ -4,7 +4,7 @@ import FullscreenColumn from "@/components/layout/FullscreenColumn";
 import PaymentFlow from "@/components/payment/PaymentFlow";
 import PaymentHeading from "@/components/payment/PaymentHeading";
 import { PLANS, type PlanId } from "@/lib/constants";
-import { loadGiftTrialEnabled } from "@/lib/payment/gift";
+import { endingOf, loadGiftTrialEnabled } from "@/lib/payment/gift";
 import { loadPlanPrices } from "@/lib/plan-prices";
 import { describePlans } from "@/lib/pricing";
 import { GROW_APPLE_PAY_SDK_URL } from "@/lib/security/csp";
@@ -35,13 +35,11 @@ export default async function PaymentPage({
   searchParams: Promise<{ plan?: string | string[]; cancelled?: string | string[]; giftPreview?: string | string[] }>;
 }) {
   const [{ plan, cancelled, giftPreview }, prices, giftOn] = await Promise.all([searchParams, planPrices(), loadGiftTrialEnabled()]);
-  // Local preview only: ?giftPreview=offer|claimed shows the gift without the server switch.
+  // Local preview only: ?giftPreview=offer|claimed|taster|taster-claimed shows the gift without the server switch.
   const preview = process.env.NODE_ENV !== "production" ? (Array.isArray(giftPreview) ? giftPreview[0] : giftPreview) : undefined;
-  // Preview only until the owner approves: ?giftPreview=taster|taster-claimed.
-  const taster = preview === "taster" || preview === "taster-claimed";
-  const gift = giftOn || taster || preview === "offer" || preview === "claimed";
+  const { gift, taster } = endingOf(giftOn, preview);
   // No X to the free workout any more (owner, 2026-11-16: pay first); the way out is a call back under the plans.
-  // The 7-day gift (owner, 2026-11-25) is one premium screen of its own: no plans, no payment.
+  // The free workout (owner, 2026-12-02; the 7-day gift before it) is one premium screen of its own: no plans, no payment.
   if (gift) {
     // The plans travel along for a visitor the server will not give the gift to (a former subscriber).
     return (
