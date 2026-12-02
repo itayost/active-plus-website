@@ -38,6 +38,8 @@ type Props = {
   gift?: boolean;
   /** Dev preview only: the gift's claimed screen. */
   previewGiftClaimed?: boolean;
+  /** The free taster instead of the 7 days. */
+  taster?: boolean;
 };
 
 const PLANS_TOP = "pt-6";
@@ -52,7 +54,7 @@ type Priced = Omit<Props, "prices"> & { prices: PlanPrices };
  * Without prices no plan card or checkout is shown (no figure that did not come from web_plans):
  * a notice and the store fallback instead.
  */
-export default function PaymentFlow({ prices, gift = false, previewGiftClaimed = false, ...props }: Props) {
+export default function PaymentFlow({ prices, gift = false, previewGiftClaimed = false, taster = false, ...props }: Props) {
   usePaymentView(props.cancelled ?? false);
   const subscribed = useActiveSubscription();
   // A paying subscriber never sees the gift (owner, 2026-11-25: one went through the questionnaire and
@@ -62,7 +64,7 @@ export default function PaymentFlow({ prices, gift = false, previewGiftClaimed =
   // (owner, 2026-11-25) instead of a gift button that ends in "not available".
   const giftOffered = useGiftOffered(gift && !previewGiftClaimed);
   const giftClaimedHere = useGiftClaimedHere(previewGiftClaimed);
-  if (gift && (giftClaimedHere || (giftOffered && !subscribed))) return <GiftFlow previewClaimed={previewGiftClaimed} />;
+  if (gift && (giftClaimedHere || (giftOffered && !subscribed))) return <GiftFlow previewClaimed={previewGiftClaimed} taster={taster} />;
   const plans = subscribed ? (
     <AlreadySubscribed />
   ) : !prices ? (

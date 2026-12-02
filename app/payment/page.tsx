@@ -37,7 +37,9 @@ export default async function PaymentPage({
   const [{ plan, cancelled, giftPreview }, prices, giftOn] = await Promise.all([searchParams, planPrices(), loadGiftTrialEnabled()]);
   // Local preview only: ?giftPreview=offer|claimed shows the gift without the server switch.
   const preview = process.env.NODE_ENV !== "production" ? (Array.isArray(giftPreview) ? giftPreview[0] : giftPreview) : undefined;
-  const gift = giftOn || preview === "offer" || preview === "claimed";
+  // Preview only until the owner approves: ?giftPreview=taster|taster-claimed.
+  const taster = preview === "taster" || preview === "taster-claimed";
+  const gift = giftOn || taster || preview === "offer" || preview === "claimed";
   // No X to the free workout any more (owner, 2026-11-16: pay first); the way out is a call back under the plans.
   // The 7-day gift (owner, 2026-11-25) is one premium screen of its own: no plans, no payment.
   if (gift) {
@@ -46,7 +48,8 @@ export default async function PaymentPage({
       <PaymentFlow
         prices={prices}
         gift
-        previewGiftClaimed={preview === "claimed"}
+        previewGiftClaimed={preview === "claimed" || preview === "taster-claimed"}
+        taster={taster}
         linkPlan={parsePlan(plan)}
         cancelled={(Array.isArray(cancelled) ? cancelled[0] : cancelled) === "1"}
       >

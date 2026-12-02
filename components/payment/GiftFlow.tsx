@@ -6,25 +6,29 @@ import JourneySteps from "@/components/funnel/JourneySteps";
 import Otp from "@/components/funnel/Otp";
 import Register from "@/components/funnel/Register";
 import Button from "@/components/ui/Button";
-import { CheckIcon, ClockIcon, GiftIcon, MindIcon, MovementIcon, StrengthIcon } from "@/components/ui/icons";
+import { CheckIcon, GiftIcon } from "@/components/ui/icons";
 import { loadSession, readPlanInputs } from "@/lib/funnel/storage";
 import { tapHaptic } from "@/lib/haptics";
 import { downloadHref, openAppHref, storedAppSignin } from "@/lib/payment/app-signin";
 import { readPaymentGender } from "@/lib/payment/checkout";
-import { claimGiftAndDownload, GIFT_COPY as G, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
+import { claimGiftAndDownload, GIFT_COPY, TASTER_COPY, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
 import { paymentPicture } from "./PaymentIncludes";
 
 type Props = {
   /** Dev preview only: open on the screen a visitor sees on coming back from the store. */
   previewClaimed?: boolean;
+  /** One free taster workout in the app instead of the 7 days (owner, 2026-12-02). */
+  taster?: boolean;
 };
 
-const HIGHLIGHTS = [
-  { icon: MovementIcon, text: G.highlights[0] },
-  { icon: MindIcon, text: G.highlights[1] },
-  { icon: StrengthIcon, text: G.highlights[2] },
-  { icon: ClockIcon, text: G.highlights[3] },
-] as const;
+const HIGHLIGHT_ORDER = [0, 1, 2, 3] as const;
+
+/** The way of training the visitor chose, as its card showed it. */
+function levelPicture(level: string | undefined): { image: string; alt: string } {
+  if (level === "chair_only") return { image: "/img/funnel/level/seated.webp", alt: "תרגיל בישיבה על כיסא" };
+  if (level === "balance_issues") return { image: "/img/funnel/level/support.webp", alt: "תרגיל בעמידה ליד כיסא" };
+  return { image: "/img/funnel/level/standing.webp", alt: "תרגיל בעמידה" };
+}
 
 /**
  * The 7-day gift (owner, 2026-11-25): one premium screen that fits a phone, no price and no
@@ -32,7 +36,8 @@ const HIGHLIGHTS = [
  * carrying the one-time code that opens the app signed in. Back on the site later (an iPhone
  * after the App Store), the same screen offers to open the app.
  */
-export default function GiftFlow({ previewClaimed = false }: Props) {
+export default function GiftFlow({ previewClaimed = false, taster = false }: Props) {
+  const G = taster ? TASTER_COPY : GIFT_COPY;
   const [stage, setStage] = useState<"offer" | "claiming" | "verify" | "claimed">(previewClaimed ? "claimed" : "offer");
   // Signed out (the sign-in expired, or the page opened in another browser): the phone and its
   // code right here, as the paid checkout does, then the gift is claimed by itself (owner,
@@ -43,11 +48,13 @@ export default function GiftFlow({ previewClaimed = false }: Props) {
   // The dev preview shows the back-from-store screen as it looks with a code (a dummy one; it opens nothing).
   const [signinCode, setSigninCode] = useState<string | null>(previewClaimed ? "preview-only-code-preview-only-code-0000000" : null);
   const [name, setName] = useState<string | null>(null);
+  const [level, setLevel] = useState<string | undefined>(undefined);
   const [picture, setPicture] = useState(paymentPicture(undefined, undefined));
 
   useEffect(() => {
     const inputs = readPlanInputs();
     setName(inputs?.firstName ?? null);
+    setLevel(inputs?.level ?? undefined);
     setPicture(paymentPicture(inputs?.level, readPaymentGender()));
     const kept = storedAppSignin();
     if (kept) {
@@ -56,11 +63,14 @@ export default function GiftFlow({ previewClaimed = false }: Props) {
     }
   }, []);
 
+  // The taster is a workout, so it shows a workout (the plan picture also shows a memory game).
+  const shown = taster ? levelPicture(level) : picture;
+
   const claim = async () => {
     tapHaptic();
     setError(null);
     setStage("claiming");
-    const failed = await claimGiftAndDownload();
+    const failed = await claimGiftAndDownload(taster);
     if (failed === "signed_out") {
       setPhoneView({ sub: "phone", phone: "" });
       setStage("verify");
@@ -79,9 +89,9 @@ export default function GiftFlow({ previewClaimed = false }: Props) {
       style={{ background: "linear-gradient(180deg, #E4F4EA 0%, #EEF6F8 38%, #F7F9FC 100%)" }}
     >
       <div className="gutter-x flex w-full max-w-[560px] flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] md:shadow-lift-2">
-        <JourneySteps current={stage === "claimed" ? 2 : 1} className="mb-5" gift />
+        <JourneySteps current={stage === "claimed" ? 2 : 1} className="mb-5" gift taster={taster} />
         {stage === "claimed" ? (
-          <Claimed signinCode={signinCode} />
+          <Claimed signinCode={signinCode} taster={taster} level={level} />
         ) : stage === "verify" ? (
           <div>
             <p className="mb-4 text-center text-[1.0625rem] font-bold text-ink-soft">{G.verifyLead}</p>
@@ -115,16 +125,16 @@ export default function GiftFlow({ previewClaimed = false }: Props) {
               <span className="whitespace-nowrap">{G.headingGift}</span>
             </h1>
 
-            <div className="mx-auto mt-6 w-[min(100%,330px,max(180px,calc((100dvh_-_460px)*1.22)))] overflow-hidden rounded-3xl shadow-[0_10px_28px_rgb(0_0_0/0.10)]">
-              <div className="relative aspect-[27/22] w-full">
-                <Image src={picture.image} alt={picture.alt} fill priority sizes="330px" className="object-cover" />
+            <div className={`mx-auto mt-6 ${taster ? "w-[min(100%,250px,34dvh)]" : "w-[min(100%,330px,max(180px,calc((100dvh_-_460px)*1.22)))]"} overflow-hidden rounded-3xl shadow-[0_10px_28px_rgb(0_0_0/0.10)]`}>
+              <div className={`relative w-full ${taster ? "aspect-[4/5]" : "aspect-[27/22]"}`}>
+                <Image src={shown.image} alt={shown.alt} fill priority sizes="330px" className="object-cover" />
               </div>
             </div>
 
             {/* One quiet colour for what is inside (owner, 2026-11-25: too many colours made it hard to see
                 what to tap): the gold button is the only colour that calls. */}
             <ul className="mx-auto mt-7 grid w-fit grid-cols-2 gap-x-7 gap-y-4">
-              {HIGHLIGHTS.map(({ text }) => (
+              {HIGHLIGHT_ORDER.map((i) => G.highlights[i]).map((text) => (
                 <li key={text} className="flex items-center gap-2 whitespace-nowrap text-[1.1875rem] font-bold text-ink">
                   <CheckIcon className="h-5 w-5 shrink-0 text-[#1F6B3D]" />
                   {text}
@@ -161,7 +171,8 @@ export default function GiftFlow({ previewClaimed = false }: Props) {
 }
 
 /** Back from the store (or after the tap): open the app, signed in, straight to the workout. */
-function Claimed({ signinCode }: { signinCode: string | null }) {
+function Claimed({ signinCode, taster, level }: { signinCode: string | null; taster: boolean; level?: string }) {
+  const G = taster ? TASTER_COPY : GIFT_COPY;
   const [existing, setExisting] = useState(false);
   useEffect(() => setExisting(wasExistingAccount()), []);
   const copy = existing ? { ...G.claimed, ...G.existing } : G.claimed;
@@ -174,6 +185,13 @@ function Claimed({ signinCode }: { signinCode: string | null }) {
         <GiftIcon className="h-5 w-5 shrink-0 text-[#C98A12]" />
         {copy.lede}
       </p>
+      {taster ? (
+        <div className="my-auto pt-6">
+          <div className="relative mx-auto aspect-[4/5] w-[min(100%,240px,30dvh)] overflow-hidden rounded-3xl shadow-[0_10px_28px_rgb(0_0_0/0.10)]">
+            <Image src={levelPicture(level).image} alt={levelPicture(level).alt} fill sizes="240px" className="object-cover" />
+          </div>
+        </div>
+      ) : null}
       <div className="mt-auto pt-6">
         {signinCode ? (
           <Button href={openAppHref(signinCode)} fullPageLoad size="lg" className="min-h-[64px] w-full rounded-[32px] text-[1.25rem]" track="pay:open_app_gift">

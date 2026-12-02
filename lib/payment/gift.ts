@@ -42,6 +42,27 @@ export const GIFT_COPY = {
   },
 } as const;
 
+/**
+ * The free taster workout (owner, 2026-12-02): download the app, one short workout as a gift, and the
+ * payment is asked in the app after it. Same screen as the gift; nothing is claimed on the server.
+ */
+export const TASTER_COPY = {
+  ...GIFT_COPY,
+  headingLead: "מחכה לך",
+  headingLeadPlain: "מחכה לך",
+  headingGift: "אימון טעימה במתנה",
+  highlights: ["מותאם לך", "כמה דקות", "מהבית", "בקצב שלך"],
+  cta: "לאימון הטעימה שלי",
+  underCta: "מורידים את האפליקציה ומתחילים את האימון",
+  claiming: "רגע, מכינים לך את האימון",
+  verifyLead: "רגע לפני האימון: מאמתים את מספר הטלפון",
+  claimed: {
+    ...GIFT_COPY.claimed,
+    title: "אימון הטעימה שלך",
+    titleGift: "מחכה באפליקציה",
+  },
+} as const;
+
 export type GiftError = keyof typeof GIFT_COPY.errors;
 
 /** Server only: is the gift on now? Off on any failure, so the plans always remain the fallback. */
@@ -109,14 +130,16 @@ export function wasExistingAccount(): boolean {
  * replaced by the gift page in history, so coming back to the site (an iPhone after the App
  * Store) lands on its "פתיחת האפליקציה" screen. Returns the error when it could not go on.
  */
-export async function claimGiftAndDownload(): Promise<GiftError | null> {
+export async function claimGiftAndDownload(taster = false): Promise<GiftError | null> {
   const [{ loadSupabaseSession }, { createAppSignin, downloadHref }] = await Promise.all([
     import("@/lib/supabase/lazy"),
     import("@/lib/payment/app-signin"),
   ]);
   const supabase = await loadSupabaseSession();
   if (!supabase) return "signed_out";
-  const result = await claimGiftTrial(supabase);
+  // The taster is the app's own free workout: nothing to claim.
+  if (taster && !(await supabase.auth.getSession()).data.session) return "signed_out";
+  const result = taster ? ({ ok: true } as const) : await claimGiftTrial(supabase);
   // Someone the gift is not for (a subscriber, past or present): after the phone and its code
   // they go on to the app signed in like everyone else, never back to the gift button (owner,
   // 2026-11-28: "אחרי הקוד לקבלת המתנה או להתחלת האימון").
