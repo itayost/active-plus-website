@@ -11,7 +11,7 @@ const STEPS = ["התוכנית שלך", "בחירת מסלול", "אימון ר�
 const GIFT_STEPS = ["התוכנית שלך", "7 ימים מתנה", "אימון ראשון באפליקציה"] as const;
 
 /** The taster (owner, 2026-12-02). */
-const TASTER_STEPS = ["התוכנית שלך", "אימון במתנה", "מתאמנים באפליקציה"] as const;
+const TASTER_STEPS = ["התוכנית שלך", "אימון במתנה", "מתאמנים"] as const;
 
 export default function JourneySteps({ current, className, gift = false, taster = false }: { current: 0 | 1 | 2; className?: string; gift?: boolean; taster?: boolean }) {
   return (
