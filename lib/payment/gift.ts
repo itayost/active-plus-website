@@ -48,18 +48,19 @@ export const GIFT_COPY = {
  */
 export const TASTER_COPY = {
   ...GIFT_COPY,
-  headingLead: "מחכה לך",
-  headingLeadPlain: "מחכה לך",
-  headingGift: "אימון טעימה במתנה",
+  headingLead: "האימון שלך",
+  headingLeadPlain: "האימון שלך",
+  headingGift: "מחכה באפליקציה",
   highlights: ["מותאם לך", "כמה דקות", "מהבית", "בקצב שלך"],
-  cta: "לאימון הטעימה שלי",
+  cta: "לאימון שלי במתנה",
   underCta: "מורידים את האפליקציה ומתחילים את האימון",
   claiming: "רגע, מכינים לך את האימון",
   verifyLead: "רגע לפני האימון: מאמתים את מספר הטלפון",
   claimed: {
     ...GIFT_COPY.claimed,
-    title: "אימון הטעימה שלך",
+    title: "האימון שלך",
     titleGift: "מחכה באפליקציה",
+    lede: "לוחצים על פתיחת האפליקציה ומתחילים להתאמן.",
   },
 } as const;
 

@@ -25,7 +25,7 @@ const HIGHLIGHT_ORDER = [0, 1, 2, 3] as const;
 
 /** A real exercise for the way of training the visitor chose; the trainer is the same man in all (owner, 2026-12-02). */
 function levelPicture(level: string | undefined): { image: string; alt: string; wide?: boolean } {
-  if (level === "chair_only") return { image: "/img/pay/taster/sit.webp", alt: "מאמן בתרגיל בישיבה על כיסא" };
+  if (level === "chair_only") return { image: "/img/pay/taster/seated.webp", alt: "מאמן בתרגיל בישיבה על כיסא" };
   if (level === "balance_issues") return { image: "/img/pay/taster/sup.webp", alt: "מאמן בתרגיל בעמידה עם תמיכה בכיסא" };
   // Young and fit (preview until the app has a matching taster).
   if (level === "advanced") return { image: "/img/pay/taster/adv.webp", alt: "מאמן בשכיבות סמיכה על כיסא ובמכרע בולגרי", wide: true };
