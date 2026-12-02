@@ -56,8 +56,8 @@ export const TASTER_COPY = {
   goalBenefit: {
     strength: "מחזקים את השרירים",
     weight_loss: "שורפים קלוריות ויורדים במשקל",
-    cognition: "מחדדים את הריכוז ומחזקים את הגוף",
-    flexibility_balance: "משפרים את הגמישות ושיווי המשקל",
+    cognition: "מחדדים ריכוז ומחזקים את הגוף",
+    flexibility_balance: "משפרים גמישות ושיווי משקל",
   } as Record<string, string>,
   cta: "לאימון שלי",
   underCta: "",
