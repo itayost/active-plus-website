@@ -58,8 +58,8 @@ export const COPY = {
     trust: "המידע שלך בטוח ומאובטח",
   },
   goals: {
-    // Non-breaking spaces: the only break, when one is needed, is before "שלך?" (as in the apps).
-    title: "מה\u00A0המטרה\u00A0העיקרית שלך?",
+    // Owner, 2026-12-02 (was "מה המטרה העיקרית שלך?"). One break at most, before "להשיג?" (as in the apps).
+    title: "מה\u00A0הכי\u00A0חשוב\u00A0לך להשיג?",
     subtitle: "אימון מותאם אישית.\nבחירה אחת, ונבנה לך תוכנית סביבה",
     options: [
       { value: "strength", label: "לחזק את השרירים", icon: "dumbbell" },
