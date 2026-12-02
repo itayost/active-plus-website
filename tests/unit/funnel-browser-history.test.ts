@@ -76,8 +76,8 @@ describe("backDepth", () => {
   });
 
   it("matches a restored visitor's back stack", () => {
-    // goals, gender, dob, goalReinforcement, desiredFeeling, memoryForgetfulness
-    expect(backDepth(restore("chairRise", ALL))).toBe(6);
+    // gender, dob, goals, goalReinforcement, desiredFeeling (no forgetting question, 2026-12-02)
+    expect(backDepth(restore("chairRise", ALL))).toBe(5);
   });
 });
 
@@ -116,9 +116,9 @@ describe("planPop", () => {
   it("goes back one screen per entry", () => {
     const plan = planPop(here, { idx: 2, base: 0 }, chair, false);
     expect(plan).toMatchObject({ kind: "back", entry: { idx: 2, base: 0 } });
-    expect(plan.kind === "back" && plan.state.step).toBe("memoryForgetfulness");
+    expect(plan.kind === "back" && plan.state.step).toBe("desiredFeeling");
     const two = planPop(here, { idx: 1, base: 0 }, chair, false);
-    expect(two.kind === "back" && two.state.step).toBe("desiredFeeling");
+    expect(two.kind === "back" && two.state.step).toBe("goalReinforcement");
   });
 
   it("leaves to the page before the funnel when there is nothing left to go back to", () => {

@@ -27,7 +27,9 @@ export function nextStep(step: Step, answers: Answers): Step | null {
     case "goalReinforcement":
       return "desiredFeeling";
     case "desiredFeeling":
-      return "memoryForgetfulness";
+      // Owner, 2026-12-02: the forgetting question ("קורה שאת שוכחת דברים?") is out of the
+      // website's questionnaire. Its arm stays so a visitor restored onto it moves on.
+      return "levelPreview";
     case "memoryForgetfulness":
       // Owner, 2026-11-25: no functional questions ("כשאת קמה מכיסא"); the visitor says how they
       // prefer to train, and that choice is the level. chairRise / challengeArea / standingComfort
@@ -74,13 +76,14 @@ export type Indicator = { index: number; total: number; label: string };
 
 /**
  * The apps' progress sections: each runs up to a reinforcement screen and
- * restarts after it. The second ends on the training preference (2026-11-25).
+ * restarts after it. The second ends on the training preference (2026-11-25); the
+ * website's has two screens, since it no longer asks about forgetting (2026-12-02).
  */
 function sections(answers: Answers): Step[][] {
   void answers;
   return [
     ["gender", "dob", "goals"],
-    ["desiredFeeling", "memoryForgetfulness", "levelPreview"],
+    ["desiredFeeling", "levelPreview"],
     ["sedentaryLifestyle", "frequency", "bodyAreas"],
   ];
 }

@@ -49,8 +49,8 @@ describe("upcomingImages", () => {
     expect(srcs(upcomingImages("gender", {})).some((s) => s.includes("goal-") || s.includes("reinforcement2"))).toBe(false);
   });
 
-  it("warms the training preference's photos and reinforcement2 from the memory question", () => {
-    const next = srcs(upcomingImages("memoryForgetfulness", { gender: "male" }));
+  it("warms the training preference's photos and reinforcement2 from the desired-feeling question", () => {
+    const next = srcs(upcomingImages("desiredFeeling", { gender: "male" }));
     expect(next).toContain("/img/funnel/level/seated.webp");
     expect(next).toContain("/img/funnel/app/reinforcement2-male.webp");
   });
