@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import JourneySteps from "@/components/funnel/JourneySteps";
 import Otp from "@/components/funnel/Otp";
 import Register from "@/components/funnel/Register";
+import WorkoutCta from "@/components/plan/WorkoutCta";
 import Button from "@/components/ui/Button";
 import { CheckIcon, ClipboardIcon, ClockIcon, GiftIcon, HeartIcon, MindIcon, MovementIcon, StrengthIcon } from "@/components/ui/icons";
 import { loadSession, readPlanInputs } from "@/lib/funnel/storage";
@@ -159,8 +160,11 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
             )}
 
             <div className={taster ? "pt-4" : "pt-6"}>
-              {/* Gold on the one decisive tap (owner, 2026-11-25): the gift stands out from the green
-                  of the pages around it, with the same shape and size as their button. */}
+              {taster ? (
+                <WorkoutCta label={stage === "claiming" ? G.claiming : G.cta} onClick={() => void claim()} disabled={stage === "claiming"} track="pay:claim_gift" />
+              ) : (
+              /* Gold on the one decisive tap (owner, 2026-11-25): the gift stands out from the green
+                  of the pages around it, with the same shape and size as their button. */
               <button
                 type="button"
                 onClick={() => void claim()}
@@ -171,6 +175,7 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
                 <GiftIcon className="h-7 w-7 shrink-0" />
                 {stage === "claiming" ? G.claiming : G.cta}
               </button>
+              )}
               {G.underCta ? (
                 <p className="mt-3 text-center text-[0.9375rem] font-bold text-ink-soft">{G.underCta}</p>
               ) : null}
@@ -205,7 +210,7 @@ function TasterOffer({ name, level, goal }: { name: string | null; level?: strin
         {name ? <span className="text-[#1F6B3D]">{name},</span> : null} {G.headingLead}{" "}
         <span className="whitespace-nowrap text-[#1F6B3D]">{G.headingGift}</span>
       </h1>
-      <div className={`relative mx-auto mt-5 overflow-hidden rounded-[28px] shadow-[0_14px_34px_rgb(20_60_40/0.18)] ${photo.wide ? "aspect-[2/1] w-full" : "aspect-square w-[clamp(150px,100dvh_-_550px,280px)]"}`}>
+      <div className={`relative mx-auto mt-5 overflow-hidden rounded-[28px] shadow-[0_14px_34px_rgb(20_60_40/0.18)] ${photo.wide ? "aspect-[2/1] w-full" : "aspect-square w-[clamp(150px,100dvh_-_572px,280px)]"}`}>
         <Image src={photo.image} alt={photo.alt} fill priority sizes="(max-width: 560px) 100vw, 560px" className="object-cover object-[50%_8%]" />
       </div>
       <ul className="mt-5 grid gap-2.5">

@@ -1,7 +1,6 @@
 /**
  * The 28-day plan page (owner, 2026-11-15): the plan is ready, and the expected
- * progress toward its goal, muscle strength (the memory goal was taken out, owner,
- * 2026-12-02), by a date 28 days away: the funnels that sell best end their
+ * progress toward the visitor's goal (no goal is named, owner, 2026-12-02), by a date 28 days away: the funnels that sell best end their
  * prediction on a date. The progress is drawn as waves, not a straight climb.
  */
 export const PLAN_DAYS = 28;
@@ -13,7 +12,7 @@ export const PLAN_DAYS = 28;
  * `deep` the text, `tint` the box.
  */
 export const PLAN_LINES = [
-  { label: "חיזוק שרירים", color: "#2E9E5B", light: "#7DD3A0", deep: "#1F6B3D", tint: "#E3F4E9" },
+  { label: "ההתקדמות שלך", color: "#2E9E5B", light: "#7DD3A0", deep: "#1F6B3D", tint: "#E3F4E9" },
 ] as const;
 
 /** The target date, 28 days from `now`, as Israel reads it: "13 בדצמבר", or "13.12" for the chart's axis. */
