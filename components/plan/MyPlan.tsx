@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import JourneySteps from "@/components/funnel/JourneySteps";
 import WorkoutCta from "@/components/plan/WorkoutCta";
 import Button from "@/components/ui/Button";
-import { GiftIcon, LockIcon } from "@/components/ui/icons";
+import { LockIcon } from "@/components/ui/icons";
 import { PAYMENT_PATH } from "@/lib/funnel/constants";
+import { useTasterEnding } from "@/lib/payment/use-ending";
 import { readPlanInputs, restorePendingPayment, type PlanInputs } from "@/lib/funnel/storage";
 import { isPressable, tapHaptic } from "@/lib/haptics";
 import { curve, curveAt, PLAN_DAYS, PLAN_LINES, smoothPath, targetDate } from "@/lib/plan/twenty-eight";
@@ -18,7 +19,9 @@ const toPlans = () => window.location.assign(PAYMENT_PATH);
  * toward the goal by a date 28 days away, then
  * the plans; the first workout is in the app, after payment (owner, 2026-11-16).
  */
-export default function MyPlan({ gift = false, taster = false }: { gift?: boolean; taster?: boolean }) {
+export default function MyPlan({ gift = false, taster: tasterGiven = false, preview = false }: { gift?: boolean; taster?: boolean; preview?: boolean }) {
+  const ending = useTasterEnding(tasterGiven, preview);
+  const taster = ending ?? tasterGiven;
   // Read after mount: sessionStorage does not exist on the server.
   const [inputs, setInputs] = useState<PlanInputs | null | undefined>(undefined);
   const [date, setDate] = useState("");
@@ -76,26 +79,19 @@ export default function MyPlan({ gift = false, taster = false }: { gift?: boolea
 
         <ProgressChart date={date} shortDate={shortDate} />
 
-        <div className={`pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 ${taster ? "mt-auto" : ""}`}>
-          {taster ? (
-            <WorkoutCta onClick={toPlans} label="לאימון שלי" />
+        <div className={`pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 ${gift ? "mt-auto" : ""} ${ending === undefined ? "invisible" : ""}`}>
+          {gift ? (
+            <WorkoutCta onClick={toPlans} label={taster ? "לאימון שלי" : "ל-7 ימים מתנה"} />
           ) : (
-            <Button size="lg" className="min-h-[64px] w-full rounded-[32px] text-[1.25rem]" onClick={toPlans}>
-              {gift ? (
-                <>
-                  <GiftIcon className="h-6 w-6 shrink-0" />
-                  ל-7 ימים מתנה
-                </>
-              ) : (
-                "לבחירת המסלול שלי"
-              )}
-            </Button>
-          )}
-          {taster ? null : (
-          <p className="mt-3 flex items-center justify-center gap-2 text-[0.9375rem] font-bold text-ink-soft">
-            {gift ? null : <LockIcon className="h-4 w-4 shrink-0" />}
-            {gift ? "בלי כרטיס אשראי ובלי התחייבות" : "תשלום מאובטח · אפשר לבטל בכל עת"}
-          </p>
+            <>
+              <Button size="lg" className="min-h-[64px] w-full rounded-[32px] text-[1.25rem]" onClick={toPlans}>
+                לבחירת המסלול שלי
+              </Button>
+              <p className="mt-3 flex items-center justify-center gap-2 text-[0.9375rem] font-bold text-ink-soft">
+                <LockIcon className="h-4 w-4 shrink-0" />
+                תשלום מאובטח · אפשר לבטל בכל עת
+              </p>
+            </>
           )}
         </div>
       </div>

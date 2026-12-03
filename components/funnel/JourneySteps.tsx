@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  */
 const STEPS = ["התוכנית שלך", "בחירת מסלול", "אימון ראשון באפליקציה"] as const;
 /** With the 7-day gift on (owner, 2026-11-25) the middle step is the gift, not a plan to choose. */
-const GIFT_STEPS = ["התוכנית שלך", "7 ימים מתנה", "אימון ראשון באפליקציה"] as const;
+const GIFT_STEPS = ["התוכנית שלך", "7 ימים מתנה", "מתאמנים"] as const;
 
 /** The taster (owner, 2026-12-02). */
 const TASTER_STEPS = ["התוכנית שלך", "אימון במתנה", "מתאמנים"] as const;

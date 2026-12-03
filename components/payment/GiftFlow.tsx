@@ -7,13 +7,12 @@ import Otp from "@/components/funnel/Otp";
 import Register from "@/components/funnel/Register";
 import WorkoutCta from "@/components/plan/WorkoutCta";
 import Button from "@/components/ui/Button";
-import { CheckIcon, ClipboardIcon, ClockIcon, GiftIcon, HeartIcon, MindIcon, MovementIcon, StrengthIcon } from "@/components/ui/icons";
+import { ClipboardIcon, ClockIcon, GiftIcon, HeartIcon, MindIcon, MovementIcon, StrengthIcon } from "@/components/ui/icons";
 import { loadSession, readPlanInputs } from "@/lib/funnel/storage";
 import { tapHaptic } from "@/lib/haptics";
 import { downloadHref, openAppHref, openAppOrStore, storedAppSignin } from "@/lib/payment/app-signin";
 import { readPaymentGender } from "@/lib/payment/checkout";
-import { claimGiftAndDownload, GIFT_COPY, TASTER_COPY, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
-import { paymentPicture } from "./PaymentIncludes";
+import { claimGiftAndDownload, GIFT_COPY, GIFT_OFFER_HEADING, TASTER_COPY, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
 
 type Props = {
   /** Dev preview only: open on the screen a visitor sees on coming back from the store. */
@@ -29,7 +28,6 @@ const GOAL_ICON: Record<string, typeof StrengthIcon> = {
   flexibility_balance: MovementIcon,
 };
 
-const HIGHLIGHT_ORDER = [0, 1, 2, 3] as const;
 
 /** A real exercise for the way of training the visitor chose; the trainer is the same man in all (owner, 2026-12-02). */
 function levelPicture(level: string | undefined): { image: string; alt: string; wide?: boolean } {
@@ -60,7 +58,6 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
   const [name, setName] = useState<string | null>(null);
   const [level, setLevel] = useState<string | undefined>(undefined);
   const [goal, setGoal] = useState("strength");
-  const [picture, setPicture] = useState(paymentPicture(undefined, undefined));
 
   useEffect(() => {
     const inputs = readPlanInputs();
@@ -70,20 +67,19 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
     const previewGoal = process.env.NODE_ENV !== "production" ? new URLSearchParams(window.location.search).get("goal") : null;
     const chosen = previewGoal ?? inputs?.goal;
     if (chosen && chosen in TASTER_COPY.goalBenefit) setGoal(chosen);
-    setPicture(paymentPicture(inputs?.level, readPaymentGender()));
     const kept = storedAppSignin();
     if (kept) {
       setSigninCode(kept.code);
       // The taster has one screen: its button opens the app (owner, 2026-12-02).
-      if (!taster) setStage("claimed");
+      // The 7 days use the same screen while the two are compared (owner, 2026-12-03).
     }
-  }, [taster]);
+  }, []);
 
   const claim = async () => {
     tapHaptic();
     setError(null);
     // Back from the store with the app's code: the same button opens the app.
-    if (taster && signinCode) {
+    if (signinCode) {
       openAppOrStore(signinCode);
       return;
     }
@@ -95,7 +91,7 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
     } else if (failed) {
       setError(failed);
       setStage("offer");
-    } else if (taster) {
+    } else {
       // The store opens over this page: coming back, the button is ready to open the app.
       setSigninCode(storedAppSignin()?.code ?? null);
       setStage("offer");
@@ -140,55 +136,11 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
           </div>
         ) : (
           <>
-            {taster ? (
-              <TasterOffer name={name} level={level} goal={goal} />
-            ) : (
-            /* Centred in the space above the button, so the screen never looks empty (owner, 2026-12-01). */
-            <div className="my-auto flex flex-col pt-2">
-            <h1 id="payment-heading" className="text-center font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
-              {name ? <span className="text-[#1F6B3D]">{name},</span> : null} {name ? G.headingLead : G.headingLeadPlain}{" "}
-              <span className="whitespace-nowrap">{G.headingGift}</span>
-            </h1>
+            {/* Both halves of the ending test share one screen, so only the offer differs (owner, 2026-12-03). */}
+            <TasterOffer name={name} level={level} goal={goal} taster={taster} />
 
-            <div className={`mx-auto mt-6 w-[min(100%,330px,max(180px,calc((100dvh_-_460px)*1.22)))] overflow-hidden rounded-3xl shadow-[0_10px_28px_rgb(0_0_0/0.10)]`}>
-              <div className="relative aspect-[27/22] w-full">
-                <Image src={picture.image} alt={picture.alt} fill priority sizes="330px" className="object-cover" />
-              </div>
-            </div>
-
-            {/* One quiet colour for what is inside (owner, 2026-11-25: too many colours made it hard to see
-                what to tap): the gold button is the only colour that calls. */}
-            <ul className="mx-auto mt-7 grid w-fit grid-cols-2 gap-x-7 gap-y-4">
-              {HIGHLIGHT_ORDER.map((i) => GIFT_COPY.highlights[i]).map((text) => (
-                <li key={text} className="flex items-center gap-2 whitespace-nowrap text-[1.1875rem] font-bold text-ink">
-                  <CheckIcon className="h-5 w-5 shrink-0 text-[#1F6B3D]" />
-                  {text}
-                </li>
-              ))}
-            </ul>
-            </div>
-            )}
-
-            <div className={taster ? "pt-4" : "pt-6"}>
-              {taster ? (
-                <WorkoutCta label={stage === "claiming" ? G.claiming : G.cta} onClick={() => void claim()} disabled={stage === "claiming"} track="pay:claim_gift" />
-              ) : (
-              /* Gold on the one decisive tap (owner, 2026-11-25): the gift stands out from the green
-                  of the pages around it, with the same shape and size as their button. */
-              <button
-                type="button"
-                onClick={() => void claim()}
-                disabled={stage === "claiming"}
-                data-track="pay:claim_gift"
-                className="gift-cta relative flex min-h-[72px] w-full items-center justify-center gap-3 overflow-hidden rounded-[36px] bg-[linear-gradient(180deg,#F8D46A_0%,#E9AE2E_100%)] px-5 font-display text-[1.5rem] font-extrabold text-[#173F27] shadow-[0_14px_30px_rgb(201_138_18/0.45),inset_0_1px_0_rgb(255_255_255/0.6)] ring-4 ring-[#F8D46A]/35 transition-transform duration-[var(--dur-fast)] hover:-translate-y-0.5 active:scale-[0.97] disabled:opacity-60"
-              >
-                <GiftIcon className="h-7 w-7 shrink-0" />
-                {stage === "claiming" ? G.claiming : G.cta}
-              </button>
-              )}
-              {G.underCta ? (
-                <p className="mt-3 text-center text-[0.9375rem] font-bold text-ink-soft">{G.underCta}</p>
-              ) : null}
+            <div className="pt-4">
+              <WorkoutCta label={stage === "claiming" ? G.claiming : G.cta} onClick={() => void claim()} disabled={stage === "claiming"} track="pay:claim_gift" />
               {error ? (
                 <p role="alert" className="mt-3 rounded-2xl bg-white/80 px-4 py-3 text-center text-[1rem] font-medium">
                   {G.errors[error]}
@@ -206,8 +158,9 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
  * The taster's offer (owner, 2026-12-02): a fuller, happier page. A picture the width of the page,
  * and three long lines: the plan, the 10 minutes, and the benefit of the goal the visitor chose.
  */
-function TasterOffer({ name, level, goal }: { name: string | null; level?: string; goal: string }) {
+function TasterOffer({ name, level, goal, taster }: { name: string | null; level?: string; goal: string; taster: boolean }) {
   const G = TASTER_COPY;
+  const heading = taster ? TASTER_COPY : GIFT_OFFER_HEADING;
   const photo = levelPicture(level);
   const rows = [
     { Icon: ClipboardIcon, text: G.highlights[0] },
@@ -217,8 +170,8 @@ function TasterOffer({ name, level, goal }: { name: string | null; level?: strin
   return (
     <div className="my-auto flex flex-col">
       <h1 id="payment-heading" className="text-center font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
-        {name ? <span className="text-[#1F6B3D]">{name},</span> : null} {G.headingLead}{" "}
-        <span className="whitespace-nowrap text-[#1F6B3D]">{G.headingGift}</span>
+        {name ? <span className="text-[#1F6B3D]">{name},</span> : null} {heading.headingLead}{" "}
+        <span className="whitespace-nowrap text-[#1F6B3D]">{heading.headingGift}</span>
       </h1>
       <div className={`relative mx-auto mt-5 overflow-hidden rounded-[28px] shadow-[0_14px_34px_rgb(20_60_40/0.18)] ${photo.wide ? "aspect-[2/1] w-full" : "aspect-square w-[clamp(140px,100dvh_-_572px,280px)]"}`}>
         <Image src={photo.image} alt={photo.alt} fill priority sizes="(max-width: 560px) 100vw, 560px" className="object-cover object-[50%_8%]" />
