@@ -14,6 +14,7 @@ import { clearPendingPurchase } from "@/lib/analytics/pending-purchase";
 import type { PlanId } from "@/lib/constants";
 import { VIEW_EVENT } from "@/lib/funnel/events";
 import { paymentSessionId } from "@/lib/funnel/storage";
+import { useTasterEnding } from "@/lib/payment/use-ending";
 import { trackFunnelEvent } from "@/lib/funnel/track";
 import { storedAppSignin } from "@/lib/payment/app-signin";
 import { takeResumableDraft, type CheckoutDraft } from "@/lib/payment/checkout";
@@ -40,6 +41,8 @@ type Props = {
   previewGiftClaimed?: boolean;
   /** The free taster instead of the 7 days. */
   taster?: boolean;
+  /** Local preview: the ending the page was given, never the test's half. */
+  preview?: boolean;
 };
 
 const PLANS_TOP = "pt-6";
@@ -54,8 +57,9 @@ type Priced = Omit<Props, "prices"> & { prices: PlanPrices };
  * Without prices no plan card or checkout is shown (no figure that did not come from web_plans):
  * a notice and the store fallback instead.
  */
-export default function PaymentFlow({ prices, gift = false, previewGiftClaimed = false, taster = false, ...props }: Props) {
-  usePaymentView(props.cancelled ?? false);
+export default function PaymentFlow({ prices, gift = false, previewGiftClaimed = false, taster = false, preview = false, ...props }: Props) {
+  const ending = useTasterEnding(gift && taster, preview);
+  usePaymentView(props.cancelled ?? false, gift ? ending : null);
   const subscribed = useActiveSubscription();
   // A paying subscriber never sees the gift (owner, 2026-11-25: one went through the questionnaire and
   // was offered it). A gift already claimed in this tab is access too, so its own screen (with the app's
@@ -64,7 +68,11 @@ export default function PaymentFlow({ prices, gift = false, previewGiftClaimed =
   // (owner, 2026-11-25) instead of a gift button that ends in "not available".
   const giftOffered = useGiftOffered(gift && !previewGiftClaimed);
   const giftClaimedHere = useGiftClaimedHere(previewGiftClaimed);
-  if (gift && (giftClaimedHere || (giftOffered && !subscribed))) return <GiftFlow previewClaimed={previewGiftClaimed} taster={taster} />;
+  if (gift && (giftClaimedHere || (giftOffered && !subscribed))) {
+    // The half is known one frame after hydration; until then a blank page, never the other ending.
+    if (ending === undefined) return <div className="min-h-[100dvh]" />;
+    return <GiftFlow previewClaimed={previewGiftClaimed} taster={ending} />;
+  }
   const plans = subscribed ? (
     <AlreadySubscribed />
   ) : !prices ? (
@@ -90,18 +98,19 @@ export default function PaymentFlow({ prices, gift = false, previewGiftClaimed =
  * arrival: nothing was charged, so the purchase that was pending is dropped instead. The ref keeps React's dev
  * double run of effects from counting twice.
  */
-function usePaymentView(cancelled: boolean) {
+function usePaymentView(cancelled: boolean, taster: boolean | null | undefined) {
   const done = useRef(false);
   useEffect(() => {
-    if (done.current) return;
+    if (done.current || taster === undefined) return;
     done.current = true;
     if (cancelled) {
       clearPendingPurchase();
       return;
     }
     // Never loadSession(): it would mint and store a funnel session right after handOffToPayment cleared it.
-    trackFunnelEvent(paymentSessionId(), VIEW_EVENT.payment);
-  }, [cancelled]);
+    const ending = taster === null ? undefined : { ending_variant: taster ? "taster" : "gift7" };
+    trackFunnelEvent(paymentSessionId(), VIEW_EVENT.payment, ending);
+  }, [cancelled, taster]);
 }
 
 /** A gift already claimed in this tab (its app sign-in code is kept), read after hydration. */

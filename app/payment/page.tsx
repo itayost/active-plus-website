@@ -48,6 +48,7 @@ export default async function PaymentPage({
         gift
         previewGiftClaimed={preview === "claimed" || preview === "taster-claimed"}
         taster={taster}
+        preview={preview !== undefined}
         linkPlan={parsePlan(plan)}
         cancelled={(Array.isArray(cancelled) ? cancelled[0] : cancelled) === "1"}
       >
