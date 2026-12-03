@@ -26,9 +26,9 @@ export type FunnelState = {
 };
 
 export const initialState = (): FunnelState => ({
-  // The website opens straight on the gender question (owner, 2026-11-24: the entry photo
-  // screen is gone; 2026-12-01: gender first, then age, then goals).
-  step: "gender",
+  // The website opens straight on the goals question (owner, 2026-11-24: the entry photo
+  // screen is gone; 2026-12-04: goals first again, then gender, then age).
+  step: "goals",
   history: [],
   answers: {},
   draft: {},

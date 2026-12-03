@@ -55,8 +55,8 @@ type Question = {
 };
 
 const QUESTIONS: Partial<Record<Step, Question>> = {
-  // Gender is known by now (gender, age, goals), so the continue is gendered like the rest.
-  goals: { key: "training_goals", ...COPY.goals, asList: true },
+  // The first question (owner, 2026-12-04): gender is not known yet, so the continue is plain.
+  goals: { key: "training_goals", ...COPY.goals, cta: COPY.common.next, asList: true },
   desiredFeeling: { key: "desired_feeling", ...COPY.desiredFeeling },
   memoryForgetfulness: { key: "memory_forgetfulness", ...COPY.memoryForgetfulness },
   chairRise: { key: "chair_rise_capability", ...COPY.chairRise },

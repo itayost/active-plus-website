@@ -11,15 +11,9 @@ function walk(answers: Answers): Step[] {
   return seq;
 }
 
-/**
- * The deliberate differences from the apps: the website asks gender, age, goals where
- * the apps ask goals, gender, age (owner, 2026-12-01), and it no longer asks about
- * forgetting (owner, 2026-12-02). The rest is the same.
- */
+/** The one deliberate difference from the apps: the website no longer asks about forgetting (owner, 2026-12-02). */
 function webOrder(appSequence: readonly string[]): string[] {
-  const opening = ["goals", "gender", "dob"];
-  expect(appSequence.slice(0, 3)).toEqual(opening);
-  return ["gender", "dob", "goals", ...appSequence.slice(3)].filter((s) => s !== "memoryForgetfulness");
+  return appSequence.filter((s) => s !== "memoryForgetfulness");
 }
 
 describe("routing parity with the app's orchestrator fixtures", () => {
@@ -72,11 +66,11 @@ describe("branch hygiene", () => {
     cleanOffBranch(a);
     expect(a.standing_stability).toBe("seated");
   });
-  it("clears history on entering gender (the first question) only", () => {
-    expect(firstStep()).toBe("gender");
-    expect(clearsHistory("gender")).toBe(true);
+  it("clears history on entering goals (the first question) only", () => {
+    expect(firstStep()).toBe("goals");
+    expect(clearsHistory("goals")).toBe(true);
+    expect(clearsHistory("gender")).toBe(false);
     expect(clearsHistory("dob")).toBe(false);
-    expect(clearsHistory("goals")).toBe(false);
   });
 });
 

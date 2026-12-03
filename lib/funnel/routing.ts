@@ -3,11 +3,10 @@ import type { Answers, Step } from "./types";
 const onHandlesBranch = (a: Answers) => a.chair_rise_capability === "with_handles";
 
 /**
- * The first question. The website opens on gender, then the age group, then goals
- * (owner, 2026-12-01: most visitors left on the goals question when it came first);
- * the apps still open on goals. welcome2 is the old entry screen before it.
+ * The first question: goals, then gender, then the age group, as in the apps (owner, 2026-12-04;
+ * gender came first from 2026-12-01 and did not help). welcome2 is the old entry screen before it.
  */
-export const firstStep = (): Step => "gender";
+export const firstStep = (): Step => "goals";
 
 /**
  * Mirrors FunnelOrchestrator.nextStep (iOS / Android) for the web's standard (OTP) path.
@@ -17,12 +16,12 @@ export const firstStep = (): Step => "gender";
 export function nextStep(step: Step, answers: Answers): Step | null {
   switch (step) {
     case "welcome2":
+      return "goals";
+    case "goals":
       return "gender";
     case "gender":
       return "dob";
     case "dob":
-      return "goals";
-    case "goals":
       return "goalReinforcement";
     case "goalReinforcement":
       return "desiredFeeling";
@@ -82,7 +81,7 @@ export type Indicator = { index: number; total: number; label: string };
 function sections(answers: Answers): Step[][] {
   void answers;
   return [
-    ["gender", "dob", "goals"],
+    ["goals", "gender", "dob"],
     ["desiredFeeling", "levelPreview"],
     ["sedentaryLifestyle", "frequency", "bodyAreas"],
   ];
@@ -98,7 +97,7 @@ export function indicator(step: Step, answers: Answers): Indicator | null {
   return null;
 }
 
-/** Gender is the first question: nothing before it may be returned to. */
+/** Goals is the first question: nothing before it may be returned to. */
 export const clearsHistory = (step: Step) => step === firstStep();
 
 /** Remove the follow-up answer that belongs to the branch the user is no longer on. */
