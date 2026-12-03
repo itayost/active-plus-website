@@ -12,11 +12,20 @@ describe("the ending test", () => {
     expect(gift).toBeGreaterThan(1840);
     expect(gift).toBeLessThan(2160);
   });
-  it("never touches the plans, a bare link or a test that ended", () => {
-    const giftId = Array.from({ length: 50 }, (_, i) => `s${i}`).find((s) => endingVariantFor(s) === "gift7")!;
-    expect(tasterFor(true, giftId)).toBe(false);
-    expect(tasterFor(false, giftId)).toBe(false);
-    expect(tasterFor(true, null)).toBe(true);
-    expect(tasterFor(true, giftId, false)).toBe(true);
+  it("gives everyone the 7-day gift today, a bare link included", () => {
+    expect(tasterFor(true, "any-session")).toBe(false);
+    expect(tasterFor(true, null)).toBe(false);
+  });
+  it("splits, keeps a bare link's own ending, and can be turned off", () => {
+    const ids = Array.from({ length: 50 }, (_, i) => `s${i}`);
+    const giftId = ids.find((s) => endingVariantFor(s) === "gift7")!;
+    const tasterId = ids.find((s) => endingVariantFor(s) === "taster")!;
+    expect(tasterFor(true, giftId, "split")).toBe(false);
+    expect(tasterFor(true, tasterId, "split")).toBe(true);
+    expect(tasterFor(true, null, "split")).toBe(true);
+    expect(tasterFor(true, giftId, "page")).toBe(true);
+  });
+  it("never touches the plans", () => {
+    expect(tasterFor(false, "any-session")).toBe(false);
   });
 });
