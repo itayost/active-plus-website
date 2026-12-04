@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bandOf, bmiOf, clampTo, HEIGHT, scalePosition, startMetrics, WEIGHT } from "@/lib/funnel/bmi";
+import { bandOf, bmiOf, clampTo, HEIGHT, scalePosition, startMetrics, verdictOf, WEIGHT } from "@/lib/funnel/bmi";
 
 describe("bmiOf", () => {
   it("is weight over height squared, one decimal", () => {
@@ -46,5 +46,21 @@ describe("startMetrics (owner, 2026-12-04: open near the person, few moves)", ()
   it("is a little lower in the older groups, and women's when the gender is unknown", () => {
     expect(startMetrics("male", "80_plus")).toEqual({ height: 169, weight: 78 });
     expect(startMetrics(undefined, undefined)).toEqual({ height: 160, weight: 70 });
+  });
+});
+
+describe("verdictOf (owner, 2026-12-04: warmer praise nearer the middle of the green)", () => {
+  it("praises most at the middle of 18.5-25 and less towards its edges", () => {
+    expect(verdictOf(21.75)).toBe("excellent");
+    expect(verdictOf(22.6)).toBe("excellent");
+    expect(verdictOf(23.2)).toBe("great");
+    expect(verdictOf(24)).toBe("good");
+    expect(verdictOf(24.9)).toBe("fine");
+    expect(verdictOf(18.6)).toBe("fine");
+  });
+  it("keeps the band's own words outside the green", () => {
+    expect(verdictOf(17)).toBe("under");
+    expect(verdictOf(27)).toBe("over");
+    expect(verdictOf(33)).toBe("high");
   });
 });

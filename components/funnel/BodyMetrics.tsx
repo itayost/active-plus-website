@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { bandOf, bmiOf, HEIGHT, scalePosition, startMetrics, WEIGHT, type BmiBand } from "@/lib/funnel/bmi";
+import { useEffect, useRef, useState } from "react";
+import { bandOf, bmiOf, HEIGHT, scalePosition, startMetrics, verdictOf, WEIGHT, type BmiBand, type BmiVerdict } from "@/lib/funnel/bmi";
 import { COPY, g } from "@/lib/funnel/copy";
 import { playChime, playTick } from "@/lib/funnel/slider-sound";
 import type { Answers } from "@/lib/funnel/types";
@@ -62,6 +62,13 @@ export default function BodyMetrics({ gender, ageGroup, saved, onContinue }: Pro
 
   const bmi = bmiOf(height, weight);
   const band = bmi === null ? null : bandOf(bmi);
+  const verdict = bmi === null ? null : verdictOf(bmi);
+  // Reaching the very middle of the green rings the chime again, a small reward.
+  const lastVerdict = useRef<BmiVerdict | null>(verdict);
+  useEffect(() => {
+    if (verdict === "excellent" && lastVerdict.current !== "excellent" && chimed.current) playChime();
+    lastVerdict.current = verdict;
+  }, [verdict]);
 
   return (
     <>
@@ -72,7 +79,7 @@ export default function BodyMetrics({ gender, ageGroup, saved, onContinue }: Pro
         <RulerSlider label={copy.weight} unit={copy.kg} value={weight} min={WEIGHT.min} max={WEIGHT.max} onChange={change(setWeight, WEIGHT, weight)} />
       </div>
 
-      {bmi !== null && band ? (
+      {bmi !== null && band && verdict ? (
         <div
           key={moved ? "lit" : "idle"}
           className={cn(
@@ -98,8 +105,13 @@ export default function BodyMetrics({ gender, ageGroup, saved, onContinue }: Pro
               style={{ left: `${scalePosition(bmi) * 100}%` }}
             />
           </div>
-          <p className="mt-2.5 font-display text-[1.125rem] font-bold text-[color:var(--q-ink)]">{copy.bands[band].label}</p>
-          <p className="text-[1rem] leading-[1.45] text-[color:var(--q-muted)]">{copy.bands[band].line}</p>
+          <p
+            key={verdict}
+            className={cn("funnel-pop mt-2.5 font-display text-[1.125rem] font-bold", band === "normal" ? "text-green-deep" : "text-[color:var(--q-ink)]")}
+          >
+            {copy.verdicts[verdict].label}
+          </p>
+          <p className="text-[1rem] leading-[1.45] text-[color:var(--q-muted)]">{copy.verdicts[verdict].line}</p>
         </div>
       ) : null}
 
