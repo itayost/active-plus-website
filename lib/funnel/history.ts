@@ -6,6 +6,7 @@ const ANSWER_OF: Partial<Record<Step, keyof Answers>> = {
   goals: "training_goals",
   gender: "gender",
   dob: "age_group",
+  bodyMetrics: "height_cm",
   desiredFeeling: "desired_feeling",
   memoryForgetfulness: "memory_forgetfulness",
   chairRise: "chair_rise_capability",

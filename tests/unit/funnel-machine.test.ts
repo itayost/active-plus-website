@@ -6,6 +6,8 @@ const ALL: Answers = {
   training_goals: ["weight_loss"],
   gender: "male",
   age_group: "60_69",
+  height_cm: 170,
+  weight_kg: 78,
   desired_feeling: "healthy_habit",
   memory_forgetfulness: "often",
   functionality_level: "fully_independent",
@@ -41,7 +43,7 @@ describe("funnel machine", () => {
 
   it("uses the answers it is given, not the stale ones on the state", () => {
     const next = advance(at("levelPreview", [], {}), { functionality_level: "chair_only" });
-    expect(next.step).toBe("reinforcement2");
+    expect(next.step).toBe("desiredFeeling");
     expect(next.answers).toEqual({ functionality_level: "chair_only" });
   });
 

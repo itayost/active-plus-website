@@ -14,12 +14,18 @@ function walk(answers: Answers): Step[] {
 /**
  * The deliberate differences from the apps: the website asks gender, age, goals where
  * the apps ask goals, gender, age (owner, 2026-12-01), and it no longer asks about
- * forgetting (owner, 2026-12-02). The rest is the same.
+ * forgetting (owner, 2026-12-02), and it asks height and weight after the goal's
+ * reinforcement (bodyMetrics, website only, owner 2026-12-04). The rest is the same.
  */
 function webOrder(appSequence: readonly string[]): string[] {
   const opening = ["goals", "gender", "dob"];
   expect(appSequence.slice(0, 3)).toEqual(opening);
-  return ["gender", "dob", "goals", ...appSequence.slice(3)].filter((s) => s !== "memoryForgetfulness");
+  // After the goal's reinforcement: height and weight, the training preference, then the
+  // desired feeling (owner, 2026-12-04).
+  const moved = new Set(["memoryForgetfulness", "desiredFeeling", "levelPreview"]);
+  const rest = appSequence.slice(3).filter((s) => !moved.has(s));
+  const at = rest.indexOf("goalReinforcement") + 1;
+  return ["gender", "dob", "goals", ...rest.slice(0, at), "bodyMetrics", "levelPreview", "desiredFeeling", ...rest.slice(at)];
 }
 
 describe("routing parity with the app's orchestrator fixtures", () => {
@@ -38,19 +44,22 @@ describe("indicator", () => {
       return bar ? [`${bar.label}:${bar.index}/${bar.total}`] : [];
     });
     expect(shown).toEqual([
-      "נעים להכיר:1/3", "נעים להכיר:2/3", "נעים להכיר:3/3",
-      "מכירים אתכם טוב יותר:1/2", "מכירים אתכם טוב יותר:2/2",
+      "נעים להכיר:1/2", "נעים להכיר:2/2",
+      "מכירים אתכם טוב יותר:1/3", "מכירים אתכם טוב יותר:2/3", "מכירים אתכם טוב יותר:3/3",
       "התאמה אישית:1/3", "התאמה אישית:2/3", "התאמה אישית:3/3",
     ]);
+    expect(indicator("gender", a)).toBeNull();
     expect(indicator("goalReinforcement", a)).toBeNull();
     expect(indicator("register", a)).toBeNull();
   });
   it("ends the second section on the training preference; the chair questions carry no bar", () => {
-    expect(indicator("levelPreview", {})).toMatchObject({ index: 2, total: 2 });
+    expect(indicator("levelPreview", {})).toMatchObject({ index: 2, total: 3 });
+    expect(indicator("desiredFeeling", {})).toMatchObject({ index: 3, total: 3 });
+    expect(indicator("bodyMetrics", {})).toMatchObject({ index: 1, total: 3 });
   });
   it("never shows the forgetting question (owner, 2026-12-02)", () => {
     expect(walk({})).not.toContain("memoryForgetfulness");
-    expect(nextStep("desiredFeeling", {})).toBe("levelPreview");
+    expect(nextStep("desiredFeeling", {})).toBe("reinforcement2");
     expect(nextStep("memoryForgetfulness", {})).toBe("levelPreview");
     expect(indicator("memoryForgetfulness", {})).toBeNull();
     for (const step of ["chairRise", "challengeArea", "standingComfort"] as const) {

@@ -1,5 +1,4 @@
-import { FUNNEL_STEPS } from "./contract.generated";
-import type { Step } from "./types";
+import { ALL_STEPS, type Step } from "./types";
 
 /**
  * Event names match the app's FunnelEventTracker (FitnessForSeniorsApp,
@@ -14,6 +13,8 @@ export const VIEW_EVENT: Record<Step, string> = {
   // The apps ask an age group at the dob step now (AgeGroupView).
   dob: "questionnaire_age_group_view",
   goalReinforcement: "goal_reinforcement_view",
+  // Website only (owner, 2026-12-04): height and weight; the values themselves are never sent.
+  bodyMetrics: "body_metrics_view",
   socialProof: "social_proof_view",
   aspiration: "questionnaire_aspiration_view",
   desiredFeeling: "questionnaire_desired_feeling_view",
@@ -54,7 +55,7 @@ export type ActionEvent = (typeof ACTION_EVENTS)[number];
 export type FunnelEventName = (typeof VIEW_EVENT)[Step] | ActionEvent;
 
 export const FUNNEL_EVENT_NAMES: ReadonlySet<string> = new Set<string>([
-  ...FUNNEL_STEPS.map((step) => VIEW_EVENT[step]),
+  ...ALL_STEPS.map((step) => VIEW_EVENT[step]),
   ...ACTION_EVENTS,
 ]);
 
@@ -91,8 +92,8 @@ export function parseFunnelEvent(body: unknown): ParsedFunnelEvent | null {
   return { sessionId: sessionId.toLowerCase(), step, data: kept };
 }
 
-/** Never sent with an answer: who the person is (name, birth date). */
-const NOT_ANSWER_KEYS = new Set(["full_name", "date_of_birth"]);
+/** Never sent with an answer: who the person is (name, birth date) and their body (height, weight). */
+const NOT_ANSWER_KEYS = new Set(["full_name", "date_of_birth", "height_cm", "weight_kg"]);
 const ANSWER_CODE = /^[a-z0-9_:]{1,40}$/i;
 
 /**
