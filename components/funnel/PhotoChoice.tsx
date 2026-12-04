@@ -54,9 +54,9 @@ export default function PhotoChoice({ options, value, aspect, onChoose, onSettle
             aria-pressed={on}
             onClick={() => choose(option.value)}
             className={cn(
-              "flex flex-col overflow-hidden rounded-card border-2 bg-surface pb-3 text-ink shadow-lift-1",
+              "flex flex-col overflow-hidden rounded-[var(--q-radius)] border-2 bg-[color:var(--q-card)] pb-3 text-[color:var(--q-ink)] shadow-[var(--q-shadow)]",
               "transition-[border-color,background-color,transform] duration-[var(--dur-fast)] ease-out-expo active:scale-[0.98]",
-              on ? "scale-[1.02] border-green-deep bg-green-wash" : "border-hairline hover:border-ink/30",
+              on ? "scale-[1.02] border-[color:var(--q-selected)]" : "border-transparent hover:border-ink/15",
             )}
           >
             <span className={cn("relative block w-full", aspect === "portrait" ? "aspect-[3/4]" : "aspect-[1.6]")}>

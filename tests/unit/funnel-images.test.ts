@@ -49,10 +49,9 @@ describe("upcomingImages", () => {
     expect(srcs(upcomingImages("gender", {})).some((s) => s.includes("goal-") || s.includes("reinforcement2"))).toBe(false);
   });
 
-  it("warms the training preference's photos and reinforcement2 from the desired-feeling question", () => {
-    const next = srcs(upcomingImages("desiredFeeling", { gender: "male" }));
-    expect(next).toContain("/img/funnel/level/seated.webp");
-    expect(next).toContain("/img/funnel/app/reinforcement2-male.webp");
+  it("warms the training preference's photos and reinforcement2 from height and weight", () => {
+    expect(srcs(upcomingImages("bodyMetrics", { gender: "male" }))).toContain("/img/funnel/level/seated.webp");
+    expect(srcs(upcomingImages("levelPreview", { gender: "male" }))).toContain("/img/funnel/app/reinforcement2-male.webp");
   });
 
   it("never lists the current step's own images", () => {

@@ -27,11 +27,12 @@ export function nextStep(step: Step, answers: Answers): Step | null {
     case "goalReinforcement":
       return "bodyMetrics";
     case "bodyMetrics":
-      return "desiredFeeling";
+      // Owner, 2026-12-04: height and weight, then how they prefer to train, then the rest.
+      return "levelPreview";
     case "desiredFeeling":
       // Owner, 2026-12-02: the forgetting question ("קורה שאת שוכחת דברים?") is out of the
-      // website's questionnaire. Its arm stays so a visitor restored onto it moves on.
-      return "levelPreview";
+      // website's questionnaire. Since 2026-12-04 it comes after the training preference.
+      return "reinforcement2";
     case "memoryForgetfulness":
       // Owner, 2026-11-25: no functional questions ("כשאת קמה מכיסא"); the visitor says how they
       // prefer to train, and that choice is the level. chairRise / challengeArea / standingComfort
@@ -49,7 +50,7 @@ export function nextStep(step: Step, answers: Answers): Step | null {
     case "standingComfort":
       return "levelPreview";
     case "levelPreview":
-      return "reinforcement2";
+      return "desiredFeeling";
     case "reinforcement2":
       return "sedentaryLifestyle";
     case "sedentaryLifestyle":
@@ -86,7 +87,7 @@ function sections(answers: Answers): Step[][] {
   return [
     // The first page draws no bar: it is the entry page (owner, 2026-12-04).
     ["dob", "goals"],
-    ["bodyMetrics", "desiredFeeling", "levelPreview"],
+    ["bodyMetrics", "levelPreview", "desiredFeeling"],
     ["sedentaryLifestyle", "frequency", "bodyAreas"],
   ];
 }

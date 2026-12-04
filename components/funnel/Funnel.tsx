@@ -11,7 +11,6 @@ import { audienceFields } from "@/lib/analytics/ad-source";
 import { trackFunnelEvent } from "@/lib/funnel/track";
 import type { Answers, Step } from "@/lib/funnel/types";
 import FunnelChrome from "./FunnelChrome";
-import { titleSerif } from "@/lib/funnel/fonts";
 import { STEP_TITLE_ID } from "./parts";
 import { isPressable, tapHaptic } from "@/lib/haptics";
 import { renderStep, type StepActions } from "./steps";
@@ -209,7 +208,7 @@ export default function Funnel() {
     <div
       data-funnel-root=""
       data-ready={restored === null ? undefined : ""}
-      className={`${titleSerif.variable} flex min-h-[100dvh] justify-center bg-[var(--funnel-ground)]`}
+      className="flex min-h-[100dvh] justify-center bg-[var(--funnel-ground)]"
       // A light tap on every press in the questionnaire, back and cancel included (owner, 2026-11-14).
       onClickCapture={(e) => {
         if (isPressable(e.target)) tapHaptic();

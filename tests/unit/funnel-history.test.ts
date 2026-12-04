@@ -52,7 +52,10 @@ describe("restoreHistory", () => {
   });
   it("rebuilds the route walked so far", () => {
     expect(restoreHistory("levelPreview", THROUGH_MEMORY)).toEqual([
-      "gender", "dob", "goals", "goalReinforcement", "bodyMetrics", "desiredFeeling",
+      "gender", "dob", "goals", "goalReinforcement", "bodyMetrics",
+    ]);
+    expect(restoreHistory("desiredFeeling", THROUGH_LEVEL)).toEqual([
+      "gender", "dob", "goals", "goalReinforcement", "bodyMetrics", "levelPreview",
     ]);
   });
   it("sends a visitor past height and weight without them back to that screen", () => {

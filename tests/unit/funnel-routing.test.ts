@@ -20,9 +20,12 @@ function walk(answers: Answers): Step[] {
 function webOrder(appSequence: readonly string[]): string[] {
   const opening = ["goals", "gender", "dob"];
   expect(appSequence.slice(0, 3)).toEqual(opening);
-  const rest = appSequence.slice(3).filter((s) => s !== "memoryForgetfulness");
+  // After the goal's reinforcement: height and weight, the training preference, then the
+  // desired feeling (owner, 2026-12-04).
+  const moved = new Set(["memoryForgetfulness", "desiredFeeling", "levelPreview"]);
+  const rest = appSequence.slice(3).filter((s) => !moved.has(s));
   const at = rest.indexOf("goalReinforcement") + 1;
-  return ["gender", "dob", "goals", ...rest.slice(0, at), "bodyMetrics", ...rest.slice(at)];
+  return ["gender", "dob", "goals", ...rest.slice(0, at), "bodyMetrics", "levelPreview", "desiredFeeling", ...rest.slice(at)];
 }
 
 describe("routing parity with the app's orchestrator fixtures", () => {
@@ -50,12 +53,13 @@ describe("indicator", () => {
     expect(indicator("register", a)).toBeNull();
   });
   it("ends the second section on the training preference; the chair questions carry no bar", () => {
-    expect(indicator("levelPreview", {})).toMatchObject({ index: 3, total: 3 });
+    expect(indicator("levelPreview", {})).toMatchObject({ index: 2, total: 3 });
+    expect(indicator("desiredFeeling", {})).toMatchObject({ index: 3, total: 3 });
     expect(indicator("bodyMetrics", {})).toMatchObject({ index: 1, total: 3 });
   });
   it("never shows the forgetting question (owner, 2026-12-02)", () => {
     expect(walk({})).not.toContain("memoryForgetfulness");
-    expect(nextStep("desiredFeeling", {})).toBe("levelPreview");
+    expect(nextStep("desiredFeeling", {})).toBe("reinforcement2");
     expect(nextStep("memoryForgetfulness", {})).toBe("levelPreview");
     expect(indicator("memoryForgetfulness", {})).toBeNull();
     for (const step of ["chairRise", "challengeArea", "standingComfort"] as const) {

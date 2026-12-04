@@ -48,13 +48,13 @@ function MetricSlider({
   const copy = COPY.bodyMetrics;
   const share = (value - range.min) / (range.max - range.min);
   const step = (delta: number) => onChange(clampTo(value + delta, range));
-  const round = "flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-pill border-2 border-hairline bg-surface font-display text-[1.75rem] font-bold text-ink active:scale-95";
+  const round = "flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-pill bg-[color:var(--q-tile)] font-display text-[1.75rem] font-bold text-[color:var(--q-ink)] active:scale-95";
   return (
-    <div className="rounded-card bg-surface px-4 pb-4 pt-3 shadow-lift-1">
+    <div className="rounded-[var(--q-radius)] bg-[color:var(--q-card)] px-4 pb-3 pt-3 shadow-[var(--q-shadow)]">
       <div className="flex items-baseline justify-between">
-        <span className="font-display text-[1.25rem] font-bold">{label}</span>
-        <span className="font-display text-[2.25rem] font-extrabold leading-none text-green-deep" aria-live="polite">
-          <bdi dir="ltr">{value}</bdi> <span className="text-[1.125rem] font-bold text-ink-soft">{unit}</span>
+        <span className="text-[1.0625rem] font-semibold text-[color:var(--q-muted)]">{label}</span>
+        <span className="font-display text-[2.5rem] font-extrabold leading-none tracking-[-0.02em] text-[color:var(--q-ink)]" aria-live="polite">
+          <bdi dir="ltr">{value}</bdi> <span className="text-[1.0625rem] font-semibold text-[color:var(--q-muted)]">{unit}</span>
         </span>
       </div>
       <div className="mt-3 flex items-center gap-2" dir="ltr">
@@ -113,7 +113,7 @@ export default function BodyMetrics({ gender, saved, onContinue }: Props) {
     <>
       <StepTitle>{g(gender, copy.title.fem, copy.title.masc)}</StepTitle>
       <Subtitle text={g(gender, copy.subtitle.fem, copy.subtitle.masc)} />
-      <div className="mt-5 grid gap-3">
+      <div className="mt-4 grid gap-3">
         <MetricSlider label={copy.height} unit={copy.cm} value={height} range={HEIGHT} onChange={change(setHeight, HEIGHT, height)} />
         <MetricSlider label={copy.weight} unit={copy.kg} value={weight} range={WEIGHT} onChange={change(setWeight, WEIGHT, weight)} />
       </div>
@@ -121,11 +121,14 @@ export default function BodyMetrics({ gender, saved, onContinue }: Props) {
       {bmi !== null && band ? (
         <div
           key={moved ? "lit" : "idle"}
-          className={cn("mt-4 rounded-card border-2 bg-surface px-4 py-3.5", moved ? "funnel-pop border-green-deep" : "border-hairline")}
+          className={cn(
+            "mt-3 rounded-[var(--q-radius)] border-2 bg-[color:var(--q-card)] px-4 py-3 shadow-[var(--q-shadow)]",
+            moved ? "funnel-pop border-[color:var(--q-selected)]" : "border-transparent",
+          )}
         >
           <div className="flex items-baseline justify-between">
-            <span className="font-display text-[1.125rem] font-bold">{copy.bmiLabel}</span>
-            <bdi dir="ltr" className="font-display text-[2rem] font-extrabold leading-none text-ink">
+            <span className="text-[1.0625rem] font-semibold text-[color:var(--q-muted)]">{copy.bmiLabel}</span>
+            <bdi dir="ltr" className="font-display text-[2.25rem] font-extrabold leading-none tracking-[-0.02em] text-[color:var(--q-ink)]">
               {bmi.toFixed(1)}
             </bdi>
           </div>
@@ -141,8 +144,8 @@ export default function BodyMetrics({ gender, saved, onContinue }: Props) {
               style={{ left: `${scalePosition(bmi) * 100}%` }}
             />
           </div>
-          <p className="mt-3 font-display text-[1.125rem] font-bold">{copy.bands[band].label}</p>
-          <p className="text-[1rem] leading-[1.5] text-ink/85">{copy.bands[band].line}</p>
+          <p className="mt-2.5 font-display text-[1.125rem] font-bold text-[color:var(--q-ink)]">{copy.bands[band].label}</p>
+          <p className="text-[1rem] leading-[1.45] text-[color:var(--q-muted)]">{copy.bands[band].line}</p>
         </div>
       ) : null}
 

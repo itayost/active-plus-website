@@ -64,7 +64,7 @@ export function StepTitle({
     <h1
       id={STEP_TITLE_ID}
       tabIndex={-1}
-      className={cn("font-[family-name:var(--funnel-title-font)] font-black tracking-[-0.01em] outline-none", TITLE_SIZE[size])}
+      className={cn("font-[family-name:var(--funnel-title-font)] font-extrabold tracking-[-0.02em] text-[color:var(--q-ink)] outline-none", TITLE_SIZE[size])}
     >
       {children}
     </h1>
@@ -83,7 +83,7 @@ export function AccentTitle({ lead, accent }: { lead: string; accent: string }) 
 
 export function Subtitle({ text, className = "" }: { text: string; className?: string }) {
   return (
-    <p className={cn("mt-3 max-w-measure text-[1.125rem] font-semibold leading-[1.5] text-ink/90", className)}>
+    <p className={cn("mt-3 max-w-measure text-[1.125rem] font-medium leading-[1.5] text-[color:var(--q-muted)]", className)}>
       <Lines text={text} />
     </p>
   );
@@ -183,14 +183,14 @@ export function Tick({
   /** Just picked: the check springs in once. */
   pop?: boolean;
 }) {
-  const filled = tone === "green" ? "border-green-deep bg-green-deep" : "border-blue-deep bg-blue-deep";
+  const filled = tone === "green" ? "border-green-deep bg-green-deep" : "border-[color:var(--q-selected)] bg-[color:var(--q-selected)]";
   return (
     <span
       aria-hidden="true"
       className={cn(
         "inline-flex shrink-0 items-center justify-center border-2 text-white",
         shape === "round" ? "h-8 w-8 rounded-pill" : "h-7 w-7 rounded-[9px]",
-        on ? filled : "border-ink/20 bg-surface",
+        on ? filled : "border-ink/15 bg-surface",
         on && pop && "funnel-tick",
       )}
     >
@@ -202,12 +202,12 @@ export function Tick({
 /** A choice card at rest and selected; shared by the radio cards and the body-area toggles. */
 export const choiceCard = (on: boolean) =>
   cn(
-    "flex min-h-[72px] w-full items-center gap-4 rounded-tile border-2 px-5 py-4 text-start text-ink",
+    "flex min-h-[72px] w-full items-center gap-4 rounded-[var(--q-radius)] border-2 bg-[color:var(--q-card)] px-5 py-4 text-start text-[color:var(--q-ink)] shadow-[var(--q-shadow)]",
     "transition-[border-color,background-color,transform] duration-[var(--dur-fast)] ease-out-expo active:scale-[0.99]",
     "max-[420px]:gap-3 max-[420px]:px-4 max-[420px]:py-[0.9rem]",
     on
-      ? "border-blue-deep bg-blue-wash forced-colors:outline forced-colors:outline-[3px] forced-colors:outline-[Highlight]"
-      : "border-hairline bg-surface hover:border-ink/30",
+      ? "border-[color:var(--q-selected)] forced-colors:outline forced-colors:outline-[3px] forced-colors:outline-[Highlight]"
+      : "border-transparent hover:border-ink/15",
   );
 
 export const CHOICE_LABEL = "min-w-0 flex-1 font-display text-[1.25rem] font-bold leading-[1.3] [overflow-wrap:anywhere]";
