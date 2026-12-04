@@ -214,6 +214,7 @@ export function renderStep(state: FunnelState, actions: StepActions, sessionId: 
       return (
         <BodyMetrics
           gender={gender}
+          ageGroup={answers.age_group}
           saved={{ height_cm: answers.height_cm, weight_kg: answers.weight_kg }}
           onContinue={(metrics) => actions.answer(metrics)}
         />

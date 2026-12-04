@@ -3,8 +3,20 @@
  * WHO adult ones; the words never blame and promise nothing medical.
  */
 
-export const HEIGHT = { min: 130, max: 210, female: 160, male: 172 } as const;
-export const WEIGHT = { min: 35, max: 180, female: 68, male: 80 } as const;
+export const HEIGHT = { min: 130, max: 210 } as const;
+export const WEIGHT = { min: 35, max: 180 } as const;
+
+/**
+ * Where the rulers open, so most people barely move them (owner, 2026-12-04): a typical
+ * Israeli of that gender aged 55 and over (women about 160 cm / 70 kg, men about 173 / 82),
+ * a little shorter and lighter in the older age groups. A starting point, not data about
+ * the person; with no gender the women's values (most visitors are women).
+ */
+export function startMetrics(gender: string | undefined, ageGroup: string | undefined): { height: number; weight: number } {
+  const base = gender === "male" ? { height: 173, weight: 82 } : { height: 160, weight: 70 };
+  const older = ageGroup === "70_79" ? 2 : ageGroup === "80_plus" ? 4 : ageGroup === "40_49" ? -1 : 0;
+  return { height: base.height - older, weight: base.weight - older };
+}
 
 export type BmiBand = "under" | "normal" | "over" | "high";
 

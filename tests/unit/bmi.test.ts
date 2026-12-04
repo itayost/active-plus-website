@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bandOf, bmiOf, clampTo, HEIGHT, scalePosition, WEIGHT } from "@/lib/funnel/bmi";
+import { bandOf, bmiOf, clampTo, HEIGHT, scalePosition, startMetrics, WEIGHT } from "@/lib/funnel/bmi";
 
 describe("bmiOf", () => {
   it("is weight over height squared, one decimal", () => {
@@ -35,5 +35,16 @@ describe("scalePosition and clampTo", () => {
     expect(clampTo(170.6, HEIGHT)).toBe(171);
     expect(clampTo(5, WEIGHT)).toBe(WEIGHT.min);
     expect(clampTo(999, HEIGHT)).toBe(HEIGHT.max);
+  });
+});
+
+describe("startMetrics (owner, 2026-12-04: open near the person, few moves)", () => {
+  it("opens women at 160 cm / 70 kg and men at 173 / 82", () => {
+    expect(startMetrics("female", "60_69")).toEqual({ height: 160, weight: 70 });
+    expect(startMetrics("male", "50_59")).toEqual({ height: 173, weight: 82 });
+  });
+  it("is a little lower in the older groups, and women's when the gender is unknown", () => {
+    expect(startMetrics("male", "80_plus")).toEqual({ height: 169, weight: 78 });
+    expect(startMetrics(undefined, undefined)).toEqual({ height: 160, weight: 70 });
   });
 });

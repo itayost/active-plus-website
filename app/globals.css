@@ -761,48 +761,12 @@ html {
 .gift-cta::after { animation: none; display: none; }
 }
 
-/* The height and weight sliders (components/funnel/BodyMetrics): a ruler, ticks every unit
-   and a longer one every ten, with a green needle at the value (owner, 2026-12-04, premium).
-   The whole 56px row takes a tap or a drag, so the thin needle never has to be aimed at. */
-.metric-range {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 56px;
-  background: transparent;
-  touch-action: pan-y;
-  cursor: pointer;
+/* The height and weight rulers (components/funnel/RulerSlider): a native scroller with no
+   bar, so a flick glides and snaps to a whole number. */
+.ruler-scroller {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
-.metric-range::-webkit-slider-runnable-track {
-  height: 56px;
-  background:
-    repeating-linear-gradient(to right, rgb(14 30 60 / 0.55) 0 2px, transparent 2px 12.5%) left bottom / 100% 26px no-repeat,
-    repeating-linear-gradient(to right, rgb(14 30 60 / 0.22) 0 1.5px, transparent 1.5px 2.5%) left bottom / 100% 14px no-repeat;
-}
-.metric-range::-moz-range-track {
-  height: 56px;
-  background:
-    repeating-linear-gradient(to right, rgb(14 30 60 / 0.55) 0 2px, transparent 2px 12.5%) left bottom / 100% 26px no-repeat,
-    repeating-linear-gradient(to right, rgb(14 30 60 / 0.22) 0 1.5px, transparent 1.5px 2.5%) left bottom / 100% 14px no-repeat;
-}
-.metric-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 8px;
-  height: 52px;
-  margin-top: 4px;
-  border-radius: 4px;
-  background: var(--green);
-  box-shadow: 0 0 0 4px rgb(46 158 91 / 0.18);
-}
-.metric-range::-moz-range-thumb {
-  width: 8px;
-  height: 52px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--green);
-  box-shadow: 0 0 0 4px rgb(46 158 91 / 0.18);
-}
-.metric-range:focus-visible {
-  outline: 3px solid var(--blue-deep);
-  outline-offset: 4px;
-  border-radius: 12px;
+.ruler-scroller::-webkit-scrollbar {
+  display: none;
 }

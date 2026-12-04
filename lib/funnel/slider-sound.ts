@@ -43,7 +43,9 @@ export function playTick(share: number): void {
   const now = Date.now();
   if (now - lastTick < TICK_GAP_MS) return;
   lastTick = now;
-  tone(520 + share * 620, 0, 0.045, 0.07, "triangle");
+  // A soft wooden click: very short, quiet, its pitch rising only a little along the ruler.
+  tone(1150 + share * 350, 0, 0.022, 0.045, "sine");
+  tone(380, 0, 0.018, 0.03, "triangle");
 }
 
 /** The BMI is shown: two soft rising notes. */
