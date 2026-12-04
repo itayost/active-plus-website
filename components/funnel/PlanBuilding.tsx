@@ -10,8 +10,10 @@ import type { Answers } from "@/lib/funnel/types";
 import { cn } from "@/lib/utils";
 import { ContinueButton, StepTitle, STEP_TITLE_ID, Tick } from "./parts";
 
-const RADIUS = 52;
+const RADIUS = 86;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+/** Fine marks around the ring that light up as it fills, like a watch face. */
+const TICKS = 72;
 
 type Props = {
   /** The body areas answered just before: the checklist names them. */
@@ -74,46 +76,11 @@ export default function PlanBuilding({ painAreas, gender, onDone }: Props) {
         aria-valuemax={100}
         aria-valuenow={percent}
         className={cn(
-          "relative mx-auto mb-[2.5dvh] aspect-square w-[min(10rem,19dvh)] shrink-0",
+          "relative mx-auto mb-[2.5dvh] aspect-square w-[min(11rem,20dvh)] shrink-0",
           ready && "plan-ready",
         )}
       >
-        {/* A soft green glow breathes behind the ring while the plan is built. */}
-        <span aria-hidden="true" className="plan-glow absolute inset-[-14%] rounded-pill bg-green/25 blur-xl" />
-        <svg viewBox="0 0 120 120" aria-hidden="true" className="relative h-full w-full -rotate-90">
-          <defs>
-            <linearGradient id="plan-ring" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#5CC98A" />
-              <stop offset="1" stopColor="var(--green-deep)" />
-            </linearGradient>
-          </defs>
-          <circle cx="60" cy="60" r={RADIUS} fill="none" strokeWidth="10" className="stroke-ink/10" />
-          <circle
-            cx="60"
-            cy="60"
-            r={RADIUS}
-            fill="none"
-            stroke="url(#plan-ring)"
-            strokeWidth="10"
-            strokeLinecap="round"
-            strokeDasharray={CIRCUMFERENCE}
-            strokeDashoffset={CIRCUMFERENCE * (1 - percent / 100)}
-            className="forced-colors:stroke-[Highlight]"
-          />
-          {/* A bright point rides the end of the arc. */}
-          {percent > 0 && percent < 100 ? (
-            <circle
-              cx={60 + RADIUS * Math.cos((2 * Math.PI * percent) / 100)}
-              cy={60 + RADIUS * Math.sin((2 * Math.PI * percent) / 100)}
-              r="3.2"
-              fill="white"
-              className="plan-spark"
-            />
-          ) : null}
-        </svg>
-        <b aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-display text-[min(2.5rem,5dvh)] font-extrabold text-green-deep">
-          <bdi dir="ltr">{percent}%</bdi>
-        </b>
+        <PlanRing percent={percent} ready={ready} />
       </div>
       <StepTitle>{ready ? COPY.planBuilding.ready : COPY.planBuilding.title}</StepTitle>
       <ul className="mx-auto mt-[3dvh] grid max-w-[30rem] gap-[1.8dvh] text-start">
@@ -138,6 +105,88 @@ export default function PlanBuilding({ painAreas, gender, onDone }: Props) {
       <Review gender={gender} />
       {waitForTap ? <ContinueButton pinned onClick={onDone} /> : null}
     </div>
+  );
+}
+
+/**
+ * The premium ring (owner, 2026-12-04, after the workout player's clock): a soft green
+ * halo, a white disc with depth, a thin green arc with a glow and no moving dot, and
+ * marks around it that turn green as it fills. The number sits large with a small "%".
+ */
+function PlanRing({ percent, ready }: { percent: number; ready: boolean }) {
+  const offset = CIRCUMFERENCE * (1 - percent / 100);
+  return (
+    <>
+      <span aria-hidden="true" className="plan-glow absolute inset-[-12%] rounded-pill bg-[radial-gradient(circle,rgba(63,191,116,0.22)_0%,rgba(63,191,116,0.07)_45%,transparent_70%)]" />
+      <span
+        aria-hidden="true"
+        className="absolute inset-[11%] rounded-pill bg-[radial-gradient(circle_at_50%_30%,#ffffff_0%,#f6faf7_70%,#eaf2ec_100%)] shadow-[0_14px_30px_rgba(20,32,51,0.10),inset_0_-6px_14px_rgba(46,125,50,0.06)]"
+      />
+      <svg viewBox="0 0 200 200" aria-hidden="true" className="relative h-full w-full -rotate-90">
+        <defs>
+          <linearGradient id="plan-ring" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#7FE0A5" />
+            <stop offset="0.55" stopColor="#3FBF74" />
+            <stop offset="1" stopColor="var(--green-deep)" />
+          </linearGradient>
+          <filter id="plan-ring-glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.2" />
+          </filter>
+        </defs>
+        {Array.from({ length: TICKS }, (_, i) => {
+          const a = (i / TICKS) * 2 * Math.PI;
+          const lit = i / TICKS < percent / 100;
+          const outer = lit ? 103 : 101.5;
+          return (
+            <line
+              key={i}
+              x1={100 + 98 * Math.cos(a)}
+              y1={100 + 98 * Math.sin(a)}
+              x2={100 + outer * Math.cos(a)}
+              y2={100 + outer * Math.sin(a)}
+              stroke={lit ? "#3FBF74" : "rgba(20,32,51,0.13)"}
+              strokeWidth={lit ? 2 : 1.2}
+              strokeLinecap="round"
+            />
+          );
+        })}
+        <circle cx="100" cy="100" r={RADIUS} fill="none" stroke="rgba(46,125,50,0.08)" strokeWidth="7" />
+        <circle
+          cx="100"
+          cy="100"
+          r={RADIUS}
+          fill="none"
+          stroke="#3FBF74"
+          strokeOpacity="0.45"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeDasharray={CIRCUMFERENCE}
+          strokeDashoffset={offset}
+          filter="url(#plan-ring-glow)"
+        />
+        <circle
+          cx="100"
+          cy="100"
+          r={RADIUS}
+          fill="none"
+          stroke="url(#plan-ring)"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeDasharray={CIRCUMFERENCE}
+          strokeDashoffset={offset}
+          className="forced-colors:stroke-[Highlight]"
+        />
+      </svg>
+      <span aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center text-ink">
+        <b dir="ltr" className="font-display text-[min(3rem,6dvh)] font-extrabold leading-none tracking-[-0.02em]">
+          {percent}
+          <sup className="ms-0.5 align-[0.9em] text-[0.42em] font-bold text-green-deep">%</sup>
+        </b>
+        <span className="mt-[0.6dvh] text-[0.875rem] font-medium text-ink-soft">
+          {ready ? COPY.planBuilding.ringReady : COPY.planBuilding.ringCaption}
+        </span>
+      </span>
+    </>
   );
 }
 

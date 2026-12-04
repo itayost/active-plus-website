@@ -254,6 +254,9 @@ export const COPY = {
     title: "בונים את התוכנית שלך",
     /** At 100%, a moment before moving on (owner, 2026-11-15: "יותר חי ויותר מרגש"). */
     ready: "התוכנית שלך מוכנה!",
+    /** Under the number inside the ring (premium ring, owner 2026-12-04). */
+    ringCaption: "התוכנית שלך",
+    ringReady: "מוכנה!",
     // Owner copy, 2026-10-19 (PlanBuildProgressView).
     checklist: [
       { at: 28, label: "בודקים את התשובות שלך" },
