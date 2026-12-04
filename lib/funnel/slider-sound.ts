@@ -6,6 +6,7 @@
 
 let ctx: AudioContext | null = null;
 let lastTick = 0;
+let unlocked = false;
 const TICK_GAP_MS = 28;
 
 function audio(): AudioContext | null {
@@ -36,6 +37,27 @@ function tone(freq: number, startIn: number, length: number, peak: number, type:
   osc.connect(gain).connect(c.destination);
   osc.start(t);
   osc.stop(t + length + 0.02);
+}
+
+/**
+ * Opens the sound inside a real tap (owner, 2026-12-04: "תעשה שיש צליל"). Phones only let a
+ * page start sound from a tap, and dragging a ruler is a scroll, which does not count: the
+ * questionnaire calls this on every tap, so by the height and weight screen the sound is
+ * already open. A silent one-sample buffer is what unlocks iPhone Safari.
+ */
+export function unlockAudio(): void {
+  const c = audio();
+  if (!c || unlocked) return;
+  try {
+    const buffer = c.createBuffer(1, 1, 22050);
+    const source = c.createBufferSource();
+    source.buffer = buffer;
+    source.connect(c.destination);
+    source.start(0);
+    unlocked = true;
+  } catch {
+    // A browser that refuses stays silent; the screen works without sound.
+  }
 }
 
 /** One tick; `share` is where the value sits in its range, 0..1. */

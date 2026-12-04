@@ -13,6 +13,7 @@ import type { Answers, Step } from "@/lib/funnel/types";
 import FunnelChrome from "./FunnelChrome";
 import { STEP_TITLE_ID } from "./parts";
 import { isPressable, tapHaptic } from "@/lib/haptics";
+import { unlockAudio } from "@/lib/funnel/slider-sound";
 import { renderStep, type StepActions } from "./steps";
 import { useBrowserBack } from "./useBrowserBack";
 import { usePreloadImages } from "./usePreloadImages";
@@ -212,7 +213,10 @@ export default function Funnel() {
       // A light tap on every press in the questionnaire, back and cancel included (owner, 2026-11-14).
       onClickCapture={(e) => {
         if (isPressable(e.target)) tapHaptic();
+        // Every tap keeps the rulers' click sound open (lib/funnel/slider-sound).
+        unlockAudio();
       }}
+      onTouchEndCapture={unlockAudio}
     >
       <div className="relative flex w-full max-w-[560px] flex-col overflow-x-clip bg-[var(--funnel-ground)] md:shadow-lift-2">
         {step === "planBuilding" ? (

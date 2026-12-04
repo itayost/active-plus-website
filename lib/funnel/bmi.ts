@@ -35,6 +35,25 @@ export function bandOf(bmi: number): BmiBand {
   return "high";
 }
 
+/**
+ * The words under the BMI (owner, 2026-12-04: the nearer the middle of the green, the warmer
+ * the praise, "מצוין", "מעולה", "נהדר"). Inside 18.5-25 the verdict follows the distance from
+ * its middle, 21.75; outside it the band's own gentle words.
+ */
+export type BmiVerdict = "excellent" | "great" | "good" | "fine" | Exclude<BmiBand, "normal">;
+
+export const NORMAL_MIDDLE = 21.75;
+
+export function verdictOf(bmi: number): BmiVerdict {
+  const band = bandOf(bmi);
+  if (band !== "normal") return band;
+  const away = Math.abs(bmi - NORMAL_MIDDLE);
+  if (away < 1) return "excellent";
+  if (away < 1.75) return "great";
+  if (away < 2.5) return "good";
+  return "fine";
+}
+
 /** Where the marker sits on the scale, 0..1, over a 15-40 window. */
 export function scalePosition(bmi: number): number {
   return Math.min(1, Math.max(0, (bmi - 15) / 25));
