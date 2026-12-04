@@ -112,7 +112,7 @@ export function ContinueButton({
       className={cn(
         "grid gap-3",
         pinned
-          ? "sticky bottom-0 z-10 mt-auto bg-[linear-gradient(to_top,var(--surface-sunken)_75%,transparent)] pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6"
+          ? "sticky bottom-0 z-10 mt-auto bg-[linear-gradient(to_top,var(--funnel-ground,var(--surface-sunken))_75%,transparent)] pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6"
           : "mt-7",
       )}
     >

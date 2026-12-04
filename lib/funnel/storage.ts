@@ -1,7 +1,6 @@
 import { SESSION_TTL_DAYS } from "./constants";
 import { functionalityLevelOf } from "./level";
-import { FUNNEL_STEPS } from "./contract.generated";
-import type { Answers, Step } from "./types";
+import { ALL_STEPS, type Answers, type Step } from "./types";
 
 const ID = "ap.funnel.session_id";
 const ANSWERS = "ap.funnel.answers";
@@ -89,7 +88,7 @@ export function saveAnswers(answers: Answers): void {
 const RESTORE_AS: Partial<Record<Step, Step>> = { planBuilding: "time" };
 
 const isStep = (value: string | null): value is Step =>
-  value !== null && (FUNNEL_STEPS as readonly string[]).includes(value);
+  value !== null && (ALL_STEPS as readonly string[]).includes(value);
 
 export function saveStep(step: Step): void {
   safeSet(STEP, step);

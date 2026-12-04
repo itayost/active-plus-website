@@ -6,6 +6,8 @@ const ALL: Answers = {
   training_goals: ["weight_loss"],
   gender: "male",
   age_group: "60_69",
+  height_cm: 170,
+  weight_kg: 78,
   desired_feeling: "healthy_habit",
   memory_forgetfulness: "often",
   functionality_level: "fully_independent",

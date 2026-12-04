@@ -208,13 +208,13 @@ export default function Funnel() {
     <div
       data-funnel-root=""
       data-ready={restored === null ? undefined : ""}
-      className="flex min-h-[100dvh] justify-center bg-sunken"
+      className="flex min-h-[100dvh] justify-center bg-[var(--funnel-ground)]"
       // A light tap on every press in the questionnaire, back and cancel included (owner, 2026-11-14).
       onClickCapture={(e) => {
         if (isPressable(e.target)) tapHaptic();
       }}
     >
-      <div className="relative flex w-full max-w-[560px] flex-col overflow-x-clip bg-sunken md:shadow-lift-2">
+      <div className="relative flex w-full max-w-[560px] flex-col overflow-x-clip bg-[var(--funnel-ground)] md:shadow-lift-2">
         {step === "planBuilding" ? (
           // No back or cancel here, so no empty row either: the loader fits one screen (owner, 2026-11-15).
           <div className="pt-[max(0.5rem,env(safe-area-inset-top))]" />

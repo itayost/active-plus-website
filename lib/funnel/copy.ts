@@ -83,6 +83,41 @@ export const COPY = {
       { value: "female", label: "נקבה", image: "/img/funnel/app/gender-female.webp" },
     ] as readonly PhotoOption[],
   },
+  /**
+   * The website's first page (owner, 2026-12-04): a title, the woman and man photos as the
+   * two big buttons (the gender answer), then the brand and the goals as plain checked lines.
+   */
+  entry: {
+    title: "תוכנית אימון אישית",
+    subtitle: "10 דקות ביום, מהבית, בקצב שלכם",
+    pick: "בחרו כדי להתחיל",
+    options: [
+      { value: "female", label: "אישה", image: "/img/funnel/app/gender-female.webp" },
+      { value: "male", label: "גבר", image: "/img/funnel/app/gender-male.webp" },
+    ] as readonly PhotoOption[],
+    brand: "פעילים+",
+    goals: ["חיזוק שרירים", "ירידה במשקל", "זיכרון וריכוז", "גמישות ושיווי משקל"],
+    note: "שאלון קצר · התוכנית נבנית לפי התשובות שלכם",
+  },
+  /** Height and weight on two sliders, then the BMI (owner, 2026-12-04). Website only. */
+  bodyMetrics: {
+    title: { fem: "מה הגובה והמשקל שלך?", masc: "מה הגובה והמשקל שלך?" } as Gendered,
+    subtitle: { fem: "הזיזי את הפסים. נחשב לך את ה-BMI ונתאים את התוכנית.", masc: "הזז את הפסים. נחשב לך את ה-BMI ונתאים את התוכנית." } as Gendered,
+    height: "גובה",
+    weight: "משקל",
+    cm: "ס״מ",
+    kg: "ק״ג",
+    less: "פחות",
+    more: "יותר",
+    bmiLabel: "ה-BMI שלך",
+    bands: {
+      under: { label: "מתחת לטווח המקובל", line: "נבנה תוכנית שמחזקת את השרירים בהדרגה." },
+      normal: { label: "בטווח המקובל", line: "נבנה תוכנית ששומרת על הכושר ומחזקת את הגוף." },
+      over: { label: "מעט מעל הטווח המקובל", line: "אימון קצר כל יום הוא צעד טוב בדרך למשקל שמתאים לך." },
+      high: { label: "מעל הטווח המקובל", line: "נתחיל בקצב נוח ובטוח, ונתקדם יחד." },
+    },
+    note: "הגובה והמשקל נשארים רק אצלך במכשיר.",
+  },
   /** The dob step asks an age group in the apps (AgeGroupView); the photos follow the gender. */
   ageGroup: {
     title: "מה הגיל שלך?",

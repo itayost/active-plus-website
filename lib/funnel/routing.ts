@@ -3,9 +3,9 @@ import type { Answers, Step } from "./types";
 const onHandlesBranch = (a: Answers) => a.chair_rise_capability === "with_handles";
 
 /**
- * The first question. The website opens on gender, then the age group, then goals
- * (owner, 2026-12-01: most visitors left on the goals question when it came first);
- * the apps still open on goals. welcome2 is the old entry screen before it.
+ * The first page. The website opens on gender, drawn as its entry page (the woman and the
+ * man, owner 2026-12-04), then the age group, then goals, the goal's reinforcement and the
+ * website-only height and weight (bodyMetrics); the apps still open on goals.
  */
 export const firstStep = (): Step => "gender";
 
@@ -25,6 +25,8 @@ export function nextStep(step: Step, answers: Answers): Step | null {
     case "goals":
       return "goalReinforcement";
     case "goalReinforcement":
+      return "bodyMetrics";
+    case "bodyMetrics":
       return "desiredFeeling";
     case "desiredFeeling":
       // Owner, 2026-12-02: the forgetting question ("קורה שאת שוכחת דברים?") is out of the
@@ -82,8 +84,9 @@ export type Indicator = { index: number; total: number; label: string };
 function sections(answers: Answers): Step[][] {
   void answers;
   return [
-    ["gender", "dob", "goals"],
-    ["desiredFeeling", "levelPreview"],
+    // The first page draws no bar: it is the entry page (owner, 2026-12-04).
+    ["dob", "goals"],
+    ["bodyMetrics", "desiredFeeling", "levelPreview"],
     ["sedentaryLifestyle", "frequency", "bodyAreas"],
   ];
 }

@@ -5,8 +5,11 @@ import { ageImage } from "@/lib/funnel/images";
 import type { FunnelState } from "@/lib/funnel/machine";
 import { toggleBodyArea } from "@/lib/funnel/payload";
 import type { Segment } from "@/lib/funnel/time";
+import type { QuestionnaireAnswers } from "@/lib/funnel/contract.generated";
 import type { Answers, Step } from "@/lib/funnel/types";
 import BodyAreas from "./BodyAreas";
+import BodyMetrics from "./BodyMetrics";
+import GenderEntry from "./GenderEntry";
 import LevelPreview from "./LevelPreview";
 import { GoalReinforcement, Reinforcement2, Welcome2 } from "./Interstitial";
 import OptionList, { type Option } from "./OptionList";
@@ -44,7 +47,8 @@ export type StepActions = {
 
 type Text = string | Gendered;
 type Question = {
-  key: keyof Answers;
+  /** A contract answer: the website-only numbers (height, weight) have their own screen. */
+  key: keyof QuestionnaireAnswers;
   title: Text;
   subtitle?: Text;
   options: readonly (Plain | GenderedOption | IconOption)[];
@@ -140,21 +144,14 @@ function GoalsPhotoStep({ actions }: { actions: StepActions }) {
   );
 }
 
+/** The first page (owner, 2026-12-04): the woman and the man are the gender answer. */
 function GenderStep({ state, actions }: { state: FunnelState; actions: StepActions }) {
-  const gender = state.draft.gender;
   return (
-    <>
-      <StepTitle>{COPY.gender.title}</StepTitle>
-      <Subtitle text={COPY.gender.subtitle} />
-      <PhotoChoice
-        options={COPY.gender.options}
-        value={gender}
-        aspect="portrait"
-        onChoose={(value) => actions.setDraft({ gender: value as Gender })}
-        onSettled={(value) => actions.answer({ gender: value as Gender })}
-      />
-      <FootNote text={COPY.common.trust} lock />
-    </>
+    <GenderEntry
+      value={state.draft.gender}
+      onChoose={(value) => actions.setDraft({ gender: value as Gender })}
+      onSettled={(value) => actions.answer({ gender: value as Gender })}
+    />
   );
 }
 
@@ -213,6 +210,14 @@ export function renderStep(state: FunnelState, actions: StepActions, sessionId: 
       return <AgeGroupStep state={state} actions={actions} />;
     case "goalReinforcement":
       return <GoalReinforcement gender={gender} goal={answers.training_goals?.[0]} onContinue={actions.advance} />;
+    case "bodyMetrics":
+      return (
+        <BodyMetrics
+          gender={gender}
+          saved={{ height_cm: answers.height_cm, weight_kg: answers.weight_kg }}
+          onContinue={(metrics) => actions.answer(metrics)}
+        />
+      );
     case "levelPreview":
       return <LevelPreview answers={answers} onChoose={(level) => actions.answer({ functionality_level: level })} />;
     case "reinforcement2":

@@ -289,8 +289,10 @@ summary,
    its own pressed state), and no long-press callout or text selection on the
    answers. Fields stay selectable. Pinch-zoom is untouched (see app/layout). */
 html:has([data-funnel-root]) {
+  /* The questionnaire's ground, in one place so a light-blue ground can be tried (owner, 2026-12-04). */
+  --funnel-ground: var(--surface-sunken);
   overscroll-behavior: none;
-  background: var(--surface-sunken);
+  background: var(--funnel-ground);
 }
 [data-funnel-root] :is(a, button, label, summary, [role="button"]) {
   -webkit-tap-highlight-color: transparent;
@@ -735,4 +737,48 @@ html {
   .cta-nudge { animation: none; }
 }
 .gift-cta::after { animation: none; display: none; }
+}
+
+/* The height and weight sliders (components/funnel/BodyMetrics): a thick track filled green
+   up to the value, and a 44px thumb inside a 60px touch row (owner, 2026-12-04). */
+.metric-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 60px;
+  background: transparent;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.metric-range::-webkit-slider-runnable-track {
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--green) var(--fill), rgb(14 30 60 / 0.12) var(--fill));
+}
+.metric-range::-moz-range-track {
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--green) var(--fill), rgb(14 30 60 / 0.12) var(--fill));
+}
+.metric-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -15px;
+  border-radius: 999px;
+  background: #fff;
+  border: 4px solid var(--green-lo);
+  box-shadow: 0 4px 12px rgb(14 30 60 / 0.25);
+}
+.metric-range::-moz-range-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: #fff;
+  border: 4px solid var(--green-lo);
+  box-shadow: 0 4px 12px rgb(14 30 60 / 0.25);
+}
+.metric-range:focus-visible {
+  outline: 3px solid var(--blue-deep);
+  outline-offset: 4px;
+  border-radius: 12px;
 }

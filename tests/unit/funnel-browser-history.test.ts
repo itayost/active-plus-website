@@ -7,6 +7,8 @@ const ALL: Answers = {
   training_goals: ["cognition"],
   gender: "female",
   age_group: "60_69",
+  height_cm: 170,
+  weight_kg: 78,
   desired_feeling: "body_confidence",
   memory_forgetfulness: "sometimes",
   chair_rise_capability: "alone",
@@ -76,8 +78,8 @@ describe("backDepth", () => {
   });
 
   it("matches a restored visitor's back stack", () => {
-    // gender, dob, goals, goalReinforcement, desiredFeeling (no forgetting question, 2026-12-02)
-    expect(backDepth(restore("chairRise", ALL))).toBe(5);
+    // gender, dob, goals, goalReinforcement, bodyMetrics, desiredFeeling (no forgetting question, 2026-12-02)
+    expect(backDepth(restore("chairRise", ALL))).toBe(6);
   });
 });
 
@@ -118,7 +120,7 @@ describe("planPop", () => {
     expect(plan).toMatchObject({ kind: "back", entry: { idx: 2, base: 0 } });
     expect(plan.kind === "back" && plan.state.step).toBe("desiredFeeling");
     const two = planPop(here, { idx: 1, base: 0 }, chair, false);
-    expect(two.kind === "back" && two.state.step).toBe("goalReinforcement");
+    expect(two.kind === "back" && two.state.step).toBe("bodyMetrics");
   });
 
   it("leaves to the page before the funnel when there is nothing left to go back to", () => {

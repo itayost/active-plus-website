@@ -6,6 +6,8 @@ const THROUGH_MEMORY: Answers = {
   training_goals: ["strength"],
   gender: "female",
   age_group: "60_69",
+  height_cm: 162,
+  weight_kg: 70,
   desired_feeling: "daily_energy",
   memory_forgetfulness: "sometimes",
 };
@@ -50,8 +52,14 @@ describe("restoreHistory", () => {
   });
   it("rebuilds the route walked so far", () => {
     expect(restoreHistory("levelPreview", THROUGH_MEMORY)).toEqual([
-      "gender", "dob", "goals", "goalReinforcement", "desiredFeeling",
+      "gender", "dob", "goals", "goalReinforcement", "bodyMetrics", "desiredFeeling",
     ]);
+  });
+  it("sends a visitor past height and weight without them back to that screen", () => {
+    const { height_cm: _h, weight_kg: _w, ...noBody } = THROUGH_MEMORY;
+    void _h;
+    void _w;
+    expect(resumeStep("levelPreview", noBody)).toBe("bodyMetrics");
   });
   it("leaves the plan-building loader out, so back from time reaches bodyAreas", () => {
     const all = { ...THROUGH_LEVEL, sedentary_lifestyle: "yes", training_frequency_choice: "none", pain_areas: ["none"] };

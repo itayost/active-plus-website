@@ -21,8 +21,12 @@ const isAnswered = (value: unknown) =>
 
 /** Exactly what merge_funnel_session / fill_missing_funnel_answers receive. */
 export function buildMergePayload(answers: Answers): Answers {
+  // Height and weight stay in this browser (no column holds them; owner, 2026-12-04).
+  const { height_cm: _height, weight_kg: _weight, ...rest } = cleanOffBranch(answers);
+  void _height;
+  void _weight;
   const answered = Object.fromEntries(
-    Object.entries(cleanOffBranch(answers)).filter(([, v]) => isAnswered(v)),
+    Object.entries(rest).filter(([, v]) => isAnswered(v)),
   ) as Answers;
   return {
     ...answered,
