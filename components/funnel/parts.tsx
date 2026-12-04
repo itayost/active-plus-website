@@ -64,7 +64,7 @@ export function StepTitle({
     <h1
       id={STEP_TITLE_ID}
       tabIndex={-1}
-      className={cn("font-display font-extrabold tracking-[-0.025em] outline-none", TITLE_SIZE[size])}
+      className={cn("font-[family-name:var(--funnel-title-font)] font-black tracking-[-0.01em] outline-none", TITLE_SIZE[size])}
     >
       {children}
     </h1>

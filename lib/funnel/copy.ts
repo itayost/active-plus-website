@@ -93,7 +93,7 @@ export const COPY = {
     pick: "בחרו כדי להתחיל",
     options: [
       { value: "female", label: "אישה", image: "/img/funnel/app/gender-female.webp" },
-      { value: "male", label: "גבר", image: "/img/funnel/app/gender-male.webp" },
+      { value: "male", label: "גבר", image: "/img/funnel/app/gender-male-entry.webp" },
     ] as readonly PhotoOption[],
     brand: "פעילים+",
     goals: ["חיזוק שרירים", "ירידה במשקל", "זיכרון וריכוז", "גמישות ושיווי משקל"],
