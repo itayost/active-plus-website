@@ -99,6 +99,14 @@ export const COPY = {
     goals: ["חיזוק שרירים", "ירידה במשקל", "זיכרון וריכוז", "גמישות ושיווי משקל"],
     note: "שאלון קצר · התוכנית נבנית לפי התשובות שלכם",
   },
+  /** The ad links' welcome screen, half of their visitors (lib/funnel/entry-gender, owner 2026-12-10). No memory. */
+  entryWelcome: {
+    title: "התוכנית האישית שלך מחכה",
+    subtitle: "10 דקות ביום, מהבית, בקצב שלך",
+    button: { fem: "בואי נבנה אותה", masc: "בוא נבנה אותה" } as Gendered,
+    images: { female: "/img/funnel/app/gender-female.webp", male: "/img/funnel/app/gender-male-entry.webp" },
+    goals: ["חיזוק שרירים", "ירידה במשקל", "גמישות ושיווי משקל"],
+  },
   /** Height and weight on two sliders, then the BMI (owner, 2026-12-04). Website only. */
   bodyMetrics: {
     title: { fem: "מה הגובה והמשקל שלך?", masc: "מה הגובה והמשקל שלך?" } as Gendered,

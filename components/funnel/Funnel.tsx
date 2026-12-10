@@ -17,7 +17,8 @@ import { unlockAudio } from "@/lib/funnel/slider-sound";
 import { renderStep, type StepActions } from "./steps";
 import { useBrowserBack } from "./useBrowserBack";
 import { usePreloadImages } from "./usePreloadImages";
-import { entryState, type EntryGender } from "@/lib/funnel/entry-gender";
+import { drawEntryVariant, entryState, type EntryGender } from "@/lib/funnel/entry-gender";
+import EntryWelcome from "./EntryWelcome";
 
 /** The continue taps the app reports as their own events, by the step they leave. */
 const CONTINUE_EVENT: Partial<Record<Step, ActionEvent>> = {
@@ -43,6 +44,9 @@ export default function Funnel({ entryGender }: { entryGender?: EntryGender } = 
   // An ad link (/questionnaire/women, /men) opens on the age question with the gender answered.
   const startState = useCallback(() => (entryGender ? entryState(entryGender) : initialState()), [entryGender]);
   const [state, setState] = useState<FunnelState>(startState);
+  // The ad links' test: half see a welcome screen first. Unknown (null) until drawn on mount, so the
+  // age question is not flashed to someone about to see the welcome screen.
+  const [intro, setIntro] = useState<boolean | null>(entryGender ? null : false);
   // Counts navigations, so focus moves to the new heading on every move but not on the first paint.
   const [moves, setMoves] = useState(0);
   // The step the saved session restored to; null until the restore has run.
@@ -93,6 +97,7 @@ export default function Funnel({ entryGender }: { entryGender?: EntryGender } = 
       saveAnswers(next.answers);
       trackFunnelEvent(id, "questionnaire_answer", { ...answerEventData("gender", { gender: entryGender }), gender: entryGender, entry_link: "1" });
     }
+    setIntro(!resume && entryGender ? drawEntryVariant() === "welcome" : false);
     setSessionId(id);
     setState(next);
     setRestored(next.step);
@@ -129,10 +134,10 @@ export default function Funnel({ entryGender }: { entryGender?: EntryGender } = 
   // sub-screens of one step (time, register) change `state.step` not at all, so they do not repeat.
   const viewed = useRef<Step | null>(null);
   useEffect(() => {
-    if (restored === null || viewed.current === state.step) return;
+    if (restored === null || intro !== false || viewed.current === state.step) return;
     viewed.current = state.step;
     track(VIEW_EVENT[state.step]);
-  }, [restored, state.step, track]);
+  }, [restored, intro, state.step, track]);
 
   useEffect(() => {
     if (moves === 0) return;
@@ -195,6 +200,13 @@ export default function Funnel({ entryGender }: { entryGender?: EntryGender } = 
 
   const onBack = useCallback(() => browser.goBack(state), [state, browser]);
 
+  const continueIntro = useCallback(() => {
+    track("welcome2_continue");
+    setIntro(false);
+    setMoves((n) => n + 1);
+    setEnter("forward");
+  }, [track]);
+
   const { step } = state;
   const photo = PHOTO_STEPS.has(step);
   const chrome = (
@@ -208,6 +220,21 @@ export default function Funnel({ entryGender }: { entryGender?: EntryGender } = 
       onBack={onBack}
     />
   );
+  // An ad link before its path is drawn (one frame), and the welcome screen half of them see.
+  if (entryGender && intro !== false) {
+    return (
+      <div data-funnel-root="" className="flex min-h-[100dvh] justify-center bg-[var(--entry-ground)]" onClickCapture={(e) => isPressable(e.target) && tapHaptic()}>
+        <div className="relative flex w-full max-w-[560px] flex-col md:shadow-lift-2">
+          {intro && (
+            <section aria-labelledby={STEP_TITLE_ID} data-step="entryWelcome" className="flex flex-1 flex-col">
+              <EntryWelcome gender={entryGender} onContinue={continueIntro} />
+            </section>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   /*
     Full screen on every device, like the apps: no site header or footer
     (SiteChrome), one column the width of a large phone, centred on desktop,

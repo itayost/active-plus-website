@@ -24,3 +24,34 @@ describe("the women and men ad links", () => {
     expect(isFullscreenPath("/questionnaire/men/")).toBe(true);
   });
 });
+
+import { drawEntryVariant, storedEntryVariant, ENTRY_VARIANT_KEY } from "@/lib/funnel/entry-gender";
+
+function memoryStore() {
+  const map = new Map<string, string>();
+  return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v) };
+}
+
+describe("the ad links' half-and-half test", () => {
+  it("draws a path once and keeps it", () => {
+    const store = memoryStore();
+    expect(storedEntryVariant(store)).toBeNull();
+    expect(drawEntryVariant(() => 0.9, store)).toBe("welcome");
+    expect(drawEntryVariant(() => 0.1, store)).toBe("welcome");
+    expect(storedEntryVariant(store)).toBe("welcome");
+  });
+  it("splits by the draw", () => {
+    expect(drawEntryVariant(() => 0.1, memoryStore())).toBe("direct");
+    expect(drawEntryVariant(() => 0.5, memoryStore())).toBe("welcome");
+  });
+  it("ignores a stored value it does not know", () => {
+    const store = memoryStore();
+    store.setItem(ENTRY_VARIANT_KEY, "other");
+    expect(storedEntryVariant(store)).toBeNull();
+    expect(drawEntryVariant(() => 0.1, store)).toBe("direct");
+  });
+  it("still draws when storage is blocked", () => {
+    const blocked = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } };
+    expect(drawEntryVariant(() => 0.9, blocked)).toBe("welcome");
+  });
+});
