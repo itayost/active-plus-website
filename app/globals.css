@@ -763,3 +763,12 @@ html {
 .ruler-scroller::-webkit-scrollbar {
   display: none;
 }
+
+/*
+ * The ad links' welcome screen (components/funnel/EntryWelcome): until a cookie choice the notice
+ * covers the bottom of the screen, so the content rises above it and the button stays visible
+ * (owner, 2026-12-10). The age question, the test's other half, is never covered at its cards.
+ */
+html:not([data-consent]) section[data-step="entryWelcome"] .gutter-x {
+  padding-bottom: calc(7rem + max(1rem, env(safe-area-inset-bottom)));
+}
