@@ -85,7 +85,9 @@ export default function Funnel({ entryGender }: { entryGender?: EntryGender } = 
     }
     // A new entry starts a fresh session on the first question (what "מתחילים!" on the
     // old entry screen did); only a reload or a return in the same visit resumes.
-    const resume = canResumeHere();
+    // An ad link resumes only a step actually saved: with none, restore() would fall back to the
+    // gender page the link exists to skip (a second visit in the same tab, or a reload on arrival).
+    const resume = canResumeHere() && (!entryGender || loadStep() !== null);
     if (!resume) resetSession();
     const { id, answers } = loadSession();
     const next = resume ? restore(loadStep(), answers) : startState();
