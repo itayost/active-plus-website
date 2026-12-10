@@ -17,6 +17,7 @@ import { unlockAudio } from "@/lib/funnel/slider-sound";
 import { renderStep, type StepActions } from "./steps";
 import { useBrowserBack } from "./useBrowserBack";
 import { usePreloadImages } from "./usePreloadImages";
+import { entryState, type EntryGender } from "@/lib/funnel/entry-gender";
 
 /** The continue taps the app reports as their own events, by the step they leave. */
 const CONTINUE_EVENT: Partial<Record<Step, ActionEvent>> = {
@@ -38,8 +39,10 @@ const PHOTO_STEPS: ReadonlySet<Step> = new Set(["welcome2", "gender", "goalReinf
  * (lib/funnel/resume-script hides welcome2 from a returning visitor until then),
  * and the root gets data-ready.
  */
-export default function Funnel() {
-  const [state, setState] = useState<FunnelState>(initialState);
+export default function Funnel({ entryGender }: { entryGender?: EntryGender } = {}) {
+  // An ad link (/questionnaire/women, /men) opens on the age question with the gender answered.
+  const startState = useCallback(() => (entryGender ? entryState(entryGender) : initialState()), [entryGender]);
+  const [state, setState] = useState<FunnelState>(startState);
   // Counts navigations, so focus moves to the new heading on every move but not on the first paint.
   const [moves, setMoves] = useState(0);
   // The step the saved session restored to; null until the restore has run.
@@ -81,15 +84,20 @@ export default function Funnel() {
     const resume = canResumeHere();
     if (!resume) resetSession();
     const { id, answers } = loadSession();
-    const next = resume ? restore(loadStep(), answers) : initialState();
+    const next = resume ? restore(loadStep(), answers) : startState();
     // Still sent on a new entry, now meaning "entered the questionnaire": the office's
     // reports count entries (and entries per ad) by it.
     if (!resume) trackFunnelEvent(id, "welcome2_view");
+    // The ad link's gender is saved and reported as the gender answer, marked as given by the link.
+    if (!resume && entryGender) {
+      saveAnswers(next.answers);
+      trackFunnelEvent(id, "questionnaire_answer", { ...answerEventData("gender", { gender: entryGender }), gender: entryGender, entry_link: "1" });
+    }
     setSessionId(id);
     setState(next);
     setRestored(next.step);
     browser.tag();
-  }, [browser]);
+  }, [browser, startState, entryGender]);
 
   // Runs after the restored step has rendered: lift the pre-hydration hide
   // (even when the restore landed on welcome2), and put a returning visitor
