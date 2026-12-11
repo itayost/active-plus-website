@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { LEGACY_REDIRECTS } from "./lib/redirects";
+import { CAMPAIGN_GENDER_REDIRECTS } from "./lib/funnel/ad-campaign-gender";
 import { HOST_REDIRECTS } from "./lib/domains";
 import { MEDIA_CACHE_RULES } from "./lib/cache-headers";
 import { buildCsp, GROW_WALLET_SOURCES } from "./lib/security/csp";
@@ -26,7 +27,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     // Host redirects first: on the old domain, a legacy path goes straight to
     // the new apex and is then mapped there, never resolved on the old host.
-    return [...HOST_REDIRECTS, ...LEGACY_REDIRECTS.map((r) => ({ ...r, permanent: true }))];
+    return [
+      ...HOST_REDIRECTS,
+      // A single-gender ad opens on the age question (lib/funnel/ad-campaign-gender).
+      ...CAMPAIGN_GENDER_REDIRECTS,
+      ...LEGACY_REDIRECTS.map((r) => ({ ...r, permanent: true })),
+    ];
   },
   async headers() {
     return [
