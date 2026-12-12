@@ -1,3 +1,4 @@
+import { painEchoVariant } from "./pain-echo";
 import type { Answers, Step } from "./types";
 
 const onHandlesBranch = (a: Answers) => a.chair_rise_capability === "with_handles";
@@ -58,6 +59,9 @@ export function nextStep(step: Step, answers: Answers): Step | null {
     case "frequency":
       return "bodyAreas";
     case "bodyAreas":
+      // Owner, 2026-12-12: half the visitors see what their pain answer means first (lib/funnel/pain-echo).
+      return painEchoVariant() === "echo" ? "painEcho" : "planBuilding";
+    case "painEcho":
       return "planBuilding";
     case "planBuilding":
       return "time";

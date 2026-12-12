@@ -4,7 +4,7 @@ import { FUNNEL_STEPS, type FunnelStep, type QuestionnaireAnswers } from "./cont
  * Screens only the website shows (owner, 2026-12-04: height and weight on two sliders, then the
  * BMI). They are not in the apps' contract, so the apps' steps and the Meta step numbers stay.
  */
-export const WEB_ONLY_STEPS = ["bodyMetrics"] as const;
+export const WEB_ONLY_STEPS = ["bodyMetrics", "painEcho"] as const;
 
 /** Every step the website knows: the contract's, then its own. */
 export const ALL_STEPS: readonly Step[] = [...FUNNEL_STEPS, ...WEB_ONLY_STEPS];

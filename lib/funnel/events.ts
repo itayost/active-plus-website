@@ -28,6 +28,8 @@ export const VIEW_EVENT: Record<Step, string> = {
   sedentaryLifestyle: "questionnaire_sedentary_view",
   frequency: "training_frequency_view",
   bodyAreas: "questionnaire_q6_view",
+  // Website only (owner, 2026-12-12): the half/half screen after the pain question.
+  painEcho: "pain_echo_view",
   planBuilding: "plan_build_view",
   time: "questionnaire_q8_view",
   register: "register_view",
@@ -42,6 +44,7 @@ export const ACTION_EVENTS = [
   "goal_reinforcement_continue",
   "level_preview_continue",
   "reinforcement2_continue",
+  "pain_echo_continue",
   "plan_build_complete",
   "register_name_submit",
   "register_submit",

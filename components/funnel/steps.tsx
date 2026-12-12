@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
+import { PainEcho } from "./PainEcho";
 import { MY_PLAN_PATH } from "@/lib/funnel/constants";
 import { COPY, g, type Gendered, type GenderedOption, type IconOption, type Plain } from "@/lib/funnel/copy";
 import { ageImage } from "@/lib/funnel/images";
@@ -225,6 +226,8 @@ export function renderStep(state: FunnelState, actions: StepActions, sessionId: 
       return <Reinforcement2 gender={gender} onContinue={actions.advance} />;
     case "bodyAreas":
       return <BodyAreasStep state={state} actions={actions} />;
+    case "painEcho":
+      return <PainEcho answers={answers} onContinue={actions.advance} />;
     case "planBuilding":
       return <PlanBuilding painAreas={answers.pain_areas} gender={gender} onDone={actions.advance} />;
     case "time":
