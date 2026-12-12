@@ -17,6 +17,7 @@ import { loadSupabaseSession } from "@/lib/supabase/lazy";
 import { createAppSignin, storedAppSignin } from "@/lib/payment/app-signin";
 import FirstWorkoutSteps from "./FirstWorkoutSteps";
 import DownloadAppButton from "./DownloadAppButton";
+import OpenAppPrompt from "./OpenAppPrompt";
 
 const S = CHECKOUT_COPY.success;
 
@@ -127,6 +128,7 @@ export default function PaymentSuccess() {
           </div>
         ) : null}
       </div>
+      <OpenAppPrompt signinCode={signinCode} />
     </div>
   );
 }
