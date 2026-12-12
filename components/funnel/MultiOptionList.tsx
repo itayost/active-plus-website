@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { tapHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
+import AnswerIcon from "./AnswerIcon";
 import type { Option } from "./OptionList";
 import { CHOICE_LABEL, Isolated, STEP_TITLE_ID, Tick, choiceCard } from "./parts";
 
@@ -48,6 +49,7 @@ export default function MultiOptionList({ name, options, selected, onToggle, com
                 "peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-blue-deep",
               )}
             >
+              {option.icon ? <AnswerIcon name={option.icon} on={on} /> : null}
               <span className={cn(CHOICE_LABEL, compact && "text-[1.0625rem] leading-[1.35]")}>
                 <Isolated text={option.label} />
               </span>
