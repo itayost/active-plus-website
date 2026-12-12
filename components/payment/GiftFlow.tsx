@@ -12,7 +12,9 @@ import { loadSession, readPlanInputs } from "@/lib/funnel/storage";
 import { tapHaptic } from "@/lib/haptics";
 import { downloadHref, openAppHref, openAppOrStore, storedAppSignin } from "@/lib/payment/app-signin";
 import { readPaymentGender } from "@/lib/payment/checkout";
-import { claimGiftAndDownload, GIFT_COPY, GIFT_OFFER_HEADING, TASTER_COPY, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
+import type { GiftWording } from "@/lib/payment/ending-variant";
+import { claimGiftAndDownload, giftCopyFor, giftStepLabel, offerHeadingFor, TASTER_COPY, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
+import { useGiftWording } from "@/lib/payment/use-ending";
 
 type Props = {
   /** Dev preview only: open on the screen a visitor sees on coming back from the store. */
@@ -24,6 +26,7 @@ type Props = {
 const GOAL_ICON: Record<string, typeof StrengthIcon> = {
   strength: StrengthIcon,
   weight_loss: HeartIcon,
+  energy: HeartIcon,
   cognition: MindIcon,
   flexibility_balance: MovementIcon,
 };
@@ -45,7 +48,9 @@ function levelPicture(level: string | undefined): { image: string; alt: string; 
  * after the App Store), the same screen offers to open the app.
  */
 export default function GiftFlow({ previewClaimed = false, taster = false }: Props) {
-  const G = taster ? TASTER_COPY : GIFT_COPY;
+  const wordingKnown = useGiftWording();
+  const wording = wordingKnown ?? "gift";
+  const G = taster ? TASTER_COPY : giftCopyFor(wording);
   const [stage, setStage] = useState<"offer" | "claiming" | "verify" | "claimed">(previewClaimed && !taster ? "claimed" : "offer");
   // Signed out (the sign-in expired, or the page opened in another browser): the phone and its
   // code right here, as the paid checkout does, then the gift is claimed by itself (owner,
@@ -107,9 +112,9 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
       style={{ background: "linear-gradient(180deg, #E4F4EA 0%, #EEF6F8 38%, #F7F9FC 100%)" }}
     >
       <div className="gutter-x flex w-full max-w-[560px] flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] md:shadow-lift-2">
-        <JourneySteps current={stage === "claimed" ? 2 : 1} className="mb-5" gift taster={taster} />
+        <JourneySteps current={stage === "claimed" ? 2 : 1} className={`mb-5 ${wordingKnown === undefined ? "invisible" : ""}`} gift taster={taster} giftStep={giftStepLabel(wording)} />
         {stage === "claimed" ? (
-          <Claimed signinCode={signinCode} />
+          <Claimed signinCode={signinCode} wording={wording} />
         ) : stage === "verify" ? (
           <div>
             <p className="mb-4 text-center text-[1.0625rem] font-bold text-ink-soft">{G.verifyLead}</p>
@@ -137,7 +142,9 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
         ) : (
           <>
             {/* Both halves of the ending test share one screen, so only the offer differs (owner, 2026-12-03). */}
-            <TasterOffer name={name} level={level} goal={goal} taster={taster} />
+            <div className={wordingKnown === undefined ? "invisible" : ""}>
+              <TasterOffer name={name} level={level} goal={goal} taster={taster} wording={wording} />
+            </div>
 
             <div className="pt-4">
               <WorkoutCta label={stage === "claiming" ? G.claiming : G.cta} onClick={() => void claim()} disabled={stage === "claiming"} track="pay:claim_gift" />
@@ -158,9 +165,9 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
  * The taster's offer (owner, 2026-12-02): a fuller, happier page. A picture the width of the page,
  * and three long lines: the plan, the 10 minutes, and the benefit of the goal the visitor chose.
  */
-function TasterOffer({ name, level, goal, taster }: { name: string | null; level?: string; goal: string; taster: boolean }) {
+function TasterOffer({ name, level, goal, taster, wording }: { name: string | null; level?: string; goal: string; taster: boolean; wording: GiftWording }) {
   const G = TASTER_COPY;
-  const heading = taster ? TASTER_COPY : GIFT_OFFER_HEADING;
+  const heading = taster ? TASTER_COPY : offerHeadingFor(wording);
   const photo = levelPicture(level);
   const rows = [
     { Icon: ClipboardIcon, text: G.highlights[0] },
@@ -191,8 +198,8 @@ function TasterOffer({ name, level, goal, taster }: { name: string | null; level
 }
 
 /** Back from the store (or after the tap): open the app, signed in, straight to the workout. */
-function Claimed({ signinCode }: { signinCode: string | null }) {
-  const G = GIFT_COPY;
+function Claimed({ signinCode, wording }: { signinCode: string | null; wording: GiftWording }) {
+  const G = giftCopyFor(wording);
   const [existing, setExisting] = useState(false);
   useEffect(() => setExisting(wasExistingAccount()), []);
   const copy = existing ? { ...G.claimed, ...G.existing } : G.claimed;

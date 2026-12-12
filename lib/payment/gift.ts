@@ -1,3 +1,4 @@
+import type { GiftWording } from "./ending-variant";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { publicSupabaseEnv } from "@/lib/supabase/env";
 
@@ -10,7 +11,7 @@ import { publicSupabaseEnv } from "@/lib/supabase/env";
 export const GIFT_DAYS = 7;
 
 export const GIFT_COPY = {
-  /** Owner, 2026-11-25: only "מתנה", never "חינם", and no price or payment anywhere. */
+  /** Owner, 2026-11-25: "מתנה", never "חינם", and no price or payment anywhere. "ניסיון" is TRIAL_COPY (2026-12-12). */
   headingLead: "יש לך",
   headingLeadPlain: "מחכים לך",
   headingGift: "7 ימים מתנה",
@@ -42,8 +43,31 @@ export const GIFT_COPY = {
   },
 } as const;
 
-/** The gift half of the ending test (owner, 2026-12-03): the taster's screen, with the 7 days as its heading. */
-export const GIFT_OFFER_HEADING = { headingLead: "7 ימים מתנה", headingGift: "מחכים לך באפליקציה" } as const;
+/** The other half of the wording test (owner, 2026-12-12): the same 7 days, called "ניסיון". */
+export const TRIAL_COPY = {
+  ...GIFT_COPY,
+  headingGift: "7 ימי ניסיון",
+  cta: "ל-7 ימי ניסיון",
+  claiming: "רגע, מכינים לך את ימי הניסיון",
+  verifyLead: "רגע לפני ימי הניסיון: מאמתים את מספר הטלפון",
+  claimed: { ...GIFT_COPY.claimed, title: "ימי הניסיון שלך", titleGift: "מחכים באפליקציה" },
+  errors: { ...GIFT_COPY.errors, not_offered: "ימי הניסיון לא זמינים כרגע." },
+} as const;
+
+/** The 7 days in the visitor's half of the wording test. */
+export function giftCopyFor(wording: GiftWording) {
+  return wording === "trial" ? TRIAL_COPY : GIFT_COPY;
+}
+
+/** The 7-day half of the ending test (owner, 2026-12-03): the taster's screen, with the 7 days as its heading. */
+export function offerHeadingFor(wording: GiftWording) {
+  return { headingLead: wording === "trial" ? "7 ימי ניסיון" : "7 ימים מתנה", headingGift: "מחכים לך באפליקציה" } as const;
+}
+
+/** The step over the page, in the visitor's wording. */
+export function giftStepLabel(wording: GiftWording): string {
+  return wording === "trial" ? "7 ימי ניסיון" : "7 ימים מתנה";
+}
 
 /**
  * The free taster workout (owner, 2026-12-02): download the app, one short workout as a gift, and the
@@ -59,6 +83,7 @@ export const TASTER_COPY = {
   goalBenefit: {
     strength: "מחזקים את השרירים",
     weight_loss: "שורפים קלוריות ויורדים במשקל",
+    energy: "מרגישים יותר אנרגיה במהלך היום",
     cognition: "מחדדים ריכוז ומחזקים את הגוף",
     flexibility_balance: "משפרים גמישות ושיווי משקל",
   } as Record<string, string>,

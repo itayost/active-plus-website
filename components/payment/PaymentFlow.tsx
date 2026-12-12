@@ -13,7 +13,8 @@ import Section from "@/components/ui/Section";
 import { clearPendingPurchase } from "@/lib/analytics/pending-purchase";
 import type { PlanId } from "@/lib/constants";
 import { VIEW_EVENT } from "@/lib/funnel/events";
-import { paymentSessionId } from "@/lib/funnel/storage";
+import { handedOverSessionId, paymentSessionId } from "@/lib/funnel/storage";
+import { giftWordingFor } from "@/lib/payment/ending-variant";
 import { useTasterEnding } from "@/lib/payment/use-ending";
 import { trackFunnelEvent } from "@/lib/funnel/track";
 import { storedAppSignin } from "@/lib/payment/app-signin";
@@ -108,7 +109,9 @@ function usePaymentView(cancelled: boolean, taster: boolean | null | undefined) 
       return;
     }
     // Never loadSession(): it would mint and store a funnel session right after handOffToPayment cleared it.
-    const ending = taster === null ? undefined : { ending_variant: taster ? "taster" : "gift7" };
+    // The 7-day half also carries its wording (owner, 2026-12-12: "מתנה" or "ניסיון", half each).
+    const ending =
+      taster === null ? undefined : taster ? { ending_variant: "taster" } : { ending_variant: "gift7", gift_wording: giftWordingFor(handedOverSessionId()) };
     trackFunnelEvent(paymentSessionId(), VIEW_EVENT.payment, ending);
   }, [cancelled, taster]);
 }
