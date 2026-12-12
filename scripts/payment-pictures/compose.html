@@ -10,17 +10,24 @@ body{width:1080px;height:880px;background:#0d2a1c;font-family:Heebo,sans-serif;o
 .ph .scr{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;background:#ddd}
 .ph img{width:100%;height:100%;object-fit:cover}
 .ph .isl{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:80px;height:22px;border-radius:12px;background:#000}
-.ph .bar{padding-left:22px!important;padding-right:22px!important;position:absolute;left:0;right:0;bottom:0;padding:14px 16px 16px;text-align:center;background:linear-gradient(transparent,rgba(20,14,12,.92) 38%)}
-.ph .nm{color:#fff;font-weight:800;font-size:19px;line-height:1.2}
-.ph .sub{color:rgba(255,255,255,.75);font-size:13px;margin-top:3px}
-.ph .prog{height:4px;border-radius:2px;background:rgba(255,255,255,.25);margin-top:10px}
-.ph .prog i{display:block;height:100%;border-radius:2px;background:#3fb6e8}
-.ph .tm{position:absolute;top:44px;left:14px;background:rgba(30,30,30,.7);color:#fff;border-radius:10px;padding:4px 9px;font-weight:800;font-size:17px;text-align:center}
-.ph .tm small{display:block;font-size:10px;color:#9fe0a8;font-weight:500}
-.p1{left:44px;transform:rotate(-7deg) translateY(36px) scale(.9);}
-.p2{left:268px;transform:rotate(-2deg) translateY(4px);z-index:2}
-.p3{left:550px;transform:rotate(2deg) translateY(4px);z-index:2}
-.p4{left:774px;transform:rotate(7deg) translateY(36px) scale(.9)}
+.ph .top{position:absolute;left:0;right:0;top:0;height:100px;background:linear-gradient(rgba(13,35,64,.55),transparent)}
+.ph .bot{position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(transparent,rgba(13,35,64,.55) 45%,rgba(13,35,64,.88))}
+.glass{background:rgba(13,35,64,.35);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.28)}
+.ph .clk{position:absolute;top:40px;left:17px;width:58px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ph .ring{position:relative;width:58px;height:58px;border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.ph .ring svg{position:absolute;inset:0}
+.ph .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:600 17px/1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.ph .lbl{color:#fff;font-size:9.5px;font-weight:500;padding:1px 7px;border-radius:99px}
+.ph .info{position:absolute;left:15px;right:15px;bottom:22px;text-align:right}
+.ph .pos{display:inline-block;color:#fff;font-size:9.5px;font-weight:500;padding:2px 8px;border-radius:99px}
+.ph .nm{color:#fff;font-weight:700;font-size:21px;line-height:1.15;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.ph .seg{display:flex;gap:3px;height:3.5px;margin-top:10px;direction:ltr}
+.ph .seg i{flex:1;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+.ph .seg i u{display:block;height:100%;background:#fff;border-radius:2px}
+.p1{left:12px;transform:rotate(-7deg) translateY(36px) scale(.9);}
+.p2{left:272px;transform:rotate(-2deg) translateY(4px);z-index:2}
+.p3{left:546px;transform:rotate(2deg) translateY(4px);z-index:2}
+.p4{left:806px;transform:rotate(7deg) translateY(36px) scale(.9)}
 .cap{position:absolute;left:0;right:0;bottom:58px;text-align:center;color:#fff}
 .cap h2{font-size:38px;font-weight:800}
 .cap p{font-size:21px;color:rgba(255,255,255,.78);margin-top:6px}
@@ -36,6 +43,11 @@ const V={
 };
 const v=V[new URLSearchParams(location.search).get("v")||"woman"];
 document.getElementById("t").textContent=v.t;document.getElementById("s").textContent=v.s;
-const times=["0:41","0:28","0:36","0:19"],prog=[30,55,40,70];
-document.getElementById("ph").innerHTML=v.ex.map(([img,nm],i)=>`<div class="ph p${i+1}"><div class="scr"><img src="${img}.jpg"><div class="isl"></div><div class="tm"><small>תרגיל</small>${times[i]}</div><div class="bar"><div class="nm">${nm}</div><div class="sub">תרגיל ${i+2} מתוך 10</div><div class="prog"><i style="width:${prog[i]}%"></i></div></div></div></div>`).join("");
+const times=["0:41","0:28","0:36","0:19"],left=[.68,.47,.6,.32],cur=[.3,.55,.4,.7];
+const C=2*Math.PI*26;
+const ex=[false,true,false,true];
+const col=(i)=>ex[i]?"63,191,116":"24,197,244";
+const ring=(i)=>`<div class="ring glass"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" fill="none" stroke="rgba(${col(i)},.35)" stroke-width="4"/><circle cx="29" cy="29" r="26" fill="none" stroke="rgb(${col(i)})" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*left[i]} ${C}" transform="rotate(-90 29 29)" style="filter:drop-shadow(0 0 3px rgba(${col(i)},.6))"/></svg><b>${times[i]}</b></div>`;
+const seg=(i)=>{const at=i+1;return `<div class="seg">${Array.from({length:10},(_,k)=>`<i><u style="width:${k<at?100:k===at?cur[i]*100:0}%"></u></i>`).join("")}</div>`};
+document.getElementById("ph").innerHTML=v.ex.map(([img,nm],i)=>`<div class="ph p${i+1}"><div class="scr"><img src="${img}.jpg"><div class="top"></div><div class="bot"></div><div class="isl"></div><div class="clk">${ring(i)}<span class="lbl glass">${ex[i]?"התרגיל":"הסבר"}</span></div><div class="info"><span class="pos glass">תרגיל ${i+2} מתוך 10</span><div class="nm">${nm}</div>${seg(i)}</div></div></div>`).join("");
 </script></body></html>
