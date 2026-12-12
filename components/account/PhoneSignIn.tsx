@@ -18,7 +18,7 @@ const CODE_ID = "account-code";
 const CODE_HINT_ID = "account-code-hint";
 const CODE_ERROR_ID = "account-code-error";
 
-/** Typing the number, or entering the code sent to it. The number stays, so "ערוך מספר" finds it filled in. */
+/** Typing the number, or entering the code sent to it. The number stays, so "עריכת מספר" finds it filled in. */
 type Step = { kind: "phone" | "sent"; phone: string };
 
 /**

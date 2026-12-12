@@ -74,7 +74,7 @@ function NameStep({ gender, name, onChange, onSubmit }: NameProps) {
 
 type PhoneProps = {
   gender: Answers["gender"];
-  /** The number from an earlier send, so "ערוך מספר" finds it filled in. */
+  /** The number from an earlier send, so "עריכת מספר" finds it filled in. */
   initialPhone: string;
   onSent: (phone: string) => void;
   /** True while the code is being sent: the funnel's back is hidden, as on otp. */

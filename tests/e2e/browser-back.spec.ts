@@ -186,7 +186,7 @@ test.describe("sign-in", () => {
     await expect(tab).toHaveURL(/\/$/);
   });
 
-  test("'ערוך מספר' takes the otp screen off the back history", async ({ page }) => {
+  test("'עריכת מספר' takes the otp screen off the back history", async ({ page }) => {
     stub = await stubSupabase(page);
     await seed(page, "register", THROUGH_TIME);
     await signIn(page, "רחל כהן");

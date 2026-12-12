@@ -24,6 +24,9 @@ export const VIEW_EVENT: Record<Step, string> = {
   challengeArea: "challenge_area_view",
   standingComfort: "standing_comfort_view",
   levelPreview: "level_preview_view",
+  // Owner, 2026-12-12: the two questions that shape the plan.
+  dailyChallenges: "questionnaire_daily_challenges_view",
+  trainingBarriers: "questionnaire_training_barriers_view",
   reinforcement2: "reinforcement2_view",
   sedentaryLifestyle: "questionnaire_sedentary_view",
   frequency: "training_frequency_view",

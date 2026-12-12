@@ -11,7 +11,7 @@ const THROUGH_MEMORY: Answers = {
   desired_feeling: "daily_energy",
   memory_forgetfulness: "sometimes",
 };
-const THROUGH_LEVEL: Answers = { ...THROUGH_MEMORY, functionality_level: "balance_issues" };
+const THROUGH_LEVEL: Answers = { ...THROUGH_MEMORY, functionality_level: "balance_issues", daily_challenges: ["stairs"] };
 
 describe("resumeStep", () => {
   it("starts at the gender question when nothing was saved (the entry screen is gone)", () => {
@@ -32,15 +32,15 @@ describe("resumeStep", () => {
     expect(resumeStep("standingComfort", { ...THROUGH_MEMORY, chair_rise_capability: "with_handles" })).toBe("levelPreview");
   });
   it("treats an empty pain list as unanswered", () => {
-    const full = { ...THROUGH_LEVEL, sedentary_lifestyle: "no", training_frequency_choice: "none", pain_areas: [] };
+    const full = { ...THROUGH_LEVEL, sedentary_lifestyle: "no", training_frequency_choice: "none", training_barriers: ["no_time"], pain_areas: [] };
     expect(resumeStep("time", full)).toBe("bodyAreas");
   });
   it("sends a saved otp back to register, where a new code can be requested", () => {
-    const all = { ...THROUGH_LEVEL, sedentary_lifestyle: "yes", training_frequency_choice: "none", pain_areas: ["none"], training_time_of_day: "09:00" };
+    const all = { ...THROUGH_LEVEL, sedentary_lifestyle: "yes", training_frequency_choice: "none", training_barriers: ["no_time"], pain_areas: ["none"], training_time_of_day: "09:00" };
     expect(resumeStep("otp", all)).toBe("register");
   });
   it("never resumes on payment, which is a page of its own", () => {
-    const all = { ...THROUGH_LEVEL, sedentary_lifestyle: "yes", training_frequency_choice: "none", pain_areas: ["none"], training_time_of_day: "09:00" };
+    const all = { ...THROUGH_LEVEL, sedentary_lifestyle: "yes", training_frequency_choice: "none", training_barriers: ["no_time"], pain_areas: ["none"], training_time_of_day: "09:00" };
     expect(resumeStep("payment", all)).toBe("register");
   });
 });
@@ -55,7 +55,7 @@ describe("restoreHistory", () => {
       "gender", "dob", "goals", "goalReinforcement", "bodyMetrics",
     ]);
     expect(restoreHistory("desiredFeeling", THROUGH_LEVEL)).toEqual([
-      "gender", "dob", "goals", "goalReinforcement", "bodyMetrics", "levelPreview",
+      "gender", "dob", "goals", "goalReinforcement", "bodyMetrics", "levelPreview", "dailyChallenges",
     ]);
   });
   it("sends a visitor past height and weight without them back to that screen", () => {
@@ -64,11 +64,11 @@ describe("restoreHistory", () => {
     void _w;
     expect(resumeStep("levelPreview", noBody)).toBe("bodyMetrics");
   });
-  it("leaves the plan-building loader out, so back from time reaches bodyAreas", () => {
-    const all = { ...THROUGH_LEVEL, sedentary_lifestyle: "yes", training_frequency_choice: "none", pain_areas: ["none"] };
+  it("leaves the plan-building loader out, so back from time reaches the pain screen", () => {
+    const all = { ...THROUGH_LEVEL, sedentary_lifestyle: "yes", training_frequency_choice: "none", training_barriers: ["no_time"], pain_areas: ["none"] };
     const history = restoreHistory("time", all);
     expect(history).not.toContain("planBuilding");
-    expect(history.at(-1)).toBe("bodyAreas");
+    expect(history.slice(-2)).toEqual(["bodyAreas", "painEcho"]);
   });
   it("is empty for a step that is not on the answers' route", () => {
     expect(restoreHistory("challengeArea", THROUGH_LEVEL)).toEqual([]);

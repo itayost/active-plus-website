@@ -13,6 +13,8 @@ const ANSWER_OF: Partial<Record<Step, keyof Answers>> = {
   challengeArea: "mobility_challenge",
   standingComfort: "standing_stability",
   levelPreview: "functionality_level",
+  dailyChallenges: "daily_challenges",
+  trainingBarriers: "training_barriers",
   sedentaryLifestyle: "sedentary_lifestyle",
   frequency: "training_frequency_choice",
   bodyAreas: "pain_areas",

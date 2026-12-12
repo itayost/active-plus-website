@@ -13,8 +13,10 @@ const ALL: Answers = {
   memory_forgetfulness: "sometimes",
   chair_rise_capability: "alone",
   mobility_challenge: "walking",
+  daily_challenges: ["stairs"],
   sedentary_lifestyle: "no",
   training_frequency_choice: "three_week",
+  training_barriers: ["no_time"],
   pain_areas: ["knees"],
   training_time_of_day: "09:00",
 };

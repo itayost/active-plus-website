@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { COPY } from "@/lib/funnel/copy";
 import { PLAN_BUILD_HOLD_MS, PLAN_BUILD_MS } from "@/lib/funnel/constants";
 import { planBuildPercent } from "@/lib/funnel/plan-build";
 import { planChecklist } from "@/lib/funnel/plan-lines";
+import { reviewsFor } from "@/lib/funnel/reviews";
 import type { Answers } from "@/lib/funnel/types";
 import { cn } from "@/lib/utils";
 import { ContinueButton, StepTitle, STEP_TITLE_ID, Tick } from "./parts";
@@ -16,8 +16,8 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const TICKS = 72;
 
 type Props = {
-  /** The body areas answered just before: the checklist names them. */
-  painAreas?: readonly string[];
+  /** The answers the checklist names: pain areas, daily challenges, what stopped them. */
+  answers?: Answers;
   gender?: Answers["gender"];
   onDone: () => void;
 };
@@ -29,7 +29,7 @@ type Props = {
  * Under reduced motion it is finished on arrival and waits for "המשך" instead.
  * Under the checklist, a Google review, as in the apps.
  */
-export default function PlanBuilding({ painAreas, gender, onDone }: Props) {
+export default function PlanBuilding({ answers, gender, onDone }: Props) {
   const [percent, setPercent] = useState(0);
   const [waitForTap, setWaitForTap] = useState(false);
   // The run starts once per visit to the step; a new onDone identity must not restart it.
@@ -63,7 +63,7 @@ export default function PlanBuilding({ painAreas, gender, onDone }: Props) {
     };
   }, []);
 
-  const items = planChecklist(painAreas);
+  const items = planChecklist(answers);
   const ready = percent >= 100;
 
   return (
@@ -102,7 +102,7 @@ export default function PlanBuilding({ painAreas, gender, onDone }: Props) {
           );
         })}
       </ul>
-      <Review gender={gender} />
+      <Reviews answers={{ ...answers, gender }} />
       {waitForTap ? <ContinueButton pinned onClick={onDone} /> : null}
     </div>
   );
@@ -190,23 +190,23 @@ function PlanRing({ percent, ready }: { percent: number; ready: boolean }) {
   );
 }
 
-function Review({ gender }: { gender?: Answers["gender"] }) {
-  if (gender === "male") return null;
-  const R = COPY.planBuilding.review;
+function Reviews({ answers }: { answers: Answers }) {
   return (
-    <figure className="mx-auto mt-[3dvh] w-full max-w-[30rem] rounded-card bg-surface px-5 py-[min(1.25rem,2dvh)] text-start shadow-lift-1">
-      <figcaption className="flex items-center justify-between gap-3">
-        <span className="font-display text-[1.125rem] font-bold">{R.name}</span>
-        <span className="inline-flex items-center gap-1.5 text-ink-soft">
-          <Image src="/img/funnel/app/google-logo.png" alt="" width={20} height={20} className="h-5 w-5" />
-          <span dir="ltr">{R.source}</span>
-        </span>
-      </figcaption>
-      <p role="img" aria-label={R.stars} className="mt-1 text-[1.25rem] leading-none text-star">
-        <span aria-hidden="true">★★★★★</span>
-      </p>
-      <blockquote className="mt-2 leading-[1.45] text-ink [@media(max-height:620px)]:line-clamp-3">&ldquo;{R.text}&rdquo;</blockquote>
-    </figure>
+    <div className="mx-auto mt-[3dvh] grid w-full max-w-[30rem] gap-2.5">
+      {reviewsFor(answers).map((r) => (
+        <figure key={r.id} className="rounded-card bg-surface px-5 py-[min(1rem,1.6dvh)] text-start shadow-lift-1">
+          <figcaption className="flex items-center justify-between gap-3">
+            <span className="font-display text-[1.0625rem] font-bold">{r.name}</span>
+            <span className="inline-flex items-center gap-1.5 text-[0.875rem] text-ink-soft">
+              <span aria-hidden="true" className="text-[1rem] leading-none text-star">★★★★★</span>
+              <span className="sr-only">5 כוכבים</span>
+              <span dir="ltr">{r.source}</span>
+            </span>
+          </figcaption>
+          <blockquote className="mt-1.5 text-[0.9375rem] leading-[1.45] text-ink [@media(max-height:700px)]:line-clamp-2">&ldquo;{r.text}&rdquo;</blockquote>
+        </figure>
+      ))}
+    </div>
   );
 }
 

@@ -14,6 +14,8 @@ type Props = {
   options: readonly Option[];
   value: string | undefined;
   onChange: (value: string) => void;
+  /** Narrow cards beside the standing trainer: body-size labels and less padding (owner, 2026-12-12). */
+  compact?: boolean;
 };
 
 /**
@@ -22,7 +24,7 @@ type Props = {
  * a short pop and nothing more: the step's "המשך" moves on (owner,
  * 2026-11-10). An option with an icon gets the apps' leading answer badge.
  */
-export default function OptionList({ name, options, value, onChange }: Props) {
+export default function OptionList({ name, options, value, onChange, compact = false }: Props) {
   // The answer picked on this visit: only it pops, never one restored on arrival.
   const [picked, setPicked] = useState<string | null>(null);
   return (
@@ -47,15 +49,16 @@ export default function OptionList({ name, options, value, onChange }: Props) {
             <span
               className={cn(
                 choiceCard(on),
+                compact && "min-h-[64px] gap-2.5 px-4 py-3 max-[420px]:gap-2 max-[420px]:px-3.5 max-[420px]:py-3",
                 pop && "funnel-pop",
                 "peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-[3px] peer-focus-visible:outline-blue-deep",
               )}
             >
               {option.icon ? <AnswerIcon name={option.icon} on={on} /> : null}
-              <span className={CHOICE_LABEL}>
+              <span className={cn(CHOICE_LABEL, compact && "text-[1.0625rem] leading-[1.35]")}>
                 <Isolated text={option.label} />
               </span>
-              <Tick on={on} pop={pop} />
+              <Tick on={on} pop={pop} small={compact} />
             </span>
           </label>
         );

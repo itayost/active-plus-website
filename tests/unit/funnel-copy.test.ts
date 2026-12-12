@@ -15,7 +15,7 @@ describe("copy", () => {
   });
   it("gender options", () => expect(values(COPY.gender.options)).toEqual(["male", "female"]));
   it("goals options (training_goals)", () =>
-    expect(values(COPY.goals.options)).toEqual(["strength", "weight_loss", "cognition", "flexibility_balance"]));
+    expect(values(COPY.goals.options)).toEqual(["strength", "weight_loss", "energy", "flexibility_balance"]));
   it("age group options (age_group)", () =>
     expect(values(COPY.ageGroup.options)).toEqual(["40_49", "50_59", "60_69", "70_79", "80_plus"]));
   it("desiredFeeling options", () =>
@@ -23,8 +23,10 @@ describe("copy", () => {
   it("memoryForgetfulness options", () =>
     expect(values(COPY.memoryForgetfulness.options)).toEqual(["almost_never", "sometimes", "often", "less_sharp"]));
   it("sedentaryLifestyle options", () => expect(values(COPY.sedentaryLifestyle.options)).toEqual(["yes", "no"]));
-  it("a goal reinforcement for every goal", () =>
-    expect(Object.keys(COPY.goalReinforcement).sort()).toEqual(values(COPY.goals.options).sort()));
+  it("a goal reinforcement for every goal, and for older memory answers", () =>
+    expect(Object.keys(COPY.goalReinforcement).sort()).toEqual([...values(COPY.goals.options), "cognition"].sort()));
+  it("the energy answer is gendered (owner, 2026-12-12)", () =>
+    expect(COPY.goals.options.find((o) => o.value === "energy")).toMatchObject({ fem: "להרגיש יותר אנרגטית", masc: "להרגיש יותר אנרגטי" }));
   it("the memory question is gendered in its title (owner, 2026-10-22)", () => {
     expect(COPY.memoryForgetfulness.title.fem).toBe("האם במהלך היום קורה שאת שוכחת דברים?");
     expect(COPY.memoryForgetfulness.title.masc).toBe("האם במהלך היום קורה שאתה שוכח דברים?");

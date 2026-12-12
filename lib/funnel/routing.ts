@@ -1,4 +1,3 @@
-import { painEchoVariant } from "./pain-echo";
 import type { Answers, Step } from "./types";
 
 const onHandlesBranch = (a: Answers) => a.chair_rise_capability === "with_handles";
@@ -51,16 +50,22 @@ export function nextStep(step: Step, answers: Answers): Step | null {
     case "standingComfort":
       return "levelPreview";
     case "levelPreview":
+      // Owner, 2026-12-12: what is hard day to day; the answer shapes the workout's body areas.
+      return "dailyChallenges";
+    case "dailyChallenges":
       return "desiredFeeling";
     case "reinforcement2":
       return "sedentaryLifestyle";
     case "sedentaryLifestyle":
       return "frequency";
     case "frequency":
+      // Owner, 2026-12-12: what stopped them so far; each answer gets its line on planBuilding.
+      return "trainingBarriers";
+    case "trainingBarriers":
       return "bodyAreas";
     case "bodyAreas":
-      // Owner, 2026-12-12: half the visitors see what their pain answer means first (lib/funnel/pain-echo).
-      return painEchoVariant() === "echo" ? "painEcho" : "planBuilding";
+      // Owner, 2026-12-12: everyone sees what their pain answer means first (was half, lib/funnel/pain-echo).
+      return "painEcho";
     case "painEcho":
       return "planBuilding";
     case "planBuilding":
@@ -91,8 +96,8 @@ function sections(answers: Answers): Step[][] {
   return [
     // The first page draws no bar: it is the entry page (owner, 2026-12-04).
     ["dob", "goals"],
-    ["bodyMetrics", "levelPreview", "desiredFeeling"],
-    ["sedentaryLifestyle", "frequency", "bodyAreas"],
+    ["bodyMetrics", "levelPreview", "dailyChallenges", "desiredFeeling"],
+    ["sedentaryLifestyle", "frequency", "trainingBarriers", "bodyAreas"],
   ];
 }
 
