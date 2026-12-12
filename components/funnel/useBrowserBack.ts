@@ -68,7 +68,7 @@ export function useBrowserBack({ state, blocked, show }: Options) {
   }, []);
 
   /**
-   * The back arrow and "ערוך מספר": with a funnel entry to pop, the browser goes
+   * The back arrow and "עריכת מספר": with a funnel entry to pop, the browser goes
    * back and the popstate moves the funnel, so the two stacks never part. With
    * none (a restored visitor's first screen), the funnel moves on its own.
    */

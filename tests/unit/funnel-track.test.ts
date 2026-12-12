@@ -13,7 +13,7 @@ describe("trackFunnelEvent", () => {
     const [url, blob] = sendBeacon.mock.calls[0] as unknown as [string, Blob];
     expect(url).toBe("/api/funnel-event");
     expect(blob.type).toBe("application/json");
-    expect(JSON.parse(await blob.text())).toEqual({ sessionId: SESSION, step: "otp_view" });
+    expect(JSON.parse(await blob.text())).toEqual({ sessionId: SESSION, step: "otp_view", data: { goals_variant: "list" } });
   });
 
   it("falls back to a keepalive fetch when sendBeacon is missing or refuses", () => {
@@ -43,5 +43,47 @@ describe("trackFunnelEvent and the GTM dataLayer", () => {
     trackFunnelEvent(SESSION, "otp_resend_tap");
     expect(win.dataLayer).toEqual([{ event: "begin_checkout" }]);
     expect(JSON.stringify(win.dataLayer)).not.toContain(SESSION);
+  });
+});
+
+describe("trackFunnelEvent and the ad that brought the visitor", () => {
+  function stubWindow(search: string, stored: Record<string, string> = {}) {
+    const data = new Map(Object.entries(stored));
+    const win = {
+      location: { search },
+      localStorage: {
+        getItem: (k: string) => data.get(k) ?? null,
+        setItem: (k: string, v: string) => void data.set(k, v),
+        removeItem: (k: string) => void data.delete(k),
+      },
+    };
+    vi.stubGlobal("window", win);
+    return win;
+  }
+
+  it("a visit landing from an ad carries its labels on every event, not to the dataLayer", async () => {
+    const win = stubWindow("?utm_source=facebook&utm_content=120245551262680678&fbclid=abc") as { dataLayer?: unknown[] };
+    const sendBeacon = vi.fn(() => true);
+    vi.stubGlobal("navigator", { sendBeacon });
+    trackFunnelEvent(SESSION, "payment_view", { plan: "annual" });
+    const [, blob] = sendBeacon.mock.calls[0] as unknown as [string, Blob];
+    expect(JSON.parse(await blob.text()).data).toEqual({
+      utm_source: "facebook",
+      utm_content: "120245551262680678",
+      from_meta_click: true,
+      ad_visit: expect.stringMatching(/^\d+$/),
+      goals_variant: "list",
+      plan: "annual",
+    });
+    expect(JSON.stringify(win.dataLayer)).not.toContain("120245551262680678");
+  });
+
+  it("a visit with no ad and nothing kept sends no ad labels, only its goals version", async () => {
+    stubWindow("");
+    const sendBeacon = vi.fn(() => true);
+    vi.stubGlobal("navigator", { sendBeacon });
+    trackFunnelEvent(SESSION, "otp_view");
+    const [, blob] = sendBeacon.mock.calls[0] as unknown as [string, Blob];
+    expect(JSON.parse(await blob.text())).toEqual({ sessionId: SESSION, step: "otp_view", data: { goals_variant: "list" } });
   });
 });

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Button from "@/components/ui/Button";
 import { CheckIcon, LockIcon } from "@/components/ui/icons";
 import { COPY } from "@/lib/funnel/copy";
+import { tapHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
 export { LINKISH, LINKISH_DISABLED } from "@/components/ui/linkish";
@@ -63,7 +64,12 @@ export function StepTitle({
     <h1
       id={STEP_TITLE_ID}
       tabIndex={-1}
-      className={cn("font-display font-extrabold tracking-[-0.025em] outline-none", TITLE_SIZE[size])}
+      className={cn(
+        "font-[family-name:var(--funnel-title-font)] font-extrabold tracking-[-0.02em] text-[color:var(--q-ink)] outline-none",
+        TITLE_SIZE[size],
+        // Questions are centred, as the reference quiz (owner, 2026-12-12).
+        size === "question" && "text-center",
+      )}
     >
       {children}
     </h1>
@@ -82,7 +88,7 @@ export function AccentTitle({ lead, accent }: { lead: string; accent: string }) 
 
 export function Subtitle({ text, className = "" }: { text: string; className?: string }) {
   return (
-    <p className={cn("mt-3 max-w-measure text-[1.125rem] font-semibold leading-[1.5] text-ink/90", className)}>
+    <p className={cn("mx-auto mt-3 max-w-measure text-center text-[1.125rem] font-medium leading-[1.5] text-[color:var(--q-muted)]", className)}>
       <Lines text={text} />
     </p>
   );
@@ -111,11 +117,19 @@ export function ContinueButton({
       className={cn(
         "grid gap-3",
         pinned
-          ? "sticky bottom-0 z-10 mt-auto bg-[linear-gradient(to_top,var(--surface-sunken)_75%,transparent)] pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6"
+          ? // A solid footer under a hairline across the whole screen (owner, 2026-12-12), so what
+            // stands behind it (the trainer) ends cleanly at the line.
+            "sticky bottom-0 z-10 mt-auto bg-[var(--funnel-ground,var(--surface-sunken))] pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 shadow-[0_0_0_100vmax_var(--funnel-ground,var(--surface-sunken))] [clip-path:inset(0_-100vmax)] before:absolute before:inset-x-[-100vmax] before:top-0 before:h-px before:bg-[color:var(--q-line,transparent)]"
           : "mt-7",
       )}
     >
-      <Button size="lg" type={type} className="w-full flex-wrap gap-y-1" disabled={disabled} onClick={onClick}>
+      <Button size="lg" type={type} className="w-full flex-wrap gap-y-1"
+        disabled={disabled}
+        onClick={() => {
+          tapHaptic();
+          onClick?.();
+        }}
+      >
         {label}
       </Button>
     </div>
@@ -128,7 +142,8 @@ export const fieldClass = (invalid: boolean) =>
     "min-h-[60px] w-full min-w-0 rounded-field border-2 bg-white px-4 py-3.5 text-lead text-ink caret-blue-deep",
     "placeholder:text-ink-faint transition-colors duration-[var(--dur-fast)] focus:outline-none",
     // An invalid field stays red while focused, so the error is never hidden by the focus colour.
-    invalid ? "border-danger" : "border-hairline hover:border-ink/25 focus:border-blue-deep",
+    // The resting border is #7A828D, 3.9:1 on white: a field seniors can see without focus (owner, 2026-11-14).
+    invalid ? "border-danger" : "border-[#7A828D] hover:border-ink/60 focus:border-blue-deep",
   );
 
 /** The message under a field: mounted only with text, so role="alert" announces it once. */
@@ -168,21 +183,24 @@ export function Tick({
   shape = "round",
   tone = "blue",
   pop = false,
+  small = false,
 }: {
   on: boolean;
+  /** 24px, for the narrow cards beside the standing trainer. */
+  small?: boolean;
   shape?: "round" | "square";
   tone?: "blue" | "green";
   /** Just picked: the check springs in once. */
   pop?: boolean;
 }) {
-  const filled = tone === "green" ? "border-green-deep bg-green-deep" : "border-blue-deep bg-blue-deep";
+  const filled = tone === "green" ? "border-green-deep bg-green-deep" : "border-[color:var(--q-selected)] bg-[color:var(--q-selected)]";
   return (
     <span
       aria-hidden="true"
       className={cn(
         "inline-flex shrink-0 items-center justify-center border-2 text-white",
-        shape === "round" ? "h-8 w-8 rounded-pill" : "h-7 w-7 rounded-[9px]",
-        on ? filled : "border-ink/20 bg-surface",
+        shape === "round" ? (small ? "h-6 w-6 rounded-pill" : "h-8 w-8 rounded-pill") : "h-7 w-7 rounded-[9px]",
+        on ? filled : "border-ink/15 bg-surface",
         on && pop && "funnel-tick",
       )}
     >
@@ -194,12 +212,12 @@ export function Tick({
 /** A choice card at rest and selected; shared by the radio cards and the body-area toggles. */
 export const choiceCard = (on: boolean) =>
   cn(
-    "flex min-h-[72px] w-full items-center gap-4 rounded-tile border-2 px-5 py-4 text-start text-ink",
+    "flex min-h-[72px] w-full items-center gap-4 rounded-[var(--q-radius)] border-2 bg-[color:var(--q-card)] px-5 py-4 text-start text-[color:var(--q-ink)] shadow-[var(--q-shadow)]",
     "transition-[border-color,background-color,transform] duration-[var(--dur-fast)] ease-out-expo active:scale-[0.99]",
     "max-[420px]:gap-3 max-[420px]:px-4 max-[420px]:py-[0.9rem]",
     on
-      ? "border-blue-deep bg-blue-wash forced-colors:outline forced-colors:outline-[3px] forced-colors:outline-[Highlight]"
-      : "border-hairline bg-surface hover:border-ink/30",
+      ? "border-[color:var(--q-selected)] forced-colors:outline forced-colors:outline-[3px] forced-colors:outline-[Highlight]"
+      : "border-[color:var(--q-line,transparent)] hover:border-ink/20",
   );
 
 export const CHOICE_LABEL = "min-w-0 flex-1 font-display text-[1.25rem] font-bold leading-[1.3] [overflow-wrap:anywhere]";

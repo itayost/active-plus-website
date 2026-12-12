@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>השאלון לפי הסדר</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F8F6F1; --ink:#1B1B1B; --soft:#5E5E5E; --green:#2E7D32; --red:#B3261E; --card:#fff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:Heebo, sans-serif; padding:24px 16px 64px; }
+  .wrap { max-width:420px; margin:0 auto; }
+  h1 { font-size:28px; margin:0 0 8px; }
+  .lead { font-size:17px; color:var(--soft); margin:0 0 24px; }
+  .step { background:var(--card); border-radius:20px; padding:16px; box-shadow:0 4px 16px rgb(0 0 0 / .06); }
+  .step.changed { outline:4px solid var(--green); }
+  .num { font-size:14px; font-weight:600; color:var(--soft); }
+  .name { font-size:20px; font-weight:800; margin:2px 0 12px; }
+  .label { font-size:17px; font-weight:800; margin:16px 0 8px; }
+  .label.before { color:var(--red); }
+  .label.after { color:var(--green); }
+  img { display:block; width:100%; border-radius:12px; border:1px solid #e4e1d9; }
+  .same { font-size:14px; color:var(--soft); margin-top:10px; }
+  .arrow { text-align:center; font-size:28px; color:var(--soft); margin:6px 0; }
+  .what { margin-top:12px; font-size:17px; background:#E3F2E5; border-radius:12px; padding:12px 14px; }
+  h2 { font-size:28px; margin:40px 0 8px; }
+  .note { font-size:14px; color:var(--soft); margin:0 0 16px; }
+</style>
+</head>
+<body><div class="wrap">
+<h1>השאלון באתר, לפי הסדר</h1>
+<p class="lead">מלמעלה למטה, בדיוק בסדר שבו מבקר עובר את השאלון. רק המסך הראשון השתנה, ולכן רק בו יש "היום" ו"אחרי".</p>
+<div id="steps"></div>
+
+<h2>באפליקציות</h2>
+<p class="note">אותו שינוי, באותו מסך ראשון של השאלון. שאר המסכים באפליקציות לא השתנו.</p>
+<div class="step changed">
+  <div class="label after">אייפון, אחרי השינוי</div>
+  <img src="iphone-after.png" alt="אייפון אחרי">
+  <div class="label after">אנדרואיד, אחרי השינוי</div>
+  <img src="android-after.png" alt="אנדרואיד אחרי">
+</div>
+<p class="note">הערה: חצי ממבקרי האתר רואים את המסך הראשון כרשימה במקום תמונות. גם שם נוסף אותו משפט.</p>
+</div>
+<script>
+  const screens = [
+    ["מה הכי חשוב לך עכשיו?", "s02.jpg"], ["מה הגיל שלך?", "s03.jpg"], ["הכוח שלנו חשוב גם בעוד 10 שנים", "s04.jpg"],
+    ["מה הכי חשוב לך להרגיש?", "s05.jpg"], ["האם קורה שאת שוכחת דברים?", "s06.jpg"],
+    ["איך היית מעדיפה להתאמן?", "s07.jpg"], ["התאמה אישית", "s08.jpg"], ["אורח חיים יושבני", "s09.jpg"],
+    ["תדירות פעילות גופנית", "s10.jpg"], ["אזורים כואבים", "s11.jpg"], ["בונים את התוכנית", "s12.jpg"],
+    ["התוכנית שלך מוכנה", "s13.jpg"], ["באיזה זמן ביום?", "s14.jpg"], ["באיזו שעה?", "s15.jpg"],
+    ["איך תרצי שנקרא לך?", "s16.jpg"],
+  ];
+  // Screen 2 onward: s02 is the gender screen.
+  screens[0][0] = "מהו המגדר שלך?";
+  const all = [["מה הכי חשוב לך עכשיו?", null]].concat(screens);
+  const total = all.length;
+  const box = document.getElementById("steps");
+  all.forEach(([name, img], i) => {
+    const head = `<div class="num">מסך ${i + 1} מתוך ${total}</div><div class="name">${name}</div>`;
+    const body = i === 0
+      ? `<div class="label before">היום באתר</div><img src="site-before.jpg" alt="היום">
+         <div class="label after">אחרי השינוי</div><img src="site-photo-after.jpg" alt="אחרי">
+         <div class="what">נוסף משפט אחד: "אימון מותאם אישית מגיל 55 ומעלה."</div>`
+      : `<img src="${img}" alt="${name}"><div class="same">ללא שינוי</div>`;
+    box.insertAdjacentHTML("beforeend",
+      `<div class="step ${i === 0 ? "changed" : ""}">${head}${body}</div>` + (i < total - 1 ? `<div class="arrow">↓</div>` : ""));
+  });
+</script>
+</body>
+</html>

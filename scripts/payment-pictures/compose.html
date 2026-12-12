@@ -1,0 +1,53 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:880px;background:#0d2a1c;font-family:Heebo,sans-serif;overflow:hidden}
+.card{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,#2a5a3e 0%,#143826 45%,#0b2417 100%)}
+.frame{position:absolute;inset:24px;border-radius:34px;border:1.5px solid rgba(255,255,255,.12)}
+.phones{position:absolute;top:50px;left:0;right:0;height:640px}
+.ph{position:absolute;top:0;width:262px;height:560px;border-radius:40px;background:#111;padding:9px;box-shadow:0 24px 50px rgba(0,0,0,.55)}
+.ph .scr{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;background:#ddd}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .isl{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:80px;height:22px;border-radius:12px;background:#000}
+.ph .top{position:absolute;left:0;right:0;top:0;height:100px;background:linear-gradient(rgba(13,35,64,.55),transparent)}
+.ph .bot{position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(transparent,rgba(13,35,64,.55) 45%,rgba(13,35,64,.88))}
+.glass{background:rgba(13,35,64,.35);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid rgba(255,255,255,.28)}
+.ph .clk{position:absolute;top:40px;left:17px;width:58px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ph .ring{position:relative;width:58px;height:58px;border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.ph .ring svg{position:absolute;inset:0}
+.ph .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:600 17px/1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.ph .lbl{color:#fff;font-size:9.5px;font-weight:500;padding:1px 7px;border-radius:99px}
+.ph .info{position:absolute;left:15px;right:15px;bottom:22px;text-align:right}
+.ph .pos{display:inline-block;color:#fff;font-size:9.5px;font-weight:500;padding:2px 8px;border-radius:99px}
+.ph .nm{color:#fff;font-weight:700;font-size:21px;line-height:1.15;margin-top:3px;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.ph .seg{display:flex;gap:3px;height:3.5px;margin-top:10px;direction:ltr}
+.ph .seg i{flex:1;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+.ph .seg i u{display:block;height:100%;background:#fff;border-radius:2px}
+.p1{left:12px;transform:rotate(-7deg) translateY(36px) scale(.9);}
+.p2{left:272px;transform:rotate(-2deg) translateY(4px);z-index:2}
+.p3{left:546px;transform:rotate(2deg) translateY(4px);z-index:2}
+.p4{left:806px;transform:rotate(7deg) translateY(36px) scale(.9)}
+.cap{position:absolute;left:0;right:0;bottom:58px;text-align:center;color:#fff}
+.cap h2{font-size:38px;font-weight:800}
+.cap p{font-size:21px;color:rgba(255,255,255,.78);margin-top:6px}
+</style></head><body><div class="card"></div><div class="frame"></div>
+<div class="phones" id="ph"></div>
+<div class="cap"><h2 id="t"></h2><p id="s"></p></div>
+<script>
+const V={
+ woman:{t:"אימון חדש כל יום, מותאם לך",s:"10 דקות ביום עם המאמנת, מהבית",ex:[["w1_p","ברך למרפק"],["w3_p","מכרע צידי"],["w4_p","סקוואט והרמת ידיים"],["w2_p","הרמת ברך"]]},
+ man:{t:"אימון חדש כל יום, מותאם לך",s:"10 דקות ביום עם המאמן, מהבית",ex:[["m2_p","הרחקת ירך"],["mb_p","מכרע בולגרי"],["m4_p","הרמת ברך ומעגלי ידיים"],["m1_p","סקוואט ודחיפה"]]},
+ chair:{t:"אימון חדש כל יום, בישיבה על כיסא",s:"10 דקות ביום, בקצב שלך, מהבית",ex:[["c2_p","אגרופים"],["c3_p","הרמת ברכיים"],["c1_p","הטיה לצד"],["c4_p","דד ליפט בישיבה"]]},
+ support:{t:"אימון חדש כל יום, עם כיסא לתמיכה",s:"10 דקות ביום, בקצב שלך, מהבית",ex:[["b1_p","סקוואט עם כיסא"],["b2_p","מכרע אחורי"],["b4_p","עמידה על רגל אחת"],["b3_p","הרחקת ירך"]]}
+};
+const v=V[new URLSearchParams(location.search).get("v")||"woman"];
+document.getElementById("t").textContent=v.t;document.getElementById("s").textContent=v.s;
+const times=["0:41","0:28","0:36","0:19"],left=[.68,.47,.6,.32],cur=[.3,.55,.4,.7];
+const C=2*Math.PI*26;
+const ex=[false,true,false,true];
+const col=(i)=>ex[i]?"63,191,116":"24,197,244";
+const ring=(i)=>`<div class="ring glass"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" fill="none" stroke="rgba(${col(i)},.35)" stroke-width="4"/><circle cx="29" cy="29" r="26" fill="none" stroke="rgb(${col(i)})" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*left[i]} ${C}" transform="rotate(-90 29 29)" style="filter:drop-shadow(0 0 3px rgba(${col(i)},.6))"/></svg><b>${times[i]}</b></div>`;
+const seg=(i)=>{const at=i+1;return `<div class="seg">${Array.from({length:10},(_,k)=>`<i><u style="width:${k<at?100:k===at?cur[i]*100:0}%"></u></i>`).join("")}</div>`};
+document.getElementById("ph").innerHTML=v.ex.map(([img,nm],i)=>`<div class="ph p${i+1}"><div class="scr"><img src="${img}.jpg"><div class="top"></div><div class="bot"></div><div class="isl"></div><div class="clk">${ring(i)}<span class="lbl glass">${ex[i]?"התרגיל":"הסבר"}</span></div><div class="info"><span class="pos glass">תרגיל ${i+2} מתוך 10</span><div class="nm">${nm}</div>${seg(i)}</div></div></div>`).join("");
+</script></body></html>

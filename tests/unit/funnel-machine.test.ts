@@ -6,12 +6,15 @@ const ALL: Answers = {
   training_goals: ["weight_loss"],
   gender: "male",
   age_group: "60_69",
+  height_cm: 170,
+  weight_kg: 78,
   desired_feeling: "healthy_habit",
   memory_forgetfulness: "often",
-  chair_rise_capability: "alone",
-  mobility_challenge: "stairs",
+  functionality_level: "fully_independent",
+  daily_challenges: ["stairs"],
   sedentary_lifestyle: "yes",
   training_frequency_choice: "none",
+  training_barriers: ["no_time"],
   pain_areas: ["knees"],
   training_time_of_day: "17:15",
 };
@@ -24,26 +27,26 @@ const at = (step: FunnelState["step"], history: FunnelState["step"][], answers: 
 });
 
 describe("funnel machine", () => {
-  it("starts on welcome2 with nothing behind it", () => {
-    expect(initialState()).toMatchObject({ step: "welcome2", history: [], answers: {} });
+  it("starts on the gender question with nothing behind it", () => {
+    expect(initialState()).toMatchObject({ step: "gender", history: [], answers: {} });
   });
 
-  it("entering goals (the first question) clears the back history", () => {
+  it("entering the gender question (the first question) clears the back history", () => {
     const next = advance(at("welcome2", ["frequency"], {}));
-    expect(next.step).toBe("goals");
+    expect(next.step).toBe("gender");
     expect(next.history).toEqual([]);
   });
 
-  it("pushes the step it leaves and follows the chair branch", () => {
-    const next = advance(at("chairRise", ["gender"], { chair_rise_capability: "with_handles" }));
-    expect(next.step).toBe("standingComfort");
-    expect(next.history).toEqual(["gender", "chairRise"]);
+  it("pushes the step it leaves and goes from memory to the training preference", () => {
+    const next = advance(at("memoryForgetfulness", ["gender"], { memory_forgetfulness: "often" }));
+    expect(next.step).toBe("levelPreview");
+    expect(next.history).toEqual(["gender", "memoryForgetfulness"]);
   });
 
   it("uses the answers it is given, not the stale ones on the state", () => {
-    const next = advance(at("chairRise", [], {}), { chair_rise_capability: "with_handles" });
-    expect(next.step).toBe("standingComfort");
-    expect(next.answers).toEqual({ chair_rise_capability: "with_handles" });
+    const next = advance(at("levelPreview", [], {}), { functionality_level: "chair_only" });
+    expect(next.step).toBe("dailyChallenges");
+    expect(next.answers).toEqual({ functionality_level: "chair_only" });
   });
 
   it("drops the draft when it moves", () => {
@@ -52,12 +55,15 @@ describe("funnel machine", () => {
   });
 
   it("does not keep the loader in history, and enters time on the segment screen", () => {
-    const loader = advance(at("bodyAreas", ["frequency"]));
+    const echo = advance(at("bodyAreas", ["frequency"]));
+    expect(echo.step).toBe("painEcho");
+    const loader = advance(echo);
     expect(loader.step).toBe("planBuilding");
     const time = advance(loader);
     expect(time.step).toBe("time");
-    expect(time.history).toEqual(["frequency", "bodyAreas"]);
-    expect(time.time).toEqual({ sub: "A", segment: "afternoon" });
+    expect(time.history).toEqual(["frequency", "bodyAreas", "painEcho"]);
+    // Nothing preselected, even with a saved time (owner, 2026-11-14).
+    expect(time.time).toEqual({ sub: "A", segment: null });
   });
 
   it("back from the time segment screen goes to bodyAreas, never the loader", () => {
@@ -71,7 +77,7 @@ describe("funnel machine", () => {
     expect(hours.time).toEqual({ sub: "B", segment: "morning" });
     const prev = back(hours);
     expect(prev.step).toBe("time");
-    expect(prev.time).toEqual({ sub: "A", segment: "morning" });
+    expect(prev.time).toEqual({ sub: "A", segment: null });
     expect(prev.history).toEqual(["bodyAreas"]);
   });
 
@@ -99,7 +105,7 @@ describe("funnel machine", () => {
   });
 
   it("restores time on its segment screen", () => {
-    expect(restore("time", ALL).time).toEqual({ sub: "A", segment: "afternoon" });
+    expect(restore("time", ALL).time).toEqual({ sub: "A", segment: null });
   });
 
   describe("register and otp", () => {

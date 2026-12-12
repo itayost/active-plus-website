@@ -7,6 +7,7 @@ import { useAlive } from "@/components/ui/useAlive";
 import { OTP_LENGTH } from "@/lib/funnel/constants";
 import { COPY } from "@/lib/funnel/copy";
 import { codeDigits, VERIFY_MESSAGE, verifyCode } from "@/lib/funnel/signin";
+import { useSmsCode } from "@/lib/funnel/web-otp";
 import { readPaymentGender } from "@/lib/payment/checkout";
 import { ACCOUNT_COPY as A } from "@/lib/payment/copy";
 import { toE164 } from "@/lib/phone";
@@ -17,7 +18,7 @@ const CODE_ID = "account-code";
 const CODE_HINT_ID = "account-code-hint";
 const CODE_ERROR_ID = "account-code-error";
 
-/** Typing the number, or entering the code sent to it. The number stays, so "ערוך מספר" finds it filled in. */
+/** Typing the number, or entering the code sent to it. The number stays, so "עריכת מספר" finds it filled in. */
 type Step = { kind: "phone" | "sent"; phone: string };
 
 /**
@@ -56,6 +57,12 @@ export default function PhoneSignIn({ onSignedIn }: { onSignedIn: () => void }) 
     setError(VERIFY_MESSAGE[result]);
     input.current?.focus();
   };
+
+  // Android Chrome fills the code from the SMS by itself; the visitor still presses verify.
+  useSmsCode(step.kind === "sent", step, (sms) => {
+    setCode(sms);
+    setError("");
+  });
 
   const editPhone = () => {
     setStep({ kind: "phone", phone: step.phone });

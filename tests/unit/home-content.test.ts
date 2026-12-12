@@ -29,23 +29,23 @@ describe("home content", () => {
     for (const c of WORLD.cards) expect(c.body.length).toBeGreaterThan(10);
   });
   it("has the hero copy, the program heading and both CTA labels", () => {
-    expect(HERO.titleLead).toBe("תוכנית אישית");
-    expect(HERO.titleAccent).toBe("לאימון וחיזוק הגוף וחדות המחשבה");
+    expect(HERO.titleLead).toBe("תוכנית בהתאמה אישית");
+    expect(HERO.titleAccent).toBe("לאימון וחיזוק הגוף");
     expect(HERO.sub).toBe("רק 10 דקות ביום מהבית ובקצב שלך");
     expect(HERO.cta).toBe("לתוכנית אישית לחצו כאן");
     expect(PROGRAM_HEADING).toBe("מעטפת מקצועית במיוחד בשבילכם");
     expect(CTAS).toEqual({ fit: "לבדיקת התאמה", plan: "לקבלת תוכנית אישית" });
   });
-  it("has six testimonials, each from google or facebook, none empty", () => {
-    expect(TESTIMONIALS).toHaveLength(6);
+  it("has five testimonials, each from google or facebook, none empty", () => {
+    expect(TESTIMONIALS).toHaveLength(5);
     for (const t of TESTIMONIALS) {
       expect(["google", "facebook"]).toContain(t.source);
       expect(t.quote.length).toBeGreaterThan(40);
     }
   });
   it("has the client's Google title and description, verbatim", () => {
-    expect(HOME_META.title).toBe("פעילים + | פלטפורמה לאימון הגוף וחדות המחשבה.");
-    expect(HOME_META.description).toBe("רק 10 דקות ביום כדי לשמור על גוף חזק ובריא ויכולות ריכוז וחשיבה.");
+    expect(HOME_META.title).toBe("פעילים+ | תוכנית בהתאמה אישית לאימון וחיזוק הגוף");
+    expect(HOME_META.description).toBe("רק 10 דקות ביום מהבית ובקצב שלך, לגוף חזק ובריא.");
   });
   it("has the bottom-half headings", () => {
     expect(TESTIMONIALS_HEADING).toBe("מה אומרים הלקוחות שלנו");

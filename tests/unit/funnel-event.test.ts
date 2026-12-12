@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FUNNEL_STEPS } from "@/lib/funnel/contract.generated";
+import { ALL_STEPS } from "@/lib/funnel/types";
 import { ACTION_EVENTS, FUNNEL_EVENT_NAMES, MAX_DATA_BYTES, VIEW_EVENT, parseFunnelEvent } from "@/lib/funnel/events";
 
 const SESSION = "3f2b8c1e-9d4a-4b7e-8a6f-1c2d3e4f5a6b";
@@ -7,7 +7,7 @@ const body = (over: Record<string, unknown> = {}) => ({ sessionId: SESSION, step
 
 describe("event names", () => {
   it("names every funnel step once, as the app's FunnelEventTracker does", () => {
-    expect(Object.keys(VIEW_EVENT).sort()).toEqual([...FUNNEL_STEPS].sort());
+    expect(Object.keys(VIEW_EVENT).sort()).toEqual([...ALL_STEPS].sort());
     expect(VIEW_EVENT).toMatchObject({
       welcome2: "welcome2_view",
       gender: "questionnaire_q5_view",

@@ -13,20 +13,20 @@ export type Testimonial = {
  * (issue #16), spacing and final period included. The root layout's defaults.
  */
 export const HOME_META = {
-  title: "פעילים + | פלטפורמה לאימון הגוף וחדות המחשבה.",
-  description: "רק 10 דקות ביום כדי לשמור על גוף חזק ובריא ויכולות ריכוז וחשיבה.",
+  title: "פעילים+ | תוכנית בהתאמה אישית לאימון וחיזוק הגוף",
+  description: "רק 10 דקות ביום מהבית ובקצב שלך, לגוף חזק ובריא.",
 };
 
-/** Hero copy, verbatim from the handoff prototype. */
+/** Hero copy. Says what it is, strength only (owner, 2026-12-01: "תוכנית בהתאמה אישית"; no "חדות המחשבה" for now). */
 export const HERO = {
-  titleLead: "תוכנית אישית",
-  titleAccent: "לאימון וחיזוק הגוף וחדות המחשבה",
+  titleLead: "תוכנית בהתאמה אישית",
+  titleAccent: "לאימון וחיזוק הגוף",
   sub: "רק 10 דקות ביום מהבית ובקצב שלך",
   cta: "לתוכנית אישית לחצו כאן",
-  /** The client's hero photo (2026-10-16), which replaced the hero video. */
+  /** Hero photo: two older adults exercising together in a living room (owner, 2026-11-25; licensed Adobe Stock 578328891). Replaced the family photo of 2026-10-16. */
   image: {
-    src: "/img/v2/hero-family.webp",
-    alt: "סבא וסבתא רצים בפארק עם שני נכדים",
+    src: "/img/v2/hero-home-lunge.webp",
+    alt: "גבר ואישה מבוגרים מתאמנים יחד בסלון",
     width: 1370,
     height: 1148,
   },
@@ -74,7 +74,6 @@ export const PARTNERS: readonly { src: string; name: string }[] = [
 
 export const TESTIMONIALS: readonly Testimonial[] = [
   { name: "אורלי אזולאי", source: "google", quote: "אני מאוד נהנית מפעילים+. האימונים קצרים אבל מרגישים אפקטיביים, ואחרי תקופה אני מרגישה יותר אנרגטית ויותר חדה. כיף לעשות משהו טוב בשביל עצמי כל יום." },
-  { name: "אדם לרר", source: "google", quote: "אפליקציה מצוינת. השילוב של תנועה עם שאלות וחשיבה תוך כדי הופך את האימון למעניין ומאתגר. מרגישים שעובדים גם על הגוף וגם על הראש." },
   { name: "אילנה אוסטרייך", source: "google", quote: "התחלתי להתאמן עם פעילים+ וממש הופתעתי לטובה. אני מרגישה יותר פעילה, יותר חדה ועם יותר ביטחון ביכולות שלי. פתאום הגיל מרגיש קצת פחות מאיים." },
   { name: "אביבה סטלקול", source: "facebook", quote: "עשר דקות ביום שהפכו לחלק מהשגרה שלי. האימונים נעימים, מגוונים ולא קשים מדי, אפילו ירדתי 2 ק״ג בשבוע." },
   { name: "אפריים אלאלוף", source: "google", quote: "מה שאני הכי אוהב בפעילים+ זה שהאימון מתאים את עצמו אליי ומאתגר אותי בהדרגה. אני מרגיש יותר אנרגיה ביום־יום ויותר חדות, ובעיקר שיש לי דרך פשוטה להרגיש שאני עושה את החובה שלי לגוף ולמוח." },

@@ -87,6 +87,7 @@ test("after the session starts over, back from goals skips the old walk's screen
   await next(page).click();
   await expectStep(page, "gender");
   await pickPhoto(page, "זכר");
+  await next(page).click();
   await expectStep(page, "dob");
 
   // A fresh session on the same history entry (the hand-off to /payment or an expired session).
@@ -185,7 +186,7 @@ test.describe("sign-in", () => {
     await expect(tab).toHaveURL(/\/$/);
   });
 
-  test("'ערוך מספר' takes the otp screen off the back history", async ({ page }) => {
+  test("'עריכת מספר' takes the otp screen off the back history", async ({ page }) => {
     stub = await stubSupabase(page);
     await seed(page, "register", THROUGH_TIME);
     await signIn(page, "רחל כהן");

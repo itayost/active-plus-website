@@ -20,14 +20,11 @@ export const CHECKOUT_COPY = {
   nameError: "צריך שם פרטי ושם משפחה, באותיות בלבד",
   /** The service is sold in Israel only (the phone must be Israeli): shown because Grow's review requires the field. */
   country: "ישראל",
-  emailTitle: "לאן לשלוח את החשבונית?",
-  emailPlaceholder: "האימייל שלך",
-  emailError: "כתובת האימייל לא נראית תקינה",
   phoneLocked: "מספר הטלפון הוא החשבון שאיתו נכנסים לאפליקציה, ולכן הוא לא נערך כאן.",
   edit: "עריכה",
   save: "שמירה",
   summaryTitle: "סיכום הזמנה",
-  rows: { plan: "מסלול", price: "מחיר", total: "סה״כ לתשלום", name: "שם", email: "אימייל", phone: "טלפון", country: "מדינה", installments: "מספר תשלומים" },
+  rows: { plan: "מסלול", price: "מחיר", total: "סה״כ לתשלום", name: "שם", phone: "טלפון", country: "מדינה", installments: "מספר תשלומים" },
   installmentOption: "{n} תשלומים",
   singlePayment: "תשלום אחד",
   perInstallment: "כל תשלום: {amount}",
@@ -39,9 +36,19 @@ export const CHECKOUT_COPY = {
   pay: "לתשלום מאובטח",
   paying: "מעבירים לעמוד התשלום המאובטח של Grow",
   openingWallet: "פותחים את חלון התשלום המאובטח של Grow",
+  secureTitle: "תשלום מאובטח",
+  /** Under the monthly plan's price (owner, 2026-11-14). */
+  cancelAnytime: "אפשר לבטל בכל עת",
+  methodsLabel: "אמצעי תשלום",
   secureNote: "התשלום מתבצע במערכת המאובטחת של Grow (משולם). פרטי הכרטיס לא עוברים דרך האתר ולא נשמרים בו.",
   cancelled: "התשלום לא הושלם ולא חויב דבר. אפשר לנסות שוב.",
   pricesUnavailable: "המחירים לא זמינים כרגע. אפשר לנסות שוב בעוד כמה דקות, או לרכוש מנוי באפליקציה.",
+  /** A visitor who already has an active subscription (owner, 2026-11-16): no plans, no prices, the app. */
+  subscribed: {
+    chip: "המנוי שלך פעיל",
+    title: "כבר יש לך מנוי פעיל",
+    tagline: "התוכנית האישית שלך מחכה באפליקציה",
+  },
   errors: {
     already_subscribed: "כבר יש לך מנוי פעיל. אפשר להמשיך להתאמן באפליקציה.",
     price_changed: "המחיר או מספר התשלומים עודכנו. בדקו את הפרטים ונסו שוב.",
@@ -57,16 +64,38 @@ export const CHECKOUT_COPY = {
   success: {
     title: { fem: "ברוכה הבאה לפעילים+", masc: "ברוך הבא לפעילים+" },
     titleNeutral: "ברוכים הבאים לפעילים+",
+    paidChip: "נרשמת בהצלחה",
+    tagline: "התוכנית האישית שלך מוכנה, ואפשר להתחיל כבר היום",
+    /** The way from payment to the first workout in the app (owner, 2026-11-16), FirstWorkoutSteps. */
+    stepsTitle: "3 צעדים לאימון הראשון שלך",
+    insideTitle: "מה מחכה לך באפליקציה",
+    closing: "האימון הראשון מחכה. מתחילים עוד היום?",
     checking: "בודקים את המנוי",
     // The invoice is issued by the webhook, which may still be running when this page shows.
-    received: "התשלום התקבל, והחשבונית תישלח ל־{email}.",
-    receivedNoEmail: "התשלום התקבל, והחשבונית תישלח לכתובת האימייל שמסרת.",
+    received: "התשלום התקבל, והחשבונית תישלח אליך בוואטסאפ לנייד שאיתו נכנסת.",
     pending: "התשלום התקבל ואנחנו מסיימים להפעיל את המנוי. זה יכול לקחת כמה דקות.",
     steps: [
-      { title: "מורידים את האפליקציה", body: "פעילים+ זמינה לאייפון ולאנדרואיד." },
-      { title: "נכנסים עם אותו מספר טלפון", body: "מתחברים עם המספר שאימתת כאן, וקוד חד־פעמי יישלח ב־SMS." },
-      { title: "התוכנית האישית כבר מחכה", body: "התשובות מהשאלון נשמרו בפרופיל, כך שאפשר להתחיל להתאמן מיד." },
+      { title: "מורידים את האפליקציה", body: "" },
+      { title: "נכנסים עם אותו מספר טלפון", body: "קוד חד־פעמי יגיע ב־SMS, בלי סיסמה." },
+      { title: "לוחצים על \"התחל תרגול עכשיו\"", body: "התוכנית שלך כבר באפליקציה, והאימון הראשון מחכה במסך הבית. 10 דקות, מהבית." },
     ],
+    /** Step 2 when the page holds a one-time sign-in code: the app opens signed in (owner, 2026-11-25). */
+    signedIn: {
+      title: "האפליקציה נפתחת כבר מחוברת",
+      body: "לא צריך להקליד טלפון או קוד. באייפון: אחרי ההתקנה חוזרים לדף הזה, ולוחצים על \"פתיחת האפליקציה\" שיופיע למטה.",
+    },
+    /** The iPhone's card after the trip to the App Store (owner, 2026-12-12), OpenAppPrompt. */
+    cameBack: {
+      title: "סיימתם להתקין?",
+      body: "לחיצה אחת ונכנסים מחוברים, בלי טלפון ובלי קוד.",
+      open: "פתיחת האפליקציה",
+      later: "עוד לא התקנתי",
+    },
+    /** The second button under the download one: short, so it stays on one line on a phone. */
+    openInstalled: "כבר התקנתם? פותחים",
+    storeButton: "להורדה מ-{store}",
+    yourPhone: "המספר שלך:",
+    help: "צריכים עזרה בהתקנה?",
     manage: "ניהול המנוי",
   },
 } as const;

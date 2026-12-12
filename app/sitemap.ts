@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/constants";
 
 /** Marked noindex on the page itself, so it must not appear here. /payment is
     only the questionnaire's hand-off now, unlisted at the client's request. */
-const EXCLUDED = new Set(["/questionnaire", "/payment"]);
+const EXCLUDED = new Set(["/questionnaire", "/questionnaire/women", "/questionnaire/men", "/payment"]);
 
 const MAIN_PAGES = new Set(["/about", "/research", "/team", "/contact", "/articles"]);
 

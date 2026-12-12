@@ -42,24 +42,14 @@ const PATHS: Record<AnswerIconName, ReactNode> = {
   ),
 };
 
-const TONES: Record<AnswerIconName, string> = {
-  dumbbell: "bg-blue-wash text-blue-deep",
-  scale: "bg-green-wash text-green-deep",
-  brain: "bg-[#f3e8ff] text-[#6b3fa0]",
-  stretch: "bg-[#fff1e0] text-[#a8540f]",
-  shield: "bg-blue-wash text-blue-deep",
-  bolt: "bg-[#fff1e0] text-[#a8540f]",
-  progress: "bg-green-wash text-green-deep",
-  leaf: "bg-green-wash text-green-deep",
-};
 
 export default function AnswerIcon({ name, on }: { name: AnswerIconName; on: boolean }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-pill transition-colors duration-[var(--dur-fast)]",
-        on ? "bg-green-deep text-white" : TONES[name],
+        "inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] transition-colors duration-[var(--dur-fast)]",
+        on ? "bg-[color:var(--q-selected)] text-white" : "bg-[color:var(--q-tile)] text-[color:var(--q-ink)]",
       )}
     >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">

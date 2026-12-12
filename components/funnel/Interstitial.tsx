@@ -49,7 +49,7 @@ function PhotoTitle({ lead, accent }: { lead: string; accent: string }) {
     <h1
       id={STEP_TITLE_ID}
       tabIndex={-1}
-      className="font-display text-[clamp(2rem,1.6rem+1.6vw,2.5rem)] font-extrabold leading-[1.12] tracking-[-0.02em] outline-none"
+      className="font-[family-name:var(--funnel-title-font)] text-[clamp(2rem,1.6rem+1.6vw,2.5rem)] font-black leading-[1.12] tracking-[-0.02em] outline-none"
     >
       {lead}
       <em className="not-italic text-[#8be0a4]">{accent}</em>

@@ -1,13 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAlive } from "@/components/ui/useAlive";
-import { LockIcon, PhoneIcon } from "@/components/ui/icons";
+import { CheckIcon, LockIcon, PhoneIcon } from "@/components/ui/icons";
 import { COPY, g } from "@/lib/funnel/copy";
 import type { RegisterView } from "@/lib/funnel/machine";
 import { sendCode } from "@/lib/funnel/signin";
 import type { Answers } from "@/lib/funnel/types";
+import { goalImage } from "@/lib/funnel/images";
 import { isIsraeliMobile, toE164 } from "@/lib/phone";
 import { loadBrowserSupabase } from "@/lib/supabase/lazy";
 import { ContinueButton, FieldError, StepIcon, StepTitle, STEP_TITLE_ID, Subtitle, fieldClass } from "./parts";
@@ -72,7 +74,7 @@ function NameStep({ gender, name, onChange, onSubmit }: NameProps) {
 
 type PhoneProps = {
   gender: Answers["gender"];
-  /** The number from an earlier send, so "ערוך מספר" finds it filled in. */
+  /** The number from an earlier send, so "עריכת מספר" finds it filled in. */
   initialPhone: string;
   onSent: (phone: string) => void;
   /** True while the code is being sent: the funnel's back is hidden, as on otp. */
@@ -83,10 +85,15 @@ type PhoneProps = {
    * one. Omitted in the funnel and the checkout, which create the account.
    */
   existingOnly?: boolean;
+  /** The name typed on the screen before, put in the title. */
+  name?: string;
 };
 
+/** A man or a woman of our audience training at home (the goal screens' photos). */
+const trainingPhoto = (gender: Answers["gender"]) => goalImage(gender, "flexibility_balance");
+
 /** The phone the code is sent to: register's second screen, and the account page's sign-in. */
-export function PhoneStep({ gender, initialPhone, onSent, onBusy, existingOnly = false }: PhoneProps) {
+export function PhoneStep({ gender, initialPhone, onSent, onBusy, existingOnly = false, name }: PhoneProps) {
   const [phone, setPhone] = useState(initialPhone);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -118,49 +125,98 @@ export function PhoneStep({ gender, initialPhone, onSent, onBusy, existingOnly =
   };
 
   const [lead, rest] = C.phoneFooter.split(" • ");
+  const field = (
+    <input
+      ref={input}
+      id={PHONE_ID}
+      name="phone"
+      type="tel"
+      inputMode="tel"
+      autoComplete="tel"
+      placeholder={g(gender, C.phonePlaceholder.fem, C.phonePlaceholder.masc)}
+      aria-describedby={error ? `${PHONE_SECURE_ID} ${PHONE_ERROR_ID}` : PHONE_SECURE_ID}
+      aria-invalid={error ? true : undefined}
+      value={phone}
+      onChange={(event) => setPhone(event.target.value)}
+      className={fieldClass(Boolean(error))}
+    />
+  );
   return (
     <form noValidate onSubmit={submit} aria-busy={sending || undefined}>
-      <StepIcon>
-        <PhoneIcon />
-      </StepIcon>
-      <StepTitle>{C.phoneTitle}</StepTitle>
-      <Subtitle text={C.phoneSubtitle} />
-      <div className="mt-7">
-        <label htmlFor={PHONE_ID} className="mb-2 block font-display font-bold">
-          {C.phoneLabel}
-        </label>
-        <input
-          ref={input}
-          id={PHONE_ID}
-          name="phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder={g(gender, C.phonePlaceholder.fem, C.phonePlaceholder.masc)}
-          aria-describedby={error ? `${PHONE_SECURE_ID} ${PHONE_ERROR_ID}` : PHONE_SECURE_ID}
-          aria-invalid={error ? true : undefined}
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
-          className={fieldClass(Boolean(error))}
-        />
-        <p id={PHONE_SECURE_ID} className="mt-3 flex items-center gap-2 text-ink-soft">
-          <LockIcon className="h-5 w-5 shrink-0" />
-          {C.phoneSecure}
-        </p>
-        <FieldError id={PHONE_ERROR_ID} text={error} />
-      </div>
+      {existingOnly ? (
+        <>
+          <StepIcon>
+            <PhoneIcon />
+          </StepIcon>
+          <StepTitle>{C.signIn.title}</StepTitle>
+          <Subtitle text={C.signIn.subtitle} />
+          <div className="mt-7">
+            <label htmlFor={PHONE_ID} className="mb-2 block font-display font-bold">
+              {C.phoneLabel}
+            </label>
+            {field}
+            <p id={PHONE_SECURE_ID} className="mt-3 flex items-center gap-2 text-ink-soft">
+              <LockIcon className="h-5 w-5 shrink-0" />
+              {C.phoneSecure}
+            </p>
+            <FieldError id={PHONE_ERROR_ID} text={error} />
+          </div>
+        </>
+      ) : (
+        // The questionnaire's last screen picks up where the loader ended: the plan is
+        // ready, one field opens it (owner, 2026-11-15: less text, a moment, every word exact).
+        <>
+          <div className="mt-2 flex flex-col items-center text-center">
+            {/* Owner, 2026-12-12: someone like them, training, in place of the check. */}
+            <span aria-hidden="true" className="relative mb-5 block w-full max-w-[20rem]">
+              <Image
+                src={trainingPhoto(gender)}
+                alt=""
+                width={320}
+                height={200}
+                sizes="(min-width: 560px) 320px, 85vw"
+                priority
+                className="h-[min(12.5rem,24dvh)] w-full rounded-card object-cover object-[50%_12%] shadow-lift-1"
+              />
+              <span className="success-pop absolute -bottom-4 left-1/2 inline-flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-pill bg-gradient-to-br from-[#4CC27E] to-green-deep text-white shadow-lift-1 ring-4 ring-[var(--funnel-ground)]">
+                <CheckIcon className="h-6 w-6" />
+              </span>
+            </span>
+            <StepTitle>{name?.trim() ? C.phoneTitleNamed.replace("{name}", name.trim()) : C.phoneTitle}</StepTitle>
+            <Subtitle text={C.phoneSubtitle} className="mx-auto" />
+          </div>
+          <div className="mt-7">
+            <label htmlFor={PHONE_ID} className="sr-only">
+              {C.phoneLabel}
+            </label>
+            {field}
+            <p id={PHONE_SECURE_ID} className="mt-3 flex items-center justify-center gap-2 text-ink-soft">
+              <LockIcon className="h-[18px] w-[18px] shrink-0 text-green-deep" />
+              {C.phoneTrust.map((item, i) => (
+                <span key={item} className="inline-flex items-center gap-2">
+                  {i > 0 ? <span aria-hidden="true" className="h-[4px] w-[4px] rounded-pill bg-current" /> : null}
+                  {item}
+                </span>
+              ))}
+            </p>
+            <FieldError id={PHONE_ERROR_ID} text={error} />
+          </div>
+        </>
+      )}
       {/* Disabled while sending, label kept: the press visibly took, and a second tap cannot send twice. */}
       <ContinueButton type="submit" label={C.phoneCta} disabled={sending} />
-      <p className="mt-4 text-center text-ink-soft">
-        {lead}
-        <span aria-hidden="true" className="mx-2.5 inline-block h-[5px] w-[5px] rounded-pill bg-current align-middle" />
-        {rest}
-      </p>
+      {existingOnly ? (
+        <p className="mt-4 text-center text-ink-soft">
+          {lead}
+          <span aria-hidden="true" className="mx-2.5 inline-block h-[5px] w-[5px] rounded-pill bg-current align-middle" />
+          {rest}
+        </p>
+      ) : null}
       {/*
         "תנאי השימוש" is plain text: the site has no terms page and the app shows
         its terms in an in-app sheet, so there is nothing to link to yet.
       */}
-      <p className="mt-3 text-center text-ink-soft">
+      <p className={existingOnly ? "mt-3 text-center text-ink-soft" : "mt-4 text-center text-[0.875rem] leading-[1.5] text-ink-soft"}>
         {g(gender, C.consent.lead.fem, C.consent.lead.masc)} {C.consent.terms} {C.consent.and}
         <Link href="/privacy-policy" className="font-bold text-green-deep underline underline-offset-[3px]">
           {C.consent.privacy}
@@ -187,7 +243,7 @@ export default function Register({ view, gender, name, onNameChange, onName, onC
     void loadBrowserSupabase();
   }, []);
   if (view.sub === "phone") {
-    return <PhoneStep gender={gender} initialPhone={view.phone} onSent={onCodeSent} onBusy={onBusy} />;
+    return <PhoneStep gender={gender} name={name} initialPhone={view.phone} onSent={onCodeSent} onBusy={onBusy} />;
   }
   return <NameStep gender={gender} name={name} onChange={onNameChange} onSubmit={onName} />;
 }

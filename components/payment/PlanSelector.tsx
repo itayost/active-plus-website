@@ -1,15 +1,17 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
-import { CheckIcon } from "@/components/ui/icons";
+import { CheckIcon, LockIcon } from "@/components/ui/icons";
+import { tapHaptic } from "@/lib/haptics";
 import { PLAN_INCLUDES, PLANS, type PlanId } from "@/lib/constants";
 import { WEB_CHECKOUT_ENABLED } from "@/lib/payment/config";
+import { CHECKOUT_COPY as C } from "@/lib/payment/copy";
 import { annualCardCopy, priceParts, type PlanPrices } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { PaymentLogos } from "./PaymentMethods";
 
-// Card for both plans (annual: Grow's wallet; monthly: its hosted page). Bit / Apple Pay / Google Pay join this list once the wallet is seen offering them.
-const PAYMENT_METHODS = ["Visa", "Mastercard"] as const;
 const [ANNUAL, MONTHLY] = PLANS;
 const STORE_FALLBACK_HREF = "#store-fallback";
 
@@ -40,10 +42,18 @@ export default function PlanSelector({ prices, selected, onSelect, onContinue, c
   // buyer pays in the app stores, so listing them would mislead.
   const showMethods = WEB_CHECKOUT_ENABLED;
   const choose = (id: PlanId) => () => {
+    tapHaptic();
     onSelect(id);
     onContinue?.();
   };
   const href = WEB_CHECKOUT_ENABLED ? undefined : STORE_FALLBACK_HREF;
+  // A tap anywhere on a card chooses its plan, as its button does (owner, 2026-11-16: the monthly
+  // card answered only on its small "לבחירה"). The button stays the keyboard and screen-reader way
+  // in; a tap on it is left to it, so a choice never runs twice.
+  const cardTap = (id: PlanId) => (event: MouseEvent<HTMLElement>) => {
+    if (href || (event.target instanceof Element && event.target.closest("a, button"))) return;
+    choose(id)();
+  };
   const card = annualCardCopy(prices);
   const monthly = priceParts(prices, "monthly");
 
@@ -53,9 +63,12 @@ export default function PlanSelector({ prices, selected, onSelect, onContinue, c
       <div className="mt-8 grid gap-4">
         <section
           data-testid="plan-annual"
+          data-track="pay:card_annual"
           aria-labelledby="plan-annual-name"
+          onClick={cardTap("annual")}
           className={cn(
             "rounded-card border-2 border-green bg-surface p-[clamp(min(1.375rem,6.9vw),3vw,1.75rem)] transition-shadow",
+            !href && "cursor-pointer",
             checkoutOpen && selected === "annual" && "shadow-card ring-2 ring-green ring-offset-2",
           )}
         >
@@ -85,18 +98,33 @@ export default function PlanSelector({ prices, selected, onSelect, onContinue, c
             href={href}
             className="mt-4 w-full"
             onClick={href ? undefined : choose("annual")}
+            track="pay:choose_annual"
             aria-describedby="plan-annual-name"
             aria-pressed={checkoutOpen ? selected === "annual" : undefined}
           >
             {ANNUAL.cta}
           </Button>
+          {showMethods ? (
+            <>
+              <p id="payment-methods-label" className="sr-only">
+                {C.methodsLabel}
+              </p>
+              <PaymentLogos labelledBy="payment-methods-label" className="mt-4" />
+              <p className="mt-3 flex items-center justify-center gap-2 font-bold text-green-lo">
+                <LockIcon className="h-5 w-5 shrink-0" />
+                {C.secureTitle} · Grow
+              </p>
+            </>
+          ) : null}
         </section>
 
         <Card
           as="section"
           aria-labelledby="plan-monthly-name"
+          onClick={cardTap("monthly")}
           className={cn(
             "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 !rounded-tile p-[18px]",
+            !href && "cursor-pointer",
             checkoutOpen && selected === "monthly" && "ring-2 ring-green ring-offset-2",
           )}
         >
@@ -106,6 +134,10 @@ export default function PlanSelector({ prices, selected, onSelect, onContinue, c
             </h2>
             <p className="font-display text-[22px] font-extrabold leading-tight">
               {monthly.amount} <span className="text-base font-medium">{monthly.suffix}</span>
+            </p>
+            <p className="mt-1 flex items-center gap-1.5 text-base font-bold text-green-lo">
+              <CheckIcon className="h-[18px] w-[18px] shrink-0" />
+              {C.cancelAnytime}
             </p>
           </div>
           <MonthlyChoice href={href} onClick={href ? undefined : choose("monthly")} pressed={checkoutOpen ? selected === "monthly" : undefined} />
@@ -129,43 +161,23 @@ export default function PlanSelector({ prices, selected, onSelect, onContinue, c
           </ul>
         </div>
 
-        {showMethods ? (
-          <div>
-            <p id="payment-methods-label" className="text-base text-ink-soft">
-              אמצעי תשלום
-            </p>
-            <ul
-              aria-labelledby="payment-methods-label"
-              dir="ltr"
-              className="mt-3 flex flex-wrap gap-2"
-            >
-              {PAYMENT_METHODS.map((method) => (
-                <li
-                  key={method}
-                  className="inline-flex min-h-[40px] items-center rounded-pill border-2 border-hairline bg-surface px-4 font-display text-base font-bold text-ink-soft"
-                >
-                  {method}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
       </div>
     </div>
   );
 }
 
-/** The monthly row's action: a text button with the 48px hit area every control keeps. */
+/** The monthly row's action: an outlined pill, so it reads as a button (the whole row answers a tap too). */
 function MonthlyChoice({ href, onClick, pressed }: { href?: string; onClick?: () => void; pressed?: boolean }) {
   const className =
-    "inline-flex min-h-12 items-center rounded-pill px-4 font-display text-lead font-bold text-blue hover:underline";
+    "inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-blue px-5 font-display text-lead font-bold text-blue " +
+    "transition-transform duration-[var(--dur-fast)] hover:bg-blue-wash active:scale-[0.97]";
   const label = (
     <>
       {MONTHLY.cta} <span aria-hidden="true">←</span>
     </>
   );
   // The arrow is decoration, so the accessible name is just "לבחירה"; the row's heading says which plan.
-  const props = { className, "aria-describedby": "plan-monthly-name" } as const;
+  const props = { className, "aria-describedby": "plan-monthly-name", "data-track": "pay:choose_monthly" } as const;
   return href ? (
     <a href={href} {...props}>
       {label}

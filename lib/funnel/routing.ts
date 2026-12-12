@@ -2,8 +2,12 @@ import type { Answers, Step } from "./types";
 
 const onHandlesBranch = (a: Answers) => a.chair_rise_capability === "with_handles";
 
-/** The first question, as in the apps. welcome2 is the website's entry screen before it. */
-export const firstStep = (): Step => "goals";
+/**
+ * The first page. The website opens on gender, drawn as its entry page (the woman and the
+ * man, owner 2026-12-04), then the age group, then goals, the goal's reinforcement and the
+ * website-only height and weight (bodyMetrics); the apps still open on goals.
+ */
+export const firstStep = (): Step => "gender";
 
 /**
  * Mirrors FunnelOrchestrator.nextStep (iOS / Android) for the web's standard (OTP) path.
@@ -13,19 +17,27 @@ export const firstStep = (): Step => "goals";
 export function nextStep(step: Step, answers: Answers): Step | null {
   switch (step) {
     case "welcome2":
-      return "goals";
-    case "goals":
       return "gender";
     case "gender":
       return "dob";
     case "dob":
+      return "goals";
+    case "goals":
       return "goalReinforcement";
     case "goalReinforcement":
-      return "desiredFeeling";
+      return "bodyMetrics";
+    case "bodyMetrics":
+      // Owner, 2026-12-04: height and weight, then how they prefer to train, then the rest.
+      return "levelPreview";
     case "desiredFeeling":
-      return "memoryForgetfulness";
+      // Owner, 2026-12-02: the forgetting question ("קורה שאת שוכחת דברים?") is out of the
+      // website's questionnaire. Since 2026-12-04 it comes after the training preference.
+      return "reinforcement2";
     case "memoryForgetfulness":
-      return "chairRise";
+      // Owner, 2026-11-25: no functional questions ("כשאת קמה מכיסא"); the visitor says how they
+      // prefer to train, and that choice is the level. chairRise / challengeArea / standingComfort
+      // stay in the contract, unreached.
+      return "levelPreview";
     case "socialProof":
       return "aspiration";
     case "aspiration":
@@ -36,14 +48,25 @@ export function nextStep(step: Step, answers: Answers): Step | null {
       return onHandlesBranch(answers) ? "standingComfort" : "challengeArea";
     case "challengeArea":
     case "standingComfort":
-      return "reinforcement2";
+      return "levelPreview";
+    case "levelPreview":
+      // Owner, 2026-12-12: what is hard day to day; the answer shapes the workout's body areas.
+      return "dailyChallenges";
+    case "dailyChallenges":
+      return "desiredFeeling";
     case "reinforcement2":
       return "sedentaryLifestyle";
     case "sedentaryLifestyle":
       return "frequency";
     case "frequency":
+      // Owner, 2026-12-12: what stopped them so far; each answer gets its line on planBuilding.
+      return "trainingBarriers";
+    case "trainingBarriers":
       return "bodyAreas";
     case "bodyAreas":
+      // Owner, 2026-12-12: everyone sees what their pain answer means first (was half, lib/funnel/pain-echo).
+      return "painEcho";
+    case "painEcho":
       return "planBuilding";
     case "planBuilding":
       return "time";
@@ -65,14 +88,16 @@ export type Indicator = { index: number; total: number; label: string };
 
 /**
  * The apps' progress sections: each runs up to a reinforcement screen and
- * restarts after it. Exactly one of challengeArea / standingComfort shows.
+ * restarts after it. The second ends on the training preference (2026-11-25); the
+ * website's has two screens, since it no longer asks about forgetting (2026-12-02).
  */
 function sections(answers: Answers): Step[][] {
-  const branch: Step = onHandlesBranch(answers) ? "standingComfort" : "challengeArea";
+  void answers;
   return [
-    ["goals", "gender", "dob"],
-    ["desiredFeeling", "memoryForgetfulness", "chairRise", branch],
-    ["sedentaryLifestyle", "frequency", "bodyAreas"],
+    // The first page draws no bar: it is the entry page (owner, 2026-12-04).
+    ["dob", "goals"],
+    ["bodyMetrics", "levelPreview", "dailyChallenges", "desiredFeeling"],
+    ["sedentaryLifestyle", "frequency", "trainingBarriers", "bodyAreas"],
   ];
 }
 
@@ -86,8 +111,8 @@ export function indicator(step: Step, answers: Answers): Indicator | null {
   return null;
 }
 
-/** goals is the first question: nothing before it may be returned to. */
-export const clearsHistory = (step: Step) => step === "goals";
+/** Gender is the first question: nothing before it may be returned to. */
+export const clearsHistory = (step: Step) => step === firstStep();
 
 /** Remove the follow-up answer that belongs to the branch the user is no longer on. */
 export function cleanOffBranch(answers: Answers): Answers {

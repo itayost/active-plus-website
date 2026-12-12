@@ -17,6 +17,7 @@ import { formatShekel, installmentAmount, type PlanPrice } from "@/lib/pricing";
 import { loadBrowserSupabase } from "@/lib/supabase/lazy";
 import { cn } from "@/lib/utils";
 import { STEP_QUESTION } from "./CheckoutFields";
+import { SecurePanel } from "./PaymentMethods";
 import StoreButtons from "./StoreButtons";
 
 const INSTALLMENTS_ID = "checkout-installments";
@@ -31,7 +32,6 @@ type Props = {
   /** The figure and what it is for (a month, or one payment), derived from the same rows. */
   priceText: string;
   name: string;
-  email: string;
   phone: string | null;
   gender: Answers["gender"];
   installments: number;
@@ -57,7 +57,7 @@ function errorText(error: PayError, gender: Answers["gender"]): string {
 }
 
 export default function CheckoutSummary({
-  plan, price, priceText, name, email, phone, gender, installments, onInstallments, onEdit, onSignedOut,
+  plan, price, priceText, name, phone, gender, installments, onInstallments, onEdit, onSignedOut,
 }: Props) {
   const router = useRouter();
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -85,12 +85,12 @@ export default function CheckoutSummary({
     setStatus({ kind: annual ? "wallet" : "redirecting" });
     const supabase = await loadBrowserSupabase();
     const result = supabase
-      ? await startPayment(supabase, { plan: toWebPlan(plan), installments: count, fullName: name, email, expectedTotal: price.total })
+      ? await startPayment(supabase, { plan: toWebPlan(plan), installments: count, fullName: name, expectedTotal: price.total })
       : ({ error: "network" } as const);
     if ("url" in result || "authCode" in result) {
-      // Stored before paying: the success page reads the invoice email from the draft,
-      // and reports the purchase to the tags with this payment's id and total.
-      saveCheckoutDraft({ plan, name, email, installments });
+      // Stored before paying: Grow's cancel URL reopens the checkout from the draft,
+      // and the success page reports the purchase to the tags with this payment's id and total.
+      saveCheckoutDraft({ plan, name, installments });
       savePendingPurchase({ webPaymentId: result.webPaymentId, plan, value: price.total });
     }
     if ("url" in result) {
@@ -120,7 +120,6 @@ export default function CheckoutSummary({
     { label: C.rows.price, value: priceText },
     { label: C.rows.total, value: formatShekel(price.total), total: true },
     { label: C.rows.name, value: name, edit: "name" },
-    { label: C.rows.email, value: email, edit: "email", ltr: true },
     ...(phone ? [{ label: C.rows.phone, value: formatLocal(phone), ltr: true }] : []),
     { label: C.rows.country, value: C.country },
   ];
@@ -187,7 +186,7 @@ export default function CheckoutSummary({
               setTermsAccepted(event.target.checked);
               if (event.target.checked) setTermsMissing(false);
             }}
-            className="h-8 w-8 shrink-0 rounded-[8px] border-2 border-[#CFCFCF] accent-[var(--green-deep)]"
+            className="h-8 w-8 shrink-0 rounded-[8px] border-2 border-[#7A828D] accent-[var(--green-deep)]"
           />
           <span className="min-w-0 [overflow-wrap:anywhere]">
             {C.termsBefore}
@@ -210,13 +209,11 @@ export default function CheckoutSummary({
       ) : null}
 
       <div className="mt-7 grid gap-3">
-        <Button size="lg" className="w-full" onClick={() => void pay()} disabled={busy}>
+        <Button size="lg" className="w-full gap-2" onClick={() => void pay()} disabled={busy} track="pay:pay">
+          <LockIcon className="h-[22px] w-[22px] shrink-0" />
           {status.kind === "redirecting" ? C.paying : status.kind === "wallet" ? C.openingWallet : C.pay}
         </Button>
-        <p className="flex items-center justify-center gap-2 text-center text-ink-soft">
-          <LockIcon className="h-5 w-5 shrink-0" />
-          {C.secureNote}
-        </p>
+        <SecurePanel plan={plan} />
       </div>
     </div>
   );

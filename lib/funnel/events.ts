@@ -1,5 +1,4 @@
-import { FUNNEL_STEPS } from "./contract.generated";
-import type { Step } from "./types";
+import { ALL_STEPS, type Step } from "./types";
 
 /**
  * Event names match the app's FunnelEventTracker (FitnessForSeniorsApp,
@@ -14,6 +13,8 @@ export const VIEW_EVENT: Record<Step, string> = {
   // The apps ask an age group at the dob step now (AgeGroupView).
   dob: "questionnaire_age_group_view",
   goalReinforcement: "goal_reinforcement_view",
+  // Website only (owner, 2026-12-04): height and weight; the values themselves are never sent.
+  bodyMetrics: "body_metrics_view",
   socialProof: "social_proof_view",
   aspiration: "questionnaire_aspiration_view",
   desiredFeeling: "questionnaire_desired_feeling_view",
@@ -22,10 +23,16 @@ export const VIEW_EVENT: Record<Step, string> = {
   chairRise: "questionnaire_chair_rise_view",
   challengeArea: "challenge_area_view",
   standingComfort: "standing_comfort_view",
+  levelPreview: "level_preview_view",
+  // Owner, 2026-12-12: the two questions that shape the plan.
+  dailyChallenges: "questionnaire_daily_challenges_view",
+  trainingBarriers: "questionnaire_training_barriers_view",
   reinforcement2: "reinforcement2_view",
   sedentaryLifestyle: "questionnaire_sedentary_view",
   frequency: "training_frequency_view",
   bodyAreas: "questionnaire_q6_view",
+  // Website only (owner, 2026-12-12): the half/half screen after the pain question.
+  painEcho: "pain_echo_view",
   planBuilding: "plan_build_view",
   time: "questionnaire_q8_view",
   register: "register_view",
@@ -38,20 +45,23 @@ export const ACTION_EVENTS = [
   "welcome2_continue",
   "social_proof_continue",
   "goal_reinforcement_continue",
+  "level_preview_continue",
   "reinforcement2_continue",
+  "pain_echo_continue",
   "plan_build_complete",
   "register_name_submit",
   "register_submit",
   "otp_resend_tap",
   "otp_edit_phone_tap",
   "otp_verified",
+  "questionnaire_answer",
 ] as const;
 
 export type ActionEvent = (typeof ACTION_EVENTS)[number];
 export type FunnelEventName = (typeof VIEW_EVENT)[Step] | ActionEvent;
 
 export const FUNNEL_EVENT_NAMES: ReadonlySet<string> = new Set<string>([
-  ...FUNNEL_STEPS.map((step) => VIEW_EVENT[step]),
+  ...ALL_STEPS.map((step) => VIEW_EVENT[step]),
   ...ACTION_EVENTS,
 ]);
 
@@ -86,4 +96,23 @@ export function parseFunnelEvent(body: unknown): ParsedFunnelEvent | null {
   if (!Object.values(kept).every(isPrimitive)) return null;
   if (new TextEncoder().encode(JSON.stringify(kept)).length > MAX_DATA_BYTES) return null;
   return { sessionId: sessionId.toLowerCase(), step, data: kept };
+}
+
+/** Never sent with an answer: who the person is (name, birth date) and their body (height, weight). */
+const NOT_ANSWER_KEYS = new Set(["full_name", "date_of_birth", "height_cm", "weight_kg"]);
+const ANSWER_CODE = /^[a-z0-9_:]{1,40}$/i;
+
+/**
+ * The answer a screen took, as codes only, for the office's page report
+ * (owner, 2026-11-23: which answers people chose): `screen` is the step, each
+ * key its code ("female", "60_69"), a multi-choice joined with ",". Never the
+ * name or the date of birth; anything that is not a short code is dropped.
+ */
+export function answerEventData(step: Step, patch: Record<string, unknown>): Record<string, string> {
+  const kept = Object.entries(patch).flatMap(([key, value]): [string, string][] => {
+    if (NOT_ANSWER_KEYS.has(key)) return [];
+    const codes = (Array.isArray(value) ? value : [value]).filter((v): v is string => typeof v === "string" && ANSWER_CODE.test(v));
+    return codes.length > 0 ? [[key, codes.join(",")]] : [];
+  });
+  return { screen: step, ...Object.fromEntries(kept) };
 }

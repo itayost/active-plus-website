@@ -1,6 +1,6 @@
 import { SESSION_TTL_DAYS } from "./constants";
-import { FUNNEL_STEPS } from "./contract.generated";
-import type { Answers, Step } from "./types";
+import { functionalityLevelOf } from "./level";
+import { ALL_STEPS, type Answers, type Step } from "./types";
 
 const ID = "ap.funnel.session_id";
 const ANSWERS = "ap.funnel.answers";
@@ -88,7 +88,7 @@ export function saveAnswers(answers: Answers): void {
 const RESTORE_AS: Partial<Record<Step, Step>> = { planBuilding: "time" };
 
 const isStep = (value: string | null): value is Step =>
-  value !== null && (FUNNEL_STEPS as readonly string[]).includes(value);
+  value !== null && (ALL_STEPS as readonly string[]).includes(value);
 
 export function saveStep(step: Step): void {
   safeSet(STEP, step);
@@ -123,13 +123,122 @@ function setForPayment(key: string, value: string | undefined): void {
  * paywall lost it to exactly this reset), and so is the session id, so the
  * page's payment_view joins the walk that led to it. Both stay in this tab only.
  */
-export function handOffToPayment(gender: Answers["gender"], sessionId?: string): void {
+export function handOffToPayment(gender: Answers["gender"], sessionId?: string, answers?: Answers): void {
   setForPayment(GENDER_FOR_PAYMENT, gender);
   setForPayment(SESSION_FOR_PAYMENT, sessionId);
+  if (answers) setForPayment(PLAN_FOR_PAYMENT, JSON.stringify(planInputsOf(answers)));
   resetSession();
+  savePendingPayment({
+    at: Date.now(),
+    gender: gender ?? null,
+    session: sessionId ?? null,
+    plan: answers ? JSON.stringify(planInputsOf(answers)) : null,
+  });
+}
+
+/**
+ * localStorage key: someone who reached the payment page and left goes back to it on their next
+ * visit, wherever they come in (owner, 2026-11-21), with what the payment page needs. Cleared
+ * once they pay. Kept as long as a questionnaire session (SESSION_TTL_DAYS).
+ */
+export const PENDING_PAYMENT = "ap.funnel.pending_payment";
+
+export type PendingPayment = { at: number; gender: string | null; session: string | null; plan: string | null };
+
+function savePendingPayment(pending: PendingPayment): void {
+  safeSet(PENDING_PAYMENT, JSON.stringify(pending));
+}
+
+/** Pure: a stored value that is still in time, or null. */
+export function parsePendingPayment(raw: string | null, now = Date.now()): PendingPayment | null {
+  try {
+    const p = JSON.parse(raw ?? "null") as Partial<PendingPayment> | null;
+    if (!p || typeof p.at !== "number" || now - p.at > TTL || p.at > now + 60_000) return null;
+    const str = (v: unknown) => (typeof v === "string" && v ? v : null);
+    return { at: p.at, gender: str(p.gender), session: str(p.session), plan: str(p.plan) };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The visitor left the payment page earlier: put back what that page reads in this tab and say
+ * so, so the caller sends them there. False when there is nothing pending.
+ */
+export function restorePendingPayment(now = Date.now()): boolean {
+  const pending = parsePendingPayment(safeGet(PENDING_PAYMENT), now);
+  if (!pending) return false;
+  setForPayment(GENDER_FOR_PAYMENT, pending.gender ?? undefined);
+  setForPayment(SESSION_FOR_PAYMENT, pending.session ?? undefined);
+  setForPayment(PLAN_FOR_PAYMENT, pending.plan ?? undefined);
+  return true;
+}
+
+/** Paid: nothing to come back to. */
+export function clearPendingPayment(): void {
+  try {
+    localStorage.removeItem(PENDING_PAYMENT);
+  } catch {
+    // Blocked storage: nothing was stored.
+  }
+}
+
+/**
+ * sessionStorage key: the few answers the 28-day plan page (/my-plan) is drawn from,
+ * kept in this tab after the reset. Its presence also tells /payment that the visitor
+ * came from the questionnaire, so its X leads to the taster.
+ */
+export const PLAN_FOR_PAYMENT = "ap.funnel.plan";
+
+export type PlanInputs = {
+  goal?: string;
+  feeling?: string;
+  frequency?: string;
+  memory?: string;
+  /** functionality_level: picks the payment page's workout picture (owner, 2026-11-21). */
+  level?: string;
+  firstName?: string;
+};
+
+export function planInputsOf(answers: Answers): PlanInputs {
+  const firstName = answers.full_name?.trim().split(/\s+/)[0];
+  return {
+    goal: answers.training_goals?.[0],
+    feeling: answers.desired_feeling,
+    frequency: answers.training_frequency_choice,
+    memory: answers.memory_forgetfulness,
+    level: answers.functionality_level ?? functionalityLevelOf(answers),
+    ...(firstName ? { firstName } : {}),
+  };
+}
+
+/** The plan answers handed over in this tab; null when there are none (not from the questionnaire). */
+export function readPlanInputs(): PlanInputs | null {
+  try {
+    const raw = sessionStorage.getItem(PLAN_FOR_PAYMENT);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const pick = (k: string) => {
+      const v = (parsed as Record<string, unknown>)[k];
+      return typeof v === "string" && v ? v : undefined;
+    };
+    return { goal: pick("goal"), feeling: pick("feeling"), frequency: pick("frequency"), memory: pick("memory"), level: pick("level"), firstName: pick("firstName") };
+  } catch {
+    return null;
+  }
 }
 
 const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The questionnaire session handed over to /payment in this tab, or null. Never creates one. */
+export function handedOverSessionId(): string | null {
+  try {
+    const handedOver = sessionStorage.getItem(SESSION_FOR_PAYMENT);
+    return handedOver && SESSION_ID.test(handedOver) ? handedOver.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * The id /payment reports payment_view under, read without storing anything:
@@ -139,13 +248,8 @@ const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
  * handOffToPayment has just cleared it.
  */
 export function paymentSessionId(now = Date.now()): string {
-  let handedOver: string | null = null;
-  try {
-    handedOver = sessionStorage.getItem(SESSION_FOR_PAYMENT);
-  } catch {
-    // Blocked storage: fall through.
-  }
-  if (handedOver && SESSION_ID.test(handedOver)) return handedOver.toLowerCase();
+  const handedOver = handedOverSessionId();
+  if (handedOver) return handedOver;
   expireIfStale(now);
   const inProgress = safeGet(ID);
   if (inProgress && SESSION_ID.test(inProgress)) return inProgress.toLowerCase();

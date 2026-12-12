@@ -52,20 +52,15 @@ function SectionBar({ bar }: { bar: Indicator }) {
   const step = COPY.chrome.dots.replace("{i}", String(bar.index)).replace("{n}", String(bar.total));
   return (
     <div role="img" aria-label={`${bar.label}, ${step}`}>
-      <span aria-hidden="true" className="block text-center text-[0.95rem] font-medium leading-[1.3] text-green-deep">
-        {bar.label}
+      <span aria-hidden="true" className="block text-start text-[0.9375rem] font-semibold leading-[1.3] text-[color:var(--q-muted)]">
+        {bar.label} · {bar.index} מתוך {bar.total}
       </span>
-      <div aria-hidden="true" className="mt-1.5 flex gap-1.5">
-        {Array.from({ length: bar.total }, (_, i) => (
-          <i key={i} className="h-3 flex-1 overflow-hidden rounded-pill bg-ink/[0.12]">
-            {i < bar.index ? (
-              <i
-                key={i === bar.index - 1 ? `${bar.label}-${bar.index}` : "done"}
-                className={cn("block h-full rounded-pill bg-green-deep forced-colors:bg-[Highlight]", i === bar.index - 1 && "funnel-fill")}
-              />
-            ) : null}
-          </i>
-        ))}
+      <div aria-hidden="true" className="mt-2 h-1 overflow-hidden rounded-pill bg-[color:var(--q-track)]">
+        <i
+          key={`${bar.label}-${bar.index}`}
+          className="funnel-fill block h-full rounded-pill bg-[color:var(--q-ink)] forced-colors:bg-[Highlight]"
+          style={{ width: `${(bar.index / bar.total) * 100}%` }}
+        />
       </div>
     </div>
   );
@@ -84,11 +79,13 @@ export default function FunnelChrome({ bar, canGoBack, showCancel, bare, overPho
         className={cn(
           "inline-flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-pill",
           "transition-[background-color,transform] duration-[var(--dur-fast)] ease-out-expo active:scale-[0.96]",
-          overPhoto ? "bg-[rgb(14_30_60/0.35)] hover:bg-[rgb(14_30_60/0.5)]" : "text-ink hover:bg-ink/5",
+          overPhoto ? "bg-[rgb(14_30_60/0.35)] hover:bg-[rgb(14_30_60/0.5)]" : "text-[color:var(--q-ink)]",
           !showBack && "invisible",
         )}
       >
-        <ArrowBackIcon className="h-7 w-7" />
+        <span className={cn("inline-flex h-12 w-12 items-center justify-center rounded-pill", !overPhoto && "bg-[color:var(--q-card)] shadow-[var(--q-shadow)]")}>
+          <ArrowBackIcon className="h-6 w-6" />
+        </span>
       </button>
       <div className="min-w-0 flex-1">
         {bar ? <SectionBar bar={bar} /> : register ? <RegisterBar sub={register} /> : null}

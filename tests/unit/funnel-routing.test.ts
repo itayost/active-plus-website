@@ -11,32 +11,51 @@ function walk(answers: Answers): Step[] {
   return seq;
 }
 
+/**
+ * Since the apps took the website's order (2026-12-04) and the two plan questions
+ * (2026-12-12), the website walks the apps' sequence exactly; painEcho is a half/half
+ * screen and off outside the browser, so it never shows here.
+ */
+const webOrder = (appSequence: readonly string[]) => [...appSequence];
+
 describe("routing parity with the app's orchestrator fixtures", () => {
   for (const s of fixtures.scenarios.filter((x) => x.registerEvent === "standard")) {
     it(s.name, () => {
-      expect(walk(s.initialAnswers as Answers)).toEqual(s.expectedSequence);
+      expect(walk(s.initialAnswers as Answers)).toEqual(webOrder(s.expectedSequence));
     });
   }
 });
 
 describe("indicator", () => {
   it("shows the apps' three sections, each restarting after a reinforcement", () => {
-    const a: Answers = { chair_rise_capability: "alone" };
+    const a: Answers = { functionality_level: "chair_only" };
     const shown = walk(a).flatMap((s) => {
       const bar = indicator(s, a);
       return bar ? [`${bar.label}:${bar.index}/${bar.total}`] : [];
     });
     expect(shown).toEqual([
-      "נעים להכיר:1/3", "נעים להכיר:2/3", "נעים להכיר:3/3",
+      "נעים להכיר:1/2", "נעים להכיר:2/2",
       "מכירים אתכם טוב יותר:1/4", "מכירים אתכם טוב יותר:2/4", "מכירים אתכם טוב יותר:3/4", "מכירים אתכם טוב יותר:4/4",
-      "התאמה אישית:1/3", "התאמה אישית:2/3", "התאמה אישית:3/3",
+      "התאמה אישית:1/4", "התאמה אישית:2/4", "התאמה אישית:3/4", "התאמה אישית:4/4",
     ]);
+    expect(indicator("gender", a)).toBeNull();
     expect(indicator("goalReinforcement", a)).toBeNull();
     expect(indicator("register", a)).toBeNull();
   });
-  it("puts standingComfort last in the second section on the handles branch", () => {
-    expect(indicator("standingComfort", { chair_rise_capability: "with_handles" })).toMatchObject({ index: 4, total: 4 });
-    expect(indicator("challengeArea", { chair_rise_capability: "with_handles" })).toBeNull();
+  it("ends the second section on the training preference; the chair questions carry no bar", () => {
+    expect(indicator("levelPreview", {})).toMatchObject({ index: 2, total: 4 });
+    expect(indicator("dailyChallenges", {})).toMatchObject({ index: 3, total: 4 });
+    expect(indicator("desiredFeeling", {})).toMatchObject({ index: 4, total: 4 });
+    expect(indicator("bodyMetrics", {})).toMatchObject({ index: 1, total: 4 });
+  });
+  it("never shows the forgetting question (owner, 2026-12-02)", () => {
+    expect(walk({})).not.toContain("memoryForgetfulness");
+    expect(nextStep("desiredFeeling", {})).toBe("reinforcement2");
+    expect(nextStep("memoryForgetfulness", {})).toBe("levelPreview");
+    expect(indicator("memoryForgetfulness", {})).toBeNull();
+    for (const step of ["chairRise", "challengeArea", "standingComfort"] as const) {
+      expect(indicator(step, { chair_rise_capability: "with_handles" })).toBeNull();
+    }
   });
 });
 
@@ -53,9 +72,11 @@ describe("branch hygiene", () => {
     cleanOffBranch(a);
     expect(a.standing_stability).toBe("seated");
   });
-  it("clears history on entering goals (the first question) only", () => {
-    expect(clearsHistory("goals")).toBe(true);
-    expect(clearsHistory("gender")).toBe(false);
+  it("clears history on entering gender (the first question) only", () => {
+    expect(firstStep()).toBe("gender");
+    expect(clearsHistory("gender")).toBe(true);
+    expect(clearsHistory("dob")).toBe(false);
+    expect(clearsHistory("goals")).toBe(false);
   });
 });
 

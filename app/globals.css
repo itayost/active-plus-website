@@ -285,6 +285,48 @@ summary,
   -webkit-tap-highlight-color: rgb(30 111 217 / 0.14);
 }
 
+/* The questionnaire runs like an app (owner, 2026-11-14): no rubber-band past
+   the edges showing white, no grey flash on a tap (every card and button draws
+   its own pressed state), and no long-press callout or text selection on the
+   answers. Fields stay selectable. Pinch-zoom is untouched (see app/layout). */
+html:has([data-funnel-root]) {
+  /* The questionnaire's ground, in one place so a light-blue ground can be tried (owner, 2026-12-04). */
+  /* Warm cream, as the reference quiz the owner chose (owner, 2026-12-12; was #f3f5f9). */
+  --funnel-ground: #fcfaf4;
+  /* The first page's look (owner, 2026-12-04), as tokens: the brand colours are still open. */
+  --entry-ground: #0e1e3c;
+  --entry-accent: #8be0a4;
+  --entry-button: linear-gradient(180deg, var(--green-hi), var(--green-lo));
+  --entry-button-ink: #ffffff;
+  overscroll-behavior: none;
+  background: var(--funnel-ground);
+}
+/* Set on the root, where next/font defines --font-title (lib/funnel/fonts). */
+/*
+  The questionnaire's premium look (owner, 2026-12-04: "יותר פרימיום"), all as tokens so the
+  brand colours, fonts and radii can still change in one place. A modern sans for titles
+  (owner: the type must suit 55, not look old).
+*/
+[data-funnel-root] {
+  --funnel-title-font: var(--font-heebo), system-ui, sans-serif;
+  /* Warm and quiet (owner, 2026-12-12, after the reference quiz): dark brown ink, outlined
+     cards on the cream ground with no shadow, the brand green only for the choice and the button. */
+  --q-ink: #24190f;
+  --q-muted: #6e655b;
+  --q-card: #fffdf8;
+  --q-line: #e9e2d4;
+  --q-radius: 20px;
+  --q-shadow: none;
+  --q-selected: #237a47;
+  --q-tile: #f3eee3;
+  --q-track: rgb(36 25 15 / 0.1);
+}
+[data-funnel-root] :is(a, button, label, summary, [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
 body {
   background: var(--surface);
   color: var(--ink);
@@ -344,6 +386,15 @@ h3 {
 :focus-visible {
   outline: 3px solid var(--blue-deep);
   outline-offset: 3px;
+}
+
+/* A title focused by script (tabindex="-1", each funnel step and notice) moves
+   screen readers to it; it is not a control, so it draws no ring. Safari
+   counts that script focus as visible and framed the funnel question in blue;
+   :focus too, for browsers whose own ring follows plain focus. */
+[tabindex="-1"]:focus,
+[tabindex="-1"]:focus-visible {
+  outline: none;
 }
 
 ::selection {
@@ -468,6 +519,16 @@ html {
   }
 }
 
+/* The muscle mark on the body figure breathes gently, 1.1 s each way like the apps' glow. */
+@keyframes pain-breathe {
+  from {
+    transform: scale(0.97);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
 @keyframes funnel-fill {
   from {
     transform: scaleX(0);
@@ -548,17 +609,156 @@ html {
   }
 }
 
-/* A returning visitor's saved step replaces the server-rendered welcome2 on
-   mount. Until then (flag set by lib/funnel/resume-script, cleared by Funnel)
-   welcome2 keeps its height but is not shown, announced or clickable. */
-[data-funnel-resume] section[data-step="welcome2"] {
+/* A returning visitor's saved step replaces the server-rendered first question
+   (gender) on mount. Until then (flag set by lib/funnel/resume-script, cleared by Funnel)
+   it keeps its height but is not shown, announced or clickable. */
+[data-funnel-resume] section[data-step="gender"] {
   visibility: hidden;
 }
 
-/* The cookie notice is in every page's HTML; a visitor who already chose
-   (accepted or declined) is flagged before the first paint (lib/consent,
-   CONSENT_SCRIPT), so the notice never shows to them, not even for a frame
-   before hydration. */
-[data-consent] [data-cookie-notice] {
+
+/* The welcome check after a payment lands with a small pop (owner, 2026-11-14). */
+@keyframes success-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.success-pop {
+  animation: success-pop 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .success-pop { animation: none; }
+}
+
+/* The taster's praise and end check: a short pop in (components/taster). */
+@keyframes taster-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.taster-pop {
+  animation: taster-pop var(--dur-slow) var(--ease-out-expo) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .taster-pop { animation: none; }
+}
+
+/* The 28-day plan's chart: the lines draw in, then their areas and end dots fade in (components/plan). */
+@keyframes plan-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.plan-draw {
+  stroke-dasharray: 1;
+  animation: plan-draw 1.4s var(--ease-out-expo) 0.2s both;
+}
+@keyframes plan-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.plan-fade {
+  animation: plan-fade 0.6s ease-out 1.4s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-draw, .plan-fade { animation: none; }
+}
+
+/* The plan-building loader (components/funnel/PlanBuilding): a breathing glow,
+   a sparkling tip, a turning arc on the line in progress, a pop at 100%. */
+@keyframes plan-glow {
+  from { opacity: 0.55; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+.plan-glow {
+  animation: plan-glow 1.1s ease-in-out infinite alternate;
+}
+@keyframes plan-working {
+  to { transform: rotate(360deg); }
+}
+.plan-working {
+  animation: plan-working 0.9s linear infinite;
+}
+.plan-ready {
+  animation: success-pop 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .plan-glow, .plan-working, .plan-ready { animation: none; }
+}
+
+/* The phone screen's confetti: each dot flies out from behind the check to its place and stays. */
+@keyframes phone-confetti {
+  from { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+  to { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1); opacity: 1; }
+}
+.phone-confetti {
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
+  animation: phone-confetti 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone-confetti { animation: none; }
+}
+
+/* The gift button's slow shine (owner, 2026-11-25: the one tap should call). */
+@keyframes gift-shine {
+  0%, 70% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(220%) skewX(-20deg); }
+}
+.cta-pulse {
+  animation: cta-pulse 1.8s ease-out infinite;
+}
+@keyframes cta-pulse {
+  from { opacity: 0.55; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.07, 1.3); }
+}
+.cta-nudge {
+  animation: cta-nudge 1.1s ease-in-out infinite alternate;
+}
+@keyframes cta-nudge {
+  from { transform: translateX(3px); }
+  to { transform: translateX(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-pulse { display: none; }
+  .cta-nudge { animation: none; }
+}
+.gift-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: gift-shine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-pulse {
+  animation: cta-pulse 1.8s ease-out infinite;
+}
+@keyframes cta-pulse {
+  from { opacity: 0.55; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.07, 1.3); }
+}
+.cta-nudge {
+  animation: cta-nudge 1.1s ease-in-out infinite alternate;
+}
+@keyframes cta-nudge {
+  from { transform: translateX(3px); }
+  to { transform: translateX(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-pulse { display: none; }
+  .cta-nudge { animation: none; }
+}
+.gift-cta::after { animation: none; display: none; }
+}
+
+/* The height and weight rulers (components/funnel/RulerSlider): a native scroller with no
+   bar, so a flick glides and snaps to a whole number. */
+.ruler-scroller {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.ruler-scroller::-webkit-scrollbar {
   display: none;
 }
+

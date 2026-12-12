@@ -34,9 +34,22 @@ export const COPY_KEYS = [
 export const COPY = {
   /** The apps' entry screen (PetichaView): full photo, wordmark, one button. */
   welcome2: {
-    title: "תוכנית אישית לאימון וחיזוק הגוף וחדות המחשבה",
+    title: "תוכנית בהתאמה אישית לאימון וחיזוק הגוף",
     body: "רק 10 דקות ביום, מכל מקום ובקצב שלך.",
     cta: "מתחילים!",
+  },
+  /** The goals question's photo version, tested against the list (lib/funnel/goals-variant). */
+  goalsPhoto: {
+    title: "מה הכי חשוב לך עכשיו?",
+    // The first line says who it is for (owner, 2026-12-01: "תכתוב אימון מותאם אישית").
+    subtitle: "אימון מותאם אישית.\nבחירה אחת, ונבנה לך תוכנית סביבה",
+    note: "אפשר לשנות את הבחירה גם אחר כך.",
+    options: [
+      { value: "strength", label: "לחזק את השרירים", image: "/img/v2/hero-home-lunge.webp" },
+      { value: "weight_loss", label: "לרדת במשקל", image: "/img/funnel/app/goal-male.webp" },
+      { value: "energy", label: "יותר אנרגיה", image: "/img/funnel/app/goal-female-walk.webp" },
+      { value: "flexibility_balance", label: "גמישות ושיווי משקל", image: "/img/funnel/app/goal-female-stretch.webp" },
+    ] as readonly PhotoOption[],
   },
   common: {
     next: "המשך",
@@ -45,14 +58,17 @@ export const COPY = {
     trust: "המידע שלך בטוח ומאובטח",
   },
   goals: {
-    // Non-breaking spaces: the only break, when one is needed, is before "שלך?" (as in the apps).
-    title: "מה\u00A0המטרה\u00A0העיקרית שלך?",
+    // Owner, 2026-12-02 (was "מה המטרה העיקרית שלך?"). One break at most, before "להשיג?" (as in the apps).
+    title: "מה\u00A0הכי\u00A0חשוב\u00A0לך להשיג?",
+    // Several answers (owner, 2026-12-12).
+    subtitle: "אימון מותאם אישית.\nאפשר לבחור כמה, ונבנה לך תוכנית סביבן",
     options: [
-      { value: "strength", label: "לחזק את השרירים", icon: "dumbbell" },
-      { value: "weight_loss", label: "לרדת במשקל", icon: "scale" },
-      { value: "cognition", label: "לשפר את הזיכרון והריכוז", icon: "brain" },
-      { value: "flexibility_balance", label: "לשפר את הגמישות ושיווי המשקל", icon: "stretch" },
-    ] as readonly IconOption[],
+      { value: "strength", label: "לחזק את השרירים" },
+      { value: "weight_loss", label: "לרדת במשקל" },
+      // Owner, 2026-12-12: took the place of "לשפר את הזיכרון והריכוז" (cognition), here and in both apps.
+      { value: "energy", fem: "להרגיש יותר אנרגטית", masc: "להרגיש יותר אנרגטי" },
+      { value: "flexibility_balance", label: "לשפר את הגמישות ושיווי המשקל" },
+    ] as readonly (Plain | GenderedOption)[],
   },
   /** Web-only chrome around every step (the app draws its own). */
   chrome: {
@@ -60,7 +76,7 @@ export const COPY = {
     cancel: "ביטול",
     dots: "שלב {i} מתוך {n}",
   },
-  /** Two photo cards; a tap chooses and moves on (owner, 2026-10-21). */
+  /** Two photo cards; a tap chooses, "המשך" moves on (owner, 2026-11-10). */
   gender: {
     title: "מהו המגדר שלך?",
     subtitle: "המגדר שלך משפיע על מדדים גופניים חשובים.\nאנחנו משתמשים במידע הזה כדי לספק לך תוכן מותאם אישית.",
@@ -68,6 +84,52 @@ export const COPY = {
       { value: "male", label: "זכר", image: "/img/funnel/app/gender-male.webp" },
       { value: "female", label: "נקבה", image: "/img/funnel/app/gender-female.webp" },
     ] as readonly PhotoOption[],
+  },
+  /**
+   * The website's first page (owner, 2026-12-04): a title, the woman and man photos as the
+   * two big buttons (the gender answer), then the brand and the goals as plain checked lines.
+   */
+  entry: {
+    title: "תוכנית אימון אישית",
+    subtitle: "10 דקות ביום, מהבית, בקצב שלכם",
+    pick: "בחרו כדי להתחיל",
+    options: [
+      { value: "female", label: "אישה", image: "/img/funnel/app/gender-female.webp" },
+      { value: "male", label: "גבר", image: "/img/funnel/app/gender-male-entry.webp" },
+    ] as readonly PhotoOption[],
+    brand: "פעילים+",
+    goals: ["חיזוק שרירים", "ירידה במשקל", "יותר אנרגיה", "גמישות ושיווי משקל"],
+    note: "שאלון קצר · התוכנית נבנית לפי התשובות שלכם",
+  },
+  /** The ad links' welcome screen, half of their visitors (lib/funnel/entry-gender, owner 2026-12-10). No memory. */
+  entryWelcome: {
+    title: "התוכנית האישית שלך מחכה",
+    subtitle: "10 דקות ביום, מהבית, בקצב שלך",
+    button: { fem: "בואי נבנה אותה", masc: "בוא נבנה אותה" } as Gendered,
+    images: { female: "/img/funnel/app/gender-female.webp", male: "/img/funnel/app/gender-male-entry.webp" },
+    goals: ["חיזוק שרירים", "ירידה במשקל", "גמישות ושיווי משקל"],
+  },
+  /** Height and weight on two sliders, then the BMI (owner, 2026-12-04). Website only. */
+  bodyMetrics: {
+    title: { fem: "מה הגובה והמשקל שלך?", masc: "מה הגובה והמשקל שלך?" } as Gendered,
+    subtitle: { fem: "הזיזי את הפסים. נחשב לך את ה-BMI ונתאים את התוכנית.", masc: "הזז את הפסים. נחשב לך את ה-BMI ונתאים את התוכנית." } as Gendered,
+    height: "גובה",
+    weight: "משקל",
+    cm: "ס״מ",
+    kg: "ק״ג",
+    less: "פחות",
+    more: "יותר",
+    bmiLabel: "ה-BMI שלך",
+    verdicts: {
+      excellent: { label: "מצוין! ממש באמצע הטווח", line: "נשמור על זה בדיוק ככה, עם אימון קצר כל יום." },
+      great: { label: "מעולה, בתוך הטווח המקובל", line: "נבנה תוכנית ששומרת על הכושר ומחזקת את הגוף." },
+      good: { label: "נהדר, בטווח המקובל", line: "נבנה תוכנית שמחזקת את הגוף ושומרת עליו בטווח." },
+      fine: { label: "טוב, בטווח המקובל", line: "אימון קצר כל יום יעזור להישאר בטווח בביטחון." },
+      under: { label: "מתחת לטווח המקובל", line: "נבנה תוכנית שמחזקת את השרירים בהדרגה." },
+      over: { label: "מעט מעל הטווח המקובל", line: "אימון קצר כל יום הוא צעד טוב בדרך למשקל שמתאים לך." },
+      high: { label: "מעל הטווח המקובל", line: "נתחיל בקצב נוח ובטוח, ונתקדם יחד." },
+    },
+    note: "הגובה והמשקל נשארים רק אצלך במכשיר.",
   },
   /** The dob step asks an age group in the apps (AgeGroupView); the photos follow the gender. */
   ageGroup: {
@@ -94,6 +156,13 @@ export const COPY = {
       accent: "בכל גיל.",
       body: "תנועה טובה וביטחון בגוף מתחילים בתרגול נכון. רק 10 דקות ביום, בקצב שלך.",
       female: "goal-female-stretch",
+    },
+    // Owner, 2026-12-12: the energy answer took memory's place (same words in both apps).
+    energy: {
+      lead: "אנרגיה לא באה ממנוחה. ",
+      accent: "היא באה מתנועה.",
+      body: "כמה דקות של תנועה ביום מעירות את הגוף ונותנות כוח לכל מה שמחכה לך. מתחילים ב־10 דקות ביום, בקצב שלך.",
+      female: "goal-female-walk",
     },
     cognition: {
       lead: "הגוף צריך תנועה. ",
@@ -128,6 +197,31 @@ export const COPY = {
       { value: "often", label: "לעיתים קרובות" },
       { value: "less_sharp", fem: "מרגישה שהזיכרון שלי פחות חד מבעבר", masc: "מרגיש שהזיכרון שלי פחות חד מבעבר" },
     ] as readonly (Plain | GenderedOption)[],
+  },
+  // Owner, 2026-12-12: two questions whose answers really change the plan.
+  dailyChallenges: {
+    title: both("מה הכי מאתגר אותך ביום-יום?"),
+    subtitle: { fem: "אפשר לבחור כמה. נחזק בדיוק את זה.", masc: "אפשר לבחור כמה. נחזק בדיוק את זה." } as Gendered,
+    options: [
+      { value: "stairs", label: "לעלות מדרגות" },
+      { value: "long_walk", label: "ללכת זמן ארוך" },
+      { value: "carrying", label: "להרים ולסחוב שקיות" },
+      { value: "chair_rise", label: "לקום מכיסא בלי להיעזר בידיים" },
+      { value: "bending", label: "להתכופף ולהרים משהו מהרצפה" },
+      { value: "none", label: "שום דבר מיוחד" },
+    ] as readonly Plain[],
+  },
+  trainingBarriers: {
+    title: both("מה עצר אותך עד היום?"),
+    subtitle: both("אפשר לבחור כמה."),
+    options: [
+      { value: "consistency", label: "קשה לי להתמיד לבד" },
+      { value: "where_to_start", label: "לא ידעתי מאיפה להתחיל" },
+      { value: "not_gym", label: "חדר כושר זה לא בשבילי" },
+      { value: "no_time", label: "אין לי זמן" },
+      { value: "pain", label: "כאבים" },
+      { value: "none", label: "שום דבר מיוחד" },
+    ] as readonly Plain[],
   },
   sedentaryLifestyle: {
     title: both("האם יש לך אורח חיים יושבני?"),
@@ -164,6 +258,11 @@ export const COPY = {
       { value: "seated", fem: "אני מרגישה בטוחה יותר כשאני יושבת", masc: "אני מרגיש בטוח יותר כשאני יושב" },
     ] as readonly GenderedOption[],
   },
+  /** "איך היית מעדיפה להתאמן?" after the memory question, in place of the chair questions (owner, 2026-11-25). */
+  levelPreview: {
+    title: { fem: "איך היית מעדיפה להתאמן?", masc: "איך היית מעדיף להתאמן?" } as Gendered,
+    subtitle: { fem: "בחרי את הדרך שנוחה לך. אפשר לשנות בכל זמן", masc: "בחר את הדרך שנוחה לך. אפשר לשנות בכל זמן" } as Gendered,
+  },
   /** "התאמה אישית" over a full-screen photo (Reinforcement2View, owner copy 2026-10-18). */
   reinforcement2: {
     titleLead: "התאמה ",
@@ -195,6 +294,11 @@ export const COPY = {
   },
   planBuilding: {
     title: "בונים את התוכנית שלך",
+    /** At 100%, a moment before moving on (owner, 2026-11-15: "יותר חי ויותר מרגש"). */
+    ready: "התוכנית שלך מוכנה!",
+    /** Under the number inside the ring (premium ring, owner 2026-12-04). */
+    ringCaption: "התוכנית שלך",
+    ringReady: "מוכנה!",
     // Owner copy, 2026-10-19 (PlanBuildProgressView).
     checklist: [
       { at: 28, label: "בודקים את התשובות שלך" },
@@ -204,6 +308,22 @@ export const COPY = {
     /** The middle line when areas hurt: the answers visibly shape the plan (requestWorkout filters by pain_areas). */
     painLine: "מתאימים תרגילים ששומרים על {areas}",
     painMany: "האזורים שציינת",
+    /** Owner, 2026-12-12: the first line names what is hard day to day (the workout favours it). */
+    challengeLines: {
+      stairs: "מחזקים את הרגליים לעלייה במדרגות",
+      long_walk: "בונים כוח ושיווי משקל להליכה ארוכה",
+      carrying: "מחזקים כתפיים וגב להרמה וסחיבה",
+      chair_rise: "מחזקים ירכיים וברכיים לקימה מכיסא",
+      bending: "משחררים את הגב להתכופפות בקלות",
+    } as Readonly<Record<string, string>>,
+    /** The last line answers what stopped them, only with what the app really gives. */
+    barrierLines: {
+      consistency: "תזכורת כל יום, בשעה שנוחה לך",
+      where_to_start: "אימון מוכן כל יום, לפי הרמה שלך",
+      not_gym: "הכל מהבית, בקצב שלך",
+      no_time: "10 דקות ביום",
+      pain: "תרגילים עדינים לאזורים שכואבים",
+    } as Readonly<Record<string, string>>,
     painAreas: {
       neck: "הצוואר",
       shoulders_neck: "הכתף",
@@ -213,11 +333,20 @@ export const COPY = {
       knees: "הברך",
       ankle: "הקרסול",
     } as Readonly<Record<string, string>>,
-    review: {
-      name: "אורלי אזולאי",
-      source: "Google",
-      stars: "5 כוכבים",
-      text: "אני מאוד נהנית מפעילים+. האימונים קצרים אבל מרגישים אפקטיביים, ואחרי תקופה אני מרגישה יותר אנרגטית ויותר חדה. כיף לעשות משהו טוב בשביל עצמי כל יום.",
+    /**
+     * Two real reviews on the plan loader (owner, 2026-12-12), the two that fit the visitor's answers best
+     * (lib/funnel/reviews). Their own words; where a sentence about the thinking questions was left out
+     * there is an ellipsis, since that part does not interest people.
+     */
+    reviews: {
+      female: [
+        { id: "orly", name: "אורלי אזולאי", source: "Google", text: "אני מאוד נהנית מפעילים+. האימונים קצרים אבל מרגישים אפקטיביים, ואחרי תקופה אני מרגישה יותר אנרגטית… כיף לעשות משהו טוב בשביל עצמי כל יום." },
+        { id: "ilana", name: "אילנה אוסטרייך", source: "Google", text: "התחלתי להתאמן עם פעילים+ וממש הופתעתי לטובה. אני מרגישה יותר פעילה… ועם יותר ביטחון ביכולות שלי. פתאום הגיל מרגיש קצת פחות מאיים." },
+        { id: "aviva", name: "אביבה סטלקול", source: "Facebook", text: "עשר דקות ביום שהפכו לחלק מהשגרה שלי. האימונים נעימים, מגוונים ולא קשים מדי, אפילו ירדתי 2 ק״ג בשבוע." },
+      ],
+      male: [
+        { id: "efraim", name: "אפריים אלאלוף", source: "Google", text: "מה שאני הכי אוהב בפעילים+ זה שהאימון מתאים את עצמו אליי ומאתגר אותי בהדרגה. אני מרגיש יותר אנרגיה ביום־יום…" },
+      ],
     },
   },
   time: {
@@ -262,12 +391,17 @@ export const COPY = {
     namePlaceholder: "הקלידו את שמכם",
     nameCta: "הבא",
     nameError: "השם חייב להכיל לפחות 2 תווים",
-    phoneTitle: "נשלח לך קוד",
-    phoneSubtitle: "להמשך מהיר ובטוח",
+    // Owner, 2026-11-15: "יותר ממיר ומשכנע לשים את מספר הטלפון". The phone opens the plan just built.
+    phoneTitle: "התוכנית שלך מוכנה",
+    /** With the name just typed (owner, 2026-12-12: short, no extra lines): "אפי, התוכנית שלך מוכנה". */
+    phoneTitleNamed: "{name}, התוכנית שלך מוכנה",
+    phoneSubtitle: "לאן לשלוח לך אותה?",
+    /** One quiet line under the field, in place of the lock line and the footer. */
+    phoneTrust: ["מאובטח", "ללא התחייבות"],
     phoneLabel: "מספר טלפון",
     phonePlaceholder: { fem: "הקלידי מספר טלפון", masc: "הקלידו מספר טלפון" } as Gendered,
     phoneSecure: "הפרטים שלך מאובטחים",
-    phoneCta: "שלחו לי קוד",
+    phoneCta: "שלחו לי את התוכנית",
     phoneFooter: "לוקח פחות מדקה • ללא התחייבות",
     /*
       The spec's consent line, split so its two documents can be links:
@@ -277,30 +411,36 @@ export const COPY = {
     */
     consent: {
       lead: {
-        fem: "בלחיצה על \"שלחו לי קוד\" אני מאשרת את",
-        masc: "בלחיצה על \"שלחו לי קוד\" אני מאשר את",
+        fem: "בלחיצה אני מאשרת את",
+        masc: "בלחיצה אני מאשר את",
       } as Gendered,
       terms: "תנאי השימוש",
       and: "ו",
       privacy: "מדיניות הפרטיות",
+    },
+    /** The same phone screen on the site's sign-in for existing accounts (components/account), which builds no plan. */
+    /** The same phone screen on the site's sign-in for existing accounts (components/account), which builds no plan. */
+    signIn: {
+      title: "נשלח לך קוד",
+      subtitle: "להמשך מהיר ובטוח",
     },
     phoneError: "מספר טלפון לא תקין",
     /** Task 5 brief: signInWithOtp refused or failed. */
     sendFailed: "לא הצלחנו לשלוח קוד. בדקו את המספר ונסו שוב.",
   },
   otp: {
-    title: "קוד אימות נשלח אליך",
-    subtitle: "הכנס את הקוד שקיבלת ב־SMS",
+    title: "שלחנו לך קוד אימות",
+    subtitle: "הקוד הגיע אליך ב־SMS",
     sentTo: "ל-{phone}",
-    resendIn: "שלח שוב בעוד {n} שניות",
-    resend: "לא קיבלת קוד? שלח שוב",
-    editPhone: "ערוך מספר",
+    resendIn: "אפשר לשלוח שוב בעוד {n} שניות",
+    resend: "הקוד לא הגיע? שליחה חוזרת",
+    editPhone: "עריכת מספר",
     /** The single code input's accessible name (approved mockup). */
     codeLabel: "קוד אימות, {n} ספרות",
     /** Wrong or expired code (approved mockup; the app's ErrorMapper says the same). */
     wrongCode: "קוד האימות שגוי",
     /** 429 from verify (the app's ErrorMapper wording). */
-    rateLimited: "יותר מדי ניסיונות, נסה מאוחר יותר",
+    rateLimited: "יותר מדי ניסיונות, נסו שוב מאוחר יותר",
     /** Network or server failure on verify. Written for the web; client approved 2026-10-05. */
     verifyFailed: "לא הצלחנו לאמת את הקוד. נסו שוב.",
     finishing: "מסיימים את ההרשמה...",
