@@ -20,6 +20,7 @@ import PlanBuilding from "./PlanBuilding";
 import Register from "./Register";
 import TimeStep from "./TimeStep";
 import { useGoalsVariant } from "./useGoalsVariant";
+import TrainerCompanion from "./TrainerCompanion";
 
 /** What a step can ask of the funnel. The funnel owns all state; steps only render it. */
 export type StepActions = {
@@ -89,6 +90,7 @@ function QuestionStep({ question, state, actions }: { question: Question; state:
   const pick = (v: string) => ({ [question.key]: question.asList ? [v] : v }) as Answers;
   return (
     <>
+      <TrainerCompanion gender={gender === "male" ? "male" : "female"} />
       <StepTitle>
         <Lines text={text(question.title, gender)} />
       </StepTitle>
