@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAlive } from "@/components/ui/useAlive";
@@ -8,6 +9,7 @@ import { COPY, g } from "@/lib/funnel/copy";
 import type { RegisterView } from "@/lib/funnel/machine";
 import { sendCode } from "@/lib/funnel/signin";
 import type { Answers } from "@/lib/funnel/types";
+import { goalImage } from "@/lib/funnel/images";
 import { isIsraeliMobile, toE164 } from "@/lib/phone";
 import { loadBrowserSupabase } from "@/lib/supabase/lazy";
 import { ContinueButton, FieldError, StepIcon, StepTitle, STEP_TITLE_ID, Subtitle, fieldClass } from "./parts";
@@ -20,17 +22,6 @@ const PHONE_SECURE_ID = "funnel-phone-secure";
 const PHONE_ERROR_ID = "funnel-phone-error";
 
 const C = COPY.register;
-
-/** The dots around the phone screen's check: where each settles (from the centre), its colour, size and delay. */
-const CONFETTI = [
-  { x: "-3.4rem", y: "-1.6rem", color: "#F5B301", size: 10, delay: "120ms" },
-  { x: "3.3rem", y: "-1.9rem", color: "#1E6FD9", size: 8, delay: "180ms" },
-  { x: "-3.9rem", y: "1.3rem", color: "#F28B6B", size: 7, delay: "240ms" },
-  { x: "3.7rem", y: "1.1rem", color: "#2E9E5B", size: 10, delay: "150ms" },
-  { x: "-1.6rem", y: "-3rem", color: "#2E9E5B", size: 6, delay: "300ms" },
-  { x: "1.9rem", y: "-3.1rem", color: "#F28B6B", size: 8, delay: "210ms" },
-  { x: "0.4rem", y: "3.1rem", color: "#F5B301", size: 6, delay: "270ms" },
-] as const;
 
 type NameProps = {
   gender: Answers["gender"];
@@ -97,6 +88,9 @@ type PhoneProps = {
   /** The name typed on the screen before, put in the title. */
   name?: string;
 };
+
+/** A man or a woman of our audience training at home (the goal screens' photos). */
+const trainingPhoto = (gender: Answers["gender"]) => goalImage(gender, "flexibility_balance");
 
 /** The phone the code is sent to: register's second screen, and the account page's sign-in. */
 export function PhoneStep({ gender, initialPhone, onSent, onBusy, existingOnly = false, name }: PhoneProps) {
@@ -173,25 +167,19 @@ export function PhoneStep({ gender, initialPhone, onSent, onBusy, existingOnly =
         // ready, one field opens it (owner, 2026-11-15: less text, a moment, every word exact).
         <>
           <div className="mt-2 flex flex-col items-center text-center">
-            <span aria-hidden="true" className="relative mb-5 inline-flex h-[4.5rem] w-[4.5rem]">
-              <span className="plan-glow absolute inset-[-30%] rounded-pill bg-green/25 blur-xl" />
-              {/* A few happy bits of colour burst around the check (owner, 2026-11-15: "צבעים שמחים"). */}
-              {CONFETTI.map((c) => (
-                <span
-                  key={c.color + c.x}
-                  className="phone-confetti absolute left-1/2 top-1/2 rounded-pill"
-                  style={{
-                    width: c.size,
-                    height: c.size,
-                    background: c.color,
-                    ["--x" as string]: c.x,
-                    ["--y" as string]: c.y,
-                    animationDelay: c.delay,
-                  }}
-                />
-              ))}
-              <span className="success-pop relative inline-flex h-full w-full items-center justify-center rounded-pill bg-gradient-to-br from-[#4CC27E] to-green-deep text-white shadow-lift-1">
-                <CheckIcon className="h-9 w-9" />
+            {/* Owner, 2026-12-12: someone like them, training, in place of the check. */}
+            <span aria-hidden="true" className="relative mb-5 block w-full max-w-[20rem]">
+              <Image
+                src={trainingPhoto(gender)}
+                alt=""
+                width={320}
+                height={200}
+                sizes="(min-width: 560px) 320px, 85vw"
+                priority
+                className="h-[min(12.5rem,24dvh)] w-full rounded-card object-cover object-[50%_12%] shadow-lift-1"
+              />
+              <span className="success-pop absolute -bottom-4 left-1/2 inline-flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-pill bg-gradient-to-br from-[#4CC27E] to-green-deep text-white shadow-lift-1 ring-4 ring-[var(--funnel-ground)]">
+                <CheckIcon className="h-6 w-6" />
               </span>
             </span>
             <StepTitle>{name?.trim() ? C.phoneTitleNamed.replace("{name}", name.trim()) : C.phoneTitle}</StepTitle>
