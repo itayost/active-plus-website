@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { AnswerIconName } from "@/lib/funnel/copy";
 import { tapHaptic } from "@/lib/haptics";
+import { playPick } from "@/lib/funnel/slider-sound";
 import { cn } from "@/lib/utils";
 import AnswerIcon from "./AnswerIcon";
 import { CHOICE_LABEL, Isolated, STEP_TITLE_ID, Tick, choiceCard } from "./parts";
@@ -42,6 +43,7 @@ export default function OptionList({ name, options, value, onChange, compact = f
               onChange={() => {
                 setPicked(option.value);
                 tapHaptic();
+                playPick();
                 onChange(option.value);
               }}
               className="peer sr-only"

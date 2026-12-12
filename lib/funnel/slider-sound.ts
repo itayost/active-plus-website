@@ -75,3 +75,18 @@ export function playChime(): void {
   tone(659, 0, 0.22, 0.08);
   tone(988, 0.11, 0.3, 0.07);
 }
+
+/**
+ * An answer picked (owner, 2026-12-12: "שיהיה תחושה טובה"): one soft, round note, a little
+ * higher when the answer is ticked on than when it is ticked off.
+ */
+export function playPick(on = true): void {
+  tone(on ? 784 : 587, 0, 0.12, 0.06);
+  tone(on ? 1568 : 1175, 0, 0.06, 0.015);
+}
+
+/** Moving on to the next screen: two quick soft notes going up. */
+export function playNext(): void {
+  tone(523, 0, 0.1, 0.05);
+  tone(784, 0.07, 0.16, 0.05);
+}

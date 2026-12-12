@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { tapHaptic } from "@/lib/haptics";
+import { playPick } from "@/lib/funnel/slider-sound";
 import { cn } from "@/lib/utils";
 import AnswerIcon from "./AnswerIcon";
 import type { Option } from "./OptionList";
@@ -37,6 +38,7 @@ export default function MultiOptionList({ name, options, selected, onToggle, com
               onChange={() => {
                 setPicked(option.value);
                 tapHaptic();
+                playPick(!on);
                 onToggle(option.value);
               }}
               className="peer sr-only"

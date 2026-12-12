@@ -3,6 +3,7 @@ import Button from "@/components/ui/Button";
 import { CheckIcon, LockIcon } from "@/components/ui/icons";
 import { COPY } from "@/lib/funnel/copy";
 import { tapHaptic } from "@/lib/haptics";
+import { playNext } from "@/lib/funnel/slider-sound";
 import { cn } from "@/lib/utils";
 
 export { LINKISH, LINKISH_DISABLED } from "@/components/ui/linkish";
@@ -127,6 +128,7 @@ export function ContinueButton({
         disabled={disabled}
         onClick={() => {
           tapHaptic();
+          playNext();
           onClick?.();
         }}
       >
