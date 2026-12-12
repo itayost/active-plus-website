@@ -191,7 +191,8 @@ function PlanRing({ percent, ready }: { percent: number; ready: boolean }) {
 }
 
 function Review({ gender }: { gender?: Answers["gender"] }) {
-  const R = gender === "male" ? COPY.planBuilding.reviewMale : COPY.planBuilding.review;
+  if (gender === "male") return null;
+  const R = COPY.planBuilding.review;
   return (
     <figure className="mx-auto mt-[3dvh] w-full max-w-[30rem] rounded-card bg-surface px-5 py-[min(1.25rem,2dvh)] text-start shadow-lift-1">
       <figcaption className="flex items-center justify-between gap-3">

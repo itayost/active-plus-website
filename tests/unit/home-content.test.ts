@@ -36,8 +36,8 @@ describe("home content", () => {
     expect(PROGRAM_HEADING).toBe("מעטפת מקצועית במיוחד בשבילכם");
     expect(CTAS).toEqual({ fit: "לבדיקת התאמה", plan: "לקבלת תוכנית אישית" });
   });
-  it("has six testimonials, each from google or facebook, none empty", () => {
-    expect(TESTIMONIALS).toHaveLength(6);
+  it("has five testimonials, each from google or facebook, none empty", () => {
+    expect(TESTIMONIALS).toHaveLength(5);
     for (const t of TESTIMONIALS) {
       expect(["google", "facebook"]).toContain(t.source);
       expect(t.quote.length).toBeGreaterThan(40);
