@@ -2,6 +2,8 @@
 
 import { pushTag } from "@/lib/analytics/tags";
 import { downloadHref, openAppHref } from "@/lib/payment/app-signin";
+import { markDownloadTapped } from "@/lib/payment/came-back";
+import { CHECKOUT_COPY } from "@/lib/payment/copy";
 import StoreButtons from "./StoreButtons";
 
 /**
@@ -21,7 +23,10 @@ export default function DownloadAppButton({
     <div className="grid gap-3">
       <a
         href={downloadHref(signinCode)}
-        onClick={() => pushTag({ event: "store_click", store: "one_link" })}
+        onClick={() => {
+          markDownloadTapped();
+          pushTag({ event: "store_click", store: "one_link" });
+        }}
         className="group relative flex min-h-[68px] w-full items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-[34px] bg-gradient-to-b from-[#2E9E5B] to-green-deep px-4 font-display text-[1.25rem] font-extrabold text-white shadow-[0_14px_30px_-12px_rgb(14_94_56/0.75)] transition-transform duration-[var(--dur-fast)] hover:-translate-y-0.5 active:scale-[0.98]"
       >
         <span aria-hidden="true" className="absolute inset-x-6 top-0 h-px bg-white/40" />
@@ -39,7 +44,7 @@ export default function DownloadAppButton({
           onClick={() => pushTag({ event: "open_app_signed_in" })}
           className="flex min-h-[60px] w-full items-center justify-center rounded-[30px] border-2 border-green-deep bg-white px-4 font-display text-[1.15rem] font-extrabold text-green-deep"
         >
-          כבר התקנתם? פתיחת האפליקציה
+          {CHECKOUT_COPY.success.openInstalled}
         </a>
       ) : null}
       <StoreButtons className="flex flex-nowrap items-center justify-center gap-2" size="sm" />

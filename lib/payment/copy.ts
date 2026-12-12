@@ -82,8 +82,17 @@ export const CHECKOUT_COPY = {
     /** Step 2 when the page holds a one-time sign-in code: the app opens signed in (owner, 2026-11-25). */
     signedIn: {
       title: "האפליקציה נפתחת כבר מחוברת",
-      body: "לא צריך להקליד טלפון או קוד. באייפון: אחרי ההתקנה חוזרים לכאן ולוחצים \"פתיחת האפליקציה\".",
+      body: "לא צריך להקליד טלפון או קוד. באייפון: אחרי ההתקנה חוזרים לדף הזה, ולוחצים על \"פתיחת האפליקציה\" שיופיע למטה.",
     },
+    /** The iPhone's card after the trip to the App Store (owner, 2026-12-12), OpenAppPrompt. */
+    cameBack: {
+      title: "סיימתם להתקין?",
+      body: "לחיצה אחת ונכנסים מחוברים, בלי טלפון ובלי קוד.",
+      open: "פתיחת האפליקציה",
+      later: "עוד לא התקנתי",
+    },
+    /** The second button under the download one: short, so it stays on one line on a phone. */
+    openInstalled: "כבר התקנתם? פותחים",
     storeButton: "להורדה מ-{store}",
     yourPhone: "המספר שלך:",
     help: "צריכים עזרה בהתקנה?",
