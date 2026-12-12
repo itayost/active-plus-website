@@ -1,0 +1,41 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:880px;background:#0d2a1c;font-family:Heebo,sans-serif;overflow:hidden}
+.card{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,#2a5a3e 0%,#143826 45%,#0b2417 100%)}
+.frame{position:absolute;inset:24px;border-radius:34px;border:1.5px solid rgba(255,255,255,.12)}
+.phones{position:absolute;top:50px;left:0;right:0;height:640px}
+.ph{position:absolute;top:0;width:262px;height:560px;border-radius:40px;background:#111;padding:9px;box-shadow:0 24px 50px rgba(0,0,0,.55)}
+.ph .scr{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;background:#ddd}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .isl{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:80px;height:22px;border-radius:12px;background:#000}
+.ph .bar{padding-left:22px!important;padding-right:22px!important;position:absolute;left:0;right:0;bottom:0;padding:14px 16px 16px;text-align:center;background:linear-gradient(transparent,rgba(20,14,12,.92) 38%)}
+.ph .nm{color:#fff;font-weight:800;font-size:19px;line-height:1.2}
+.ph .sub{color:rgba(255,255,255,.75);font-size:13px;margin-top:3px}
+.ph .prog{height:4px;border-radius:2px;background:rgba(255,255,255,.25);margin-top:10px}
+.ph .prog i{display:block;height:100%;border-radius:2px;background:#3fb6e8}
+.ph .tm{position:absolute;top:44px;left:14px;background:rgba(30,30,30,.7);color:#fff;border-radius:10px;padding:4px 9px;font-weight:800;font-size:17px;text-align:center}
+.ph .tm small{display:block;font-size:10px;color:#9fe0a8;font-weight:500}
+.p1{left:44px;transform:rotate(-7deg) translateY(36px) scale(.9);}
+.p2{left:268px;transform:rotate(-2deg) translateY(4px);z-index:2}
+.p3{left:550px;transform:rotate(2deg) translateY(4px);z-index:2}
+.p4{left:774px;transform:rotate(7deg) translateY(36px) scale(.9)}
+.cap{position:absolute;left:0;right:0;bottom:58px;text-align:center;color:#fff}
+.cap h2{font-size:38px;font-weight:800}
+.cap p{font-size:21px;color:rgba(255,255,255,.78);margin-top:6px}
+</style></head><body><div class="card"></div><div class="frame"></div>
+<div class="phones" id="ph"></div>
+<div class="cap"><h2 id="t"></h2><p id="s"></p></div>
+<script>
+const V={
+ woman:{t:"אימון חדש כל יום, מותאם לך",s:"10 דקות ביום עם המאמנת, מהבית",ex:[["w1_20","ברך למרפק"],["w3_20","מכרע צידי"],["w4_28","סקוואט והרמת ידיים"],["w2_28","הרמת ברך"]]},
+ man:{t:"אימון חדש כל יום, מותאם לך",s:"10 דקות ביום עם המאמן, מהבית",ex:[["m2_28","הרחקת ירך"],["m3_28","מכרע אחורי ולחיצת כתפיים"],["m4_28","הרמת ברך ומעגלי ידיים"],["m1_20","סקוואט ודחיפה"]]},
+ chair:{t:"אימון חדש כל יום, בישיבה על כיסא",s:"10 דקות ביום, בקצב שלך, מהבית",ex:[["c2_28","אגרופים"],["c3_28","הרמת ברכיים"],["c1_28","קימה ודחיפה"],["c4_28","דד ליפט בישיבה"]]},
+ support:{t:"אימון חדש כל יום, עם כיסא לתמיכה",s:"10 דקות ביום, בקצב שלך, מהבית",ex:[["b1_20","סקוואט עם כיסא"],["b2_20","מכרע אחורי"],["b4_28","עמידה על רגל אחת"],["b3_28","הרחקת ירך"]]}
+};
+const v=V[new URLSearchParams(location.search).get("v")||"woman"];
+document.getElementById("t").textContent=v.t;document.getElementById("s").textContent=v.s;
+const times=["0:41","0:28","0:36","0:19"],prog=[30,55,40,70];
+document.getElementById("ph").innerHTML=v.ex.map(([img,nm],i)=>`<div class="ph p${i+1}"><div class="scr"><img src="${img}.jpg"><div class="isl"></div><div class="tm"><small>תרגיל</small>${times[i]}</div><div class="bar"><div class="nm">${nm}</div><div class="sub">תרגיל ${i+2} מתוך 10</div><div class="prog"><i style="width:${prog[i]}%"></i></div></div></div></div>`).join("");
+</script></body></html>
