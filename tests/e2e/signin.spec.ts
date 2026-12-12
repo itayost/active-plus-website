@@ -160,7 +160,7 @@ test("resend waits out the countdown, then sends again", async ({ page }) => {
   await expect(screen(page)).toContainText(O.resendIn.replace("{n}", String(RESEND_SECONDS)));
 });
 
-test("'ערוך מספר' goes back to the phone screen with the number filled in", async ({ page }) => {
+test("'עריכת מספר' goes back to the phone screen with the number filled in", async ({ page }) => {
   await start(page);
   await toOtp(page, "050-1234567");
   await screen(page).getByRole("button", { name: O.editPhone }).click();
@@ -282,7 +282,7 @@ test("while the code is sent, the button waits with its label and the form is bu
   expect(stub.to("/auth/v1/otp")).toHaveLength(1);
 });
 
-test("while the code is checked, back, 'ערוך מספר' and resend are inert", async ({ page }) => {
+test("while the code is checked, back, 'עריכת מספר' and resend are inert", async ({ page }) => {
   await page.clock.install();
   const stub = await start(page);
   await toOtp(page);

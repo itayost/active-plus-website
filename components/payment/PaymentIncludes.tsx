@@ -2,25 +2,27 @@ import Image from "next/image";
 
 /**
  * What the plan holds, in one picture under the plans' heading (owner, 2026-11-21): the daily
- * workout as the questionnaire matched it, and one memory game beside it. A visitor from a link
+ * workouts as the questionnaire matched them: four phones of real exercises at the visitor's level, with
+ * the trainer of their gender where the level has one (owner, 2026-12-12: several exercises, no memory
+ * game). Made by scripts/payment-pictures (compose.html, frames from the exercise videos). A visitor from a link
  * (no answers in this tab) sees the independent workout with the trainer woman.
  */
 const PICTURES = {
   chair: {
     image: "/img/v2/pay-chair.webp",
-    alt: "אימון יומי בישיבה על כיסא, ולצדו המשחק הגולה המהירה",
+    alt: "ארבעה תרגילים מהאימון היומי בישיבה על כיסא",
   },
   chairSupport: {
     image: "/img/v2/pay-chair-support.webp",
-    alt: "אימון יומי בעמידה עם כיסא לתמיכה, ולצדו המשחק זכירת פרצופים",
+    alt: "ארבעה תרגילים מהאימון היומי בעמידה עם כיסא לתמיכה",
   },
   woman: {
     image: "/img/v2/pay-independent-woman.webp",
-    alt: "אימון יומי עצמאי עם המאמנת, ולצדו המשחק זיכרון פורח",
+    alt: "ארבעה תרגילים מהאימון היומי עם המאמנת",
   },
   man: {
     image: "/img/v2/pay-independent-man.webp",
-    alt: "אימון יומי עצמאי עם המאמן, ולצדו המשחק נגד הזרם",
+    alt: "ארבעה תרגילים מהאימון היומי עם המאמן",
   },
 } as const;
 

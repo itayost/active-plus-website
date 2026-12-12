@@ -12,21 +12,11 @@ function walk(answers: Answers): Step[] {
 }
 
 /**
- * The deliberate differences from the apps: the website asks gender, age, goals where
- * the apps ask goals, gender, age (owner, 2026-12-01), and it no longer asks about
- * forgetting (owner, 2026-12-02), and it asks height and weight after the goal's
- * reinforcement (bodyMetrics, website only, owner 2026-12-04). The rest is the same.
+ * Since the apps took the website's order (2026-12-04) and the two plan questions
+ * (2026-12-12), the website walks the apps' sequence exactly; painEcho is a half/half
+ * screen and off outside the browser, so it never shows here.
  */
-function webOrder(appSequence: readonly string[]): string[] {
-  const opening = ["goals", "gender", "dob"];
-  expect(appSequence.slice(0, 3)).toEqual(opening);
-  // After the goal's reinforcement: height and weight, the training preference, then the
-  // desired feeling (owner, 2026-12-04).
-  const moved = new Set(["memoryForgetfulness", "desiredFeeling", "levelPreview"]);
-  const rest = appSequence.slice(3).filter((s) => !moved.has(s));
-  const at = rest.indexOf("goalReinforcement") + 1;
-  return ["gender", "dob", "goals", ...rest.slice(0, at), "bodyMetrics", "levelPreview", "desiredFeeling", ...rest.slice(at)];
-}
+const webOrder = (appSequence: readonly string[]) => [...appSequence];
 
 describe("routing parity with the app's orchestrator fixtures", () => {
   for (const s of fixtures.scenarios.filter((x) => x.registerEvent === "standard")) {
@@ -45,17 +35,18 @@ describe("indicator", () => {
     });
     expect(shown).toEqual([
       "נעים להכיר:1/2", "נעים להכיר:2/2",
-      "מכירים אתכם טוב יותר:1/3", "מכירים אתכם טוב יותר:2/3", "מכירים אתכם טוב יותר:3/3",
-      "התאמה אישית:1/3", "התאמה אישית:2/3", "התאמה אישית:3/3",
+      "מכירים אתכם טוב יותר:1/4", "מכירים אתכם טוב יותר:2/4", "מכירים אתכם טוב יותר:3/4", "מכירים אתכם טוב יותר:4/4",
+      "התאמה אישית:1/4", "התאמה אישית:2/4", "התאמה אישית:3/4", "התאמה אישית:4/4",
     ]);
     expect(indicator("gender", a)).toBeNull();
     expect(indicator("goalReinforcement", a)).toBeNull();
     expect(indicator("register", a)).toBeNull();
   });
   it("ends the second section on the training preference; the chair questions carry no bar", () => {
-    expect(indicator("levelPreview", {})).toMatchObject({ index: 2, total: 3 });
-    expect(indicator("desiredFeeling", {})).toMatchObject({ index: 3, total: 3 });
-    expect(indicator("bodyMetrics", {})).toMatchObject({ index: 1, total: 3 });
+    expect(indicator("levelPreview", {})).toMatchObject({ index: 2, total: 4 });
+    expect(indicator("dailyChallenges", {})).toMatchObject({ index: 3, total: 4 });
+    expect(indicator("desiredFeeling", {})).toMatchObject({ index: 4, total: 4 });
+    expect(indicator("bodyMetrics", {})).toMatchObject({ index: 1, total: 4 });
   });
   it("never shows the forgetting question (owner, 2026-12-02)", () => {
     expect(walk({})).not.toContain("memoryForgetfulness");

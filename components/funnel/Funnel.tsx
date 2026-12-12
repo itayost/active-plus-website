@@ -25,6 +25,7 @@ const CONTINUE_EVENT: Partial<Record<Step, ActionEvent>> = {
   goalReinforcement: "goal_reinforcement_continue",
   levelPreview: "level_preview_continue",
   reinforcement2: "reinforcement2_continue",
+  painEcho: "pain_echo_continue",
   planBuilding: "plan_build_complete",
 };
 

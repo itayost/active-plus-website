@@ -16,7 +16,8 @@ describe("endingOf", () => {
 
 describe("the third line", () => {
   it("has a benefit for every goal of the questionnaire", () => {
-    const goals = COPY.goals.options.map((o) => o.value).sort();
+    // cognition: no longer offered (owner, 2026-12-12), kept for older answers.
+    const goals = [...COPY.goals.options.map((o) => o.value), "cognition"].sort();
     expect(Object.keys(TASTER_COPY.goalBenefit).sort()).toEqual(goals);
   });
 });

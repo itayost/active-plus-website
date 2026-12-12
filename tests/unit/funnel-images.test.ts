@@ -51,7 +51,7 @@ describe("upcomingImages", () => {
 
   it("warms the training preference's photos and reinforcement2 from height and weight", () => {
     expect(srcs(upcomingImages("bodyMetrics", { gender: "male" }))).toContain("/img/funnel/level/seated.webp");
-    expect(srcs(upcomingImages("levelPreview", { gender: "male" }))).toContain("/img/funnel/app/reinforcement2-male.webp");
+    expect(srcs(upcomingImages("desiredFeeling", { gender: "male" }))).toContain("/img/funnel/app/reinforcement2-male.webp");
   });
 
   it("never lists the current step's own images", () => {

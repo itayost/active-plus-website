@@ -6,13 +6,16 @@ import JourneySteps from "@/components/funnel/JourneySteps";
 import Otp from "@/components/funnel/Otp";
 import Register from "@/components/funnel/Register";
 import WorkoutCta from "@/components/plan/WorkoutCta";
+import PaymentIncludes from "@/components/payment/PaymentIncludes";
 import Button from "@/components/ui/Button";
-import { ClipboardIcon, ClockIcon, GiftIcon, HeartIcon, MindIcon, MovementIcon, StrengthIcon } from "@/components/ui/icons";
+import { ClipboardIcon, ClockIcon, HeartIcon, MindIcon, MovementIcon, StrengthIcon } from "@/components/ui/icons";
 import { loadSession, readPlanInputs } from "@/lib/funnel/storage";
 import { tapHaptic } from "@/lib/haptics";
 import { downloadHref, openAppHref, openAppOrStore, storedAppSignin } from "@/lib/payment/app-signin";
 import { readPaymentGender } from "@/lib/payment/checkout";
-import { claimGiftAndDownload, GIFT_COPY, GIFT_OFFER_HEADING, TASTER_COPY, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
+import type { GiftWording } from "@/lib/payment/ending-variant";
+import { claimGiftAndDownload, giftCopyFor, giftStepLabel, offerHeadingFor, TASTER_COPY, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
+import { useGiftWording } from "@/lib/payment/use-ending";
 
 type Props = {
   /** Dev preview only: open on the screen a visitor sees on coming back from the store. */
@@ -24,6 +27,7 @@ type Props = {
 const GOAL_ICON: Record<string, typeof StrengthIcon> = {
   strength: StrengthIcon,
   weight_loss: HeartIcon,
+  energy: HeartIcon,
   cognition: MindIcon,
   flexibility_balance: MovementIcon,
 };
@@ -45,7 +49,9 @@ function levelPicture(level: string | undefined): { image: string; alt: string; 
  * after the App Store), the same screen offers to open the app.
  */
 export default function GiftFlow({ previewClaimed = false, taster = false }: Props) {
-  const G = taster ? TASTER_COPY : GIFT_COPY;
+  const wordingKnown = useGiftWording();
+  const wording = wordingKnown ?? "gift";
+  const G = taster ? TASTER_COPY : giftCopyFor(wording);
   const [stage, setStage] = useState<"offer" | "claiming" | "verify" | "claimed">(previewClaimed && !taster ? "claimed" : "offer");
   // Signed out (the sign-in expired, or the page opened in another browser): the phone and its
   // code right here, as the paid checkout does, then the gift is claimed by itself (owner,
@@ -107,9 +113,9 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
       style={{ background: "linear-gradient(180deg, #E4F4EA 0%, #EEF6F8 38%, #F7F9FC 100%)" }}
     >
       <div className="gutter-x flex w-full max-w-[560px] flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] md:shadow-lift-2">
-        <JourneySteps current={stage === "claimed" ? 2 : 1} className="mb-5" gift taster={taster} />
+        <JourneySteps current={stage === "claimed" ? 2 : 1} className={`mb-5 ${wordingKnown === undefined ? "invisible" : ""}`} gift taster={taster} giftStep={giftStepLabel(wording)} />
         {stage === "claimed" ? (
-          <Claimed signinCode={signinCode} />
+          <Claimed signinCode={signinCode} wording={wording} level={level} />
         ) : stage === "verify" ? (
           <div>
             <p className="mb-4 text-center text-[1.0625rem] font-bold text-ink-soft">{G.verifyLead}</p>
@@ -137,7 +143,9 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
         ) : (
           <>
             {/* Both halves of the ending test share one screen, so only the offer differs (owner, 2026-12-03). */}
-            <TasterOffer name={name} level={level} goal={goal} taster={taster} />
+            <div className={wordingKnown === undefined ? "invisible" : ""}>
+              <TasterOffer name={name} level={level} goal={goal} taster={taster} wording={wording} />
+            </div>
 
             <div className="pt-4">
               <WorkoutCta label={stage === "claiming" ? G.claiming : G.cta} onClick={() => void claim()} disabled={stage === "claiming"} track="pay:claim_gift" />
@@ -158,9 +166,9 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
  * The taster's offer (owner, 2026-12-02): a fuller, happier page. A picture the width of the page,
  * and three long lines: the plan, the 10 minutes, and the benefit of the goal the visitor chose.
  */
-function TasterOffer({ name, level, goal, taster }: { name: string | null; level?: string; goal: string; taster: boolean }) {
+function TasterOffer({ name, level, goal, taster, wording }: { name: string | null; level?: string; goal: string; taster: boolean; wording: GiftWording }) {
   const G = TASTER_COPY;
-  const heading = taster ? TASTER_COPY : GIFT_OFFER_HEADING;
+  const heading = taster ? TASTER_COPY : offerHeadingFor(wording);
   const photo = levelPicture(level);
   const rows = [
     { Icon: ClipboardIcon, text: G.highlights[0] },
@@ -191,21 +199,35 @@ function TasterOffer({ name, level, goal, taster }: { name: string | null; level
 }
 
 /** Back from the store (or after the tap): open the app, signed in, straight to the workout. */
-function Claimed({ signinCode }: { signinCode: string | null }) {
-  const G = GIFT_COPY;
+/**
+ * Back from the store (owner, 2026-12-12: the screen was too empty): what waits in the app, as the
+ * four phones of the visitor's own exercises, and three short steps from opening it to every day.
+ */
+function Claimed({ signinCode, wording, level }: { signinCode: string | null; wording: GiftWording; level?: string }) {
+  const G = giftCopyFor(wording);
   const [existing, setExisting] = useState(false);
-  useEffect(() => setExisting(wasExistingAccount()), []);
+  const [gender, setGender] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    setExisting(wasExistingAccount());
+    setGender(readPaymentGender());
+  }, []);
+  const steps = [copyFirstStep(existing), "האימון הראשון כבר מוכן, 10 דקות", "כל יום אימון חדש, מותאם לך"];
   const copy = existing ? { ...G.claimed, ...G.existing } : G.claimed;
   return (
     <div className="flex flex-1 flex-col">
       <h1 className="font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
         {copy.title} <span className="inline-block text-[#1F6B3D]">{copy.titleGift}</span>
       </h1>
-      <p className="mx-auto mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-white/80 px-3.5 py-2 text-[0.9375rem] font-bold text-ink-soft shadow-[0_2px_10px_rgb(31_107_61/0.08)]">
-        <GiftIcon className="h-5 w-5 shrink-0 text-[#C98A12]" />
-        {copy.lede}
-      </p>
-      <div className="mt-auto pt-6">
+      <PaymentIncludes level={level} gender={gender} />
+      <ol className="mt-4 grid gap-2">
+        {steps.map((text, i) => (
+          <li key={text} className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 text-[clamp(0.9375rem,4.2vw,1.0625rem)] font-bold leading-snug text-ink shadow-[0_4px_14px_rgb(20_60_40/0.07)]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E3F4E9] font-display text-[1rem] font-extrabold text-[#1F6B3D]">{i + 1}</span>
+            {text}
+          </li>
+        ))}
+      </ol>
+      <div className="mt-auto pt-5">
         {signinCode ? (
           <Button href={openAppHref(signinCode)} fullPageLoad size="lg" className="min-h-[64px] w-full rounded-[32px] text-[1.25rem]" track="pay:open_app_gift">
             {G.claimed.open}
@@ -220,4 +242,9 @@ function Claimed({ signinCode }: { signinCode: string | null }) {
       </div>
     </div>
   );
+}
+
+/** The first step: a new account opens signed in; an existing one goes straight to its workouts. */
+function copyFirstStep(existing: boolean): string {
+  return existing ? "פותחים את האפליקציה ונכנסים ישר לאימון" : "פותחים את האפליקציה, בלי טלפון ובלי קוד";
 }

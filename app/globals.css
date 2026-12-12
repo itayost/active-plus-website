@@ -290,7 +290,8 @@ summary,
    answers. Fields stay selectable. Pinch-zoom is untouched (see app/layout). */
 html:has([data-funnel-root]) {
   /* The questionnaire's ground, in one place so a light-blue ground can be tried (owner, 2026-12-04). */
-  --funnel-ground: #f3f5f9;
+  /* Warm cream, as the reference quiz the owner chose (owner, 2026-12-12; was #f3f5f9). */
+  --funnel-ground: #fcfaf4;
   /* The first page's look (owner, 2026-12-04), as tokens: the brand colours are still open. */
   --entry-ground: #0e1e3c;
   --entry-accent: #8be0a4;
@@ -307,14 +308,17 @@ html:has([data-funnel-root]) {
 */
 [data-funnel-root] {
   --funnel-title-font: var(--font-heebo), system-ui, sans-serif;
-  --q-ink: #0e1e3c;
-  --q-muted: #5a6478;
-  --q-card: #ffffff;
-  --q-radius: 18px;
-  --q-shadow: 0 1px 2px rgb(14 30 60 / 0.05), 0 10px 28px rgb(14 30 60 / 0.07);
-  --q-selected: #0e1e3c;
-  --q-tile: #eef1f6;
-  --q-track: rgb(14 30 60 / 0.1);
+  /* Warm and quiet (owner, 2026-12-12, after the reference quiz): dark brown ink, outlined
+     cards on the cream ground with no shadow, the brand green only for the choice and the button. */
+  --q-ink: #24190f;
+  --q-muted: #6e655b;
+  --q-card: #fffdf8;
+  --q-line: #e9e2d4;
+  --q-radius: 20px;
+  --q-shadow: none;
+  --q-selected: #237a47;
+  --q-tile: #f3eee3;
+  --q-track: rgb(36 25 15 / 0.1);
 }
 [data-funnel-root] :is(a, button, label, summary, [role="button"]) {
   -webkit-tap-highlight-color: transparent;

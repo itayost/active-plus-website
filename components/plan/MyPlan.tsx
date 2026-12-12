@@ -6,7 +6,8 @@ import WorkoutCta from "@/components/plan/WorkoutCta";
 import Button from "@/components/ui/Button";
 import { LockIcon } from "@/components/ui/icons";
 import { PAYMENT_PATH } from "@/lib/funnel/constants";
-import { useTasterEnding } from "@/lib/payment/use-ending";
+import { giftCopyFor, giftStepLabel } from "@/lib/payment/gift";
+import { useGiftWording, useTasterEnding } from "@/lib/payment/use-ending";
 import { readPlanInputs, restorePendingPayment, type PlanInputs } from "@/lib/funnel/storage";
 import { isPressable, tapHaptic } from "@/lib/haptics";
 import { curve, curveAt, PLAN_DAYS, PLAN_LINES, smoothPath, targetDate } from "@/lib/plan/twenty-eight";
@@ -22,6 +23,7 @@ const toPlans = () => window.location.assign(PAYMENT_PATH);
 export default function MyPlan({ gift = false, taster: tasterGiven = false, preview = false }: { gift?: boolean; taster?: boolean; preview?: boolean }) {
   const ending = useTasterEnding(tasterGiven, preview);
   const taster = ending ?? tasterGiven;
+  const wording = useGiftWording();
   // Read after mount: sessionStorage does not exist on the server.
   const [inputs, setInputs] = useState<PlanInputs | null | undefined>(undefined);
   const [date, setDate] = useState("");
@@ -54,7 +56,7 @@ export default function MyPlan({ gift = false, taster: tasterGiven = false, prev
       }}
     >
       <div className="gutter-x flex w-full max-w-[560px] flex-col pt-[max(2rem,env(safe-area-inset-top))] md:shadow-lift-2">
-        <JourneySteps current={0} className="mb-5" gift={gift} taster={taster} />
+        <JourneySteps current={0} className="mb-5" gift={gift} taster={taster} giftStep={giftStepLabel(wording ?? "gift")} />
         <h1 className="font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
           {name === undefined ? (
             "\u00A0"
@@ -79,9 +81,9 @@ export default function MyPlan({ gift = false, taster: tasterGiven = false, prev
 
         <ProgressChart date={date} shortDate={shortDate} />
 
-        <div className={`pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 ${gift ? "mt-auto" : ""} ${ending === undefined ? "invisible" : ""}`}>
+        <div className={`pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 ${gift ? "mt-auto" : ""} ${ending === undefined || wording === undefined ? "invisible" : ""}`}>
           {gift ? (
-            <WorkoutCta onClick={toPlans} label={taster ? "לאימון שלי" : "ל-7 ימים מתנה"} />
+            <WorkoutCta onClick={toPlans} label={taster ? "לאימון שלי" : giftCopyFor(wording ?? "gift").cta} />
           ) : (
             <>
               <Button size="lg" className="min-h-[64px] w-full rounded-[32px] text-[1.25rem]" onClick={toPlans}>
