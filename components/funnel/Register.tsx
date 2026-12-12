@@ -94,10 +94,12 @@ type PhoneProps = {
    * one. Omitted in the funnel and the checkout, which create the account.
    */
   existingOnly?: boolean;
+  /** The name typed on the screen before, put in the title. */
+  name?: string;
 };
 
 /** The phone the code is sent to: register's second screen, and the account page's sign-in. */
-export function PhoneStep({ gender, initialPhone, onSent, onBusy, existingOnly = false }: PhoneProps) {
+export function PhoneStep({ gender, initialPhone, onSent, onBusy, existingOnly = false, name }: PhoneProps) {
   const [phone, setPhone] = useState(initialPhone);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -192,7 +194,7 @@ export function PhoneStep({ gender, initialPhone, onSent, onBusy, existingOnly =
                 <CheckIcon className="h-9 w-9" />
               </span>
             </span>
-            <StepTitle>{C.phoneTitle}</StepTitle>
+            <StepTitle>{name?.trim() ? C.phoneTitleNamed.replace("{name}", name.trim()) : C.phoneTitle}</StepTitle>
             <Subtitle text={C.phoneSubtitle} className="mx-auto" />
           </div>
           <div className="mt-7">
@@ -253,7 +255,7 @@ export default function Register({ view, gender, name, onNameChange, onName, onC
     void loadBrowserSupabase();
   }, []);
   if (view.sub === "phone") {
-    return <PhoneStep gender={gender} initialPhone={view.phone} onSent={onCodeSent} onBusy={onBusy} />;
+    return <PhoneStep gender={gender} name={name} initialPhone={view.phone} onSent={onCodeSent} onBusy={onBusy} />;
   }
   return <NameStep gender={gender} name={name} onChange={onNameChange} onSubmit={onName} />;
 }

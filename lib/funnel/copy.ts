@@ -338,13 +338,15 @@ export const COPY = {
     nameError: "השם חייב להכיל לפחות 2 תווים",
     // Owner, 2026-11-15: "יותר ממיר ומשכנע לשים את מספר הטלפון". The phone opens the plan just built.
     phoneTitle: "התוכנית שלך מוכנה",
-    phoneSubtitle: "נשלח לך קוד ב-SMS כדי לפתוח אותה",
+    /** With the name just typed (owner, 2026-12-12: short, no extra lines): "אפי, התוכנית שלך מוכנה". */
+    phoneTitleNamed: "{name}, התוכנית שלך מוכנה",
+    phoneSubtitle: "לאן לשלוח לך אותה?",
     /** One quiet line under the field, in place of the lock line and the footer. */
     phoneTrust: ["מאובטח", "ללא התחייבות"],
     phoneLabel: "מספר טלפון",
     phonePlaceholder: { fem: "הקלידי מספר טלפון", masc: "הקלידו מספר טלפון" } as Gendered,
     phoneSecure: "הפרטים שלך מאובטחים",
-    phoneCta: "שלחו לי קוד",
+    phoneCta: "שלחו לי את התוכנית",
     phoneFooter: "לוקח פחות מדקה • ללא התחייבות",
     /*
       The spec's consent line, split so its two documents can be links:
@@ -354,8 +356,8 @@ export const COPY = {
     */
     consent: {
       lead: {
-        fem: "בלחיצה על \"שלחו לי קוד\" אני מאשרת את",
-        masc: "בלחיצה על \"שלחו לי קוד\" אני מאשר את",
+        fem: "בלחיצה אני מאשרת את",
+        masc: "בלחיצה אני מאשר את",
       } as Gendered,
       terms: "תנאי השימוש",
       and: "ו",
