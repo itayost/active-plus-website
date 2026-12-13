@@ -4,8 +4,8 @@ import { COPY } from "@/lib/funnel/copy";
 import { endingOf, TASTER_COPY } from "@/lib/payment/gift";
 
 describe("endingOf", () => {
-  it("shows the free workout while the office's switch is on, the plans while it is off", () => {
-    expect(endingOf(true)).toEqual({ gift: true, taster: true });
+  it("gives the 7 days while the office's switch is on (2026-12-13), the plans while it is off", () => {
+    expect(endingOf(true)).toEqual({ gift: true, taster: false });
     expect(endingOf(false)).toEqual({ gift: false, taster: false });
   });
   it("lets a local preview pick either ending", () => {

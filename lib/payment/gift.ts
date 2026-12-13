@@ -100,10 +100,11 @@ export const TASTER_COPY = {
 } as const;
 
 /**
- * The ending while the office's gift switch is on (owner, 2026-12-02): one workout in the app, not
- * the 7 days, so no new gift is claimed. false brings the 7 days back.
+ * The ending while the office's gift switch is on. One workout in the app (owner, 2026-12-02), then
+ * half and half with the 7 days (2026-12-03); from 2026-12-13 everyone gets the 7 days (owner: of 22
+ * offered the 7 days 14 took them). true brings the one workout back, half and half (ENDING_SPLIT).
  */
-export const TASTER_ENDING = true;
+export const TASTER_ENDING = false;
 
 /** Which ending a page shows; a local preview (never in production) picks its own. */
 export function endingOf(giftOn: boolean, preview?: string): { gift: boolean; taster: boolean } {
