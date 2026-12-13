@@ -125,7 +125,7 @@ function QuestionStep({
 }
 
 type MultiKey = "training_goals" | "daily_challenges" | "training_barriers";
-type MultiQuestion = { key: MultiKey; title: Text; subtitle?: Text; options: readonly (Plain | GenderedOption)[] };
+type MultiQuestion = { key: MultiKey; title: Text; subtitle?: Text; options: readonly (Plain | GenderedOption | IconOption)[] };
 
 /** The goals question takes several answers too (owner, 2026-12-12); its list version is drawn by GoalsStep. */
 const GOALS_QUESTION: MultiQuestion = { key: "training_goals", ...COPY.goals };
@@ -185,7 +185,7 @@ const PHOTO_ADVANCE_MS = 450;
  */
 function GoalsStep({ state, actions }: { state: FunnelState; actions: StepActions }) {
   const variant = useGoalsVariant();
-  if (variant === "list") return <MultiQuestionStep question={GOALS_QUESTION} state={state} actions={actions} trainer />;
+  if (variant === "list") return <MultiQuestionStep question={GOALS_QUESTION} state={state} actions={actions} />;
   if (variant === "photo") return <GoalsPhotoStep actions={actions} />;
   return <div aria-hidden className="min-h-[60vh]" />;
 }
@@ -266,7 +266,7 @@ export function renderStep(state: FunnelState, actions: StepActions, sessionId: 
   if (step === "goals") return <GoalsStep state={state} actions={actions} />;
   const question = QUESTIONS[step];
   // The trainer stands beside two screens only, goals and this one (owner, 2026-12-12: "2-3 at most").
-  if (question) return <QuestionStep question={question} state={state} actions={actions} trainer={step === "frequency"} />;
+  if (question) return <QuestionStep question={question} state={state} actions={actions} />;
   const multi = MULTI_QUESTIONS[step];
   if (multi) return <MultiQuestionStep question={multi} state={state} actions={actions} />;
 

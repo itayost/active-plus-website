@@ -63,12 +63,12 @@ export const COPY = {
     // Several answers (owner, 2026-12-12).
     subtitle: "אימון מותאם אישית.\nאפשר לבחור כמה, ונבנה לך תוכנית סביבן",
     options: [
-      { value: "strength", label: "לחזק את השרירים" },
-      { value: "weight_loss", label: "לרדת במשקל" },
+      { value: "strength", label: "לחזק את השרירים", icon: "dumbbell" },
+      { value: "weight_loss", label: "לרדת במשקל", icon: "scale" },
       // Owner, 2026-12-12: took the place of "לשפר את הזיכרון והריכוז" (cognition), here and in both apps.
-      { value: "energy", fem: "להרגיש יותר אנרגטית", masc: "להרגיש יותר אנרגטי" },
-      { value: "flexibility_balance", label: "לשפר את הגמישות ושיווי המשקל" },
-    ] as readonly (Plain | GenderedOption)[],
+      { value: "energy", fem: "להרגיש יותר אנרגטית", masc: "להרגיש יותר אנרגטי", icon: "bolt" },
+      { value: "flexibility_balance", label: "לשפר את הגמישות ושיווי המשקל", icon: "stretch" },
+    ] as readonly IconOption[],
   },
   /** Web-only chrome around every step (the app draws its own). */
   chrome: {
