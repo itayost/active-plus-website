@@ -28,6 +28,54 @@ export function parseAppSignin(raw: string | null, now = Date.now()): AppSignin 
   }
 }
 
+/**
+ * The iPhone path (owner, 2026-12-13): the App Store carries no code to the app, so an iPhone
+ * opened from the store starts the questionnaire again and never reaches its account (0 of 6 from
+ * the site on Dec 12-13). Before the store it gets three steps instead: download, "משתמשים
+ * רשומים? לחצו כאן", and the phone it just verified here. Pure for tests.
+ */
+export function isAppleMobile(userAgent: string, platform = "", touchPoints = 0): boolean {
+  if (/iphone|ipad|ipod/i.test(userAgent)) return true;
+  // iPadOS Safari reports a Mac; only a touch screen tells it apart.
+  return platform === "MacIntel" && touchPoints > 1;
+}
+
+export function onAppleMobile(): boolean {
+  try {
+    return isAppleMobile(navigator.userAgent, navigator.platform, navigator.maxTouchPoints);
+  } catch {
+    return false;
+  }
+}
+
+/** An Israeli phone as the trainee types it in the app: 972546263267 or +972... -> 054-626-3267. */
+export function phoneForDisplay(phone: string | null | undefined): string | null {
+  const digits = String(phone ?? "").replace(/\D/g, "");
+  const local = digits.startsWith("972") ? `0${digits.slice(3)}` : digits;
+  if (!/^05\d{8}$/.test(local)) return null;
+  return `${local.slice(0, 3)}-${local.slice(3, 6)}-${local.slice(6)}`;
+}
+
+const PHONE_KEY = "ap.app.phone";
+
+export function rememberAppPhone(phone: string | null | undefined): void {
+  const shown = phoneForDisplay(phone);
+  if (!shown) return;
+  try {
+    sessionStorage.setItem(PHONE_KEY, shown);
+  } catch {
+    // Blocked storage: the steps still show, without the number.
+  }
+}
+
+export function storedAppPhone(): string | null {
+  try {
+    return phoneForDisplay(sessionStorage.getItem(PHONE_KEY));
+  } catch {
+    return null;
+  }
+}
+
 export function storedAppSignin(): AppSignin | null {
   try {
     return parseAppSignin(sessionStorage.getItem(KEY));
