@@ -27,6 +27,7 @@ export default function IphoneSteps({ title, signinCode }: { title: string; sign
     "פותחים אותה ולוחצים למטה על ״משתמשים רשומים? לחצו כאן״",
     phone ? `מקלידים את המספר ${phone} ואת הקוד שמגיע ב-SMS` : "מקלידים את מספר הטלפון ואת הקוד שמגיע ב-SMS",
   ];
+  if (signinCode) return <OneTap title={title} signinCode={signinCode} />;
   return (
     <div className="my-auto flex flex-col">
       <h1 className="text-center font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
@@ -54,6 +55,36 @@ export default function IphoneSteps({ title, signinCode }: { title: string; sign
             האפליקציה כבר אצלי, לפתוח
           </a>
         ) : null}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * With a sign-in code (owner, 2026-12-13: "one button, smooth and premium"): the button copies the
+ * code and opens the App Store; the app's first screen asks for one tap on "הדבק" and the trainee is
+ * in. The numbered steps stay for a visitor without a code.
+ */
+function OneTap({ title, signinCode }: { title: string; signinCode: string }) {
+  return (
+    <div className="my-auto flex flex-col items-center text-center">
+      <h1 className="font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
+        {title}
+      </h1>
+      <p className="mt-3 max-w-[22rem] text-[clamp(1.0625rem,4.6vw,1.1875rem)] font-bold leading-snug text-ink-soft">
+        מורידים את האפליקציה, פותחים אותה ולוחצים <span className="whitespace-nowrap text-green-deep">״הדבקה״</span>. נכנסים ישר, בלי קוד ובלי SMS.
+      </p>
+      <div className="mt-7 w-full">
+        <Button onClick={() => void goToStore(signinCode)} size="lg" className="min-h-[68px] w-full rounded-[34px] text-[1.3125rem] shadow-[0_10px_28px_rgb(31_107_61/0.28)]" track="pay:iphone_download">
+          להורדת האפליקציה
+        </Button>
+        <a
+          href={openAppHref(signinCode)}
+          data-track="pay:iphone_open_app"
+          className="mt-3 flex min-h-[60px] w-full items-center justify-center font-display text-[1.0625rem] font-bold text-green-deep underline underline-offset-4"
+        >
+          האפליקציה כבר אצלי, לפתוח
+        </a>
       </div>
     </div>
   );
