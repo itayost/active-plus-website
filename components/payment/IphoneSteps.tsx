@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Button from "@/components/ui/Button";
-import { downloadHref, openAppHref, storedAppPhone } from "@/lib/payment/app-signin";
+import { copySigninForApp, downloadHref, openAppHref, storedAppPhone } from "@/lib/payment/app-signin";
 
 /**
  * The iPhone's way into the app (owner, 2026-12-13). The App Store opens the new app with nothing
@@ -10,6 +10,15 @@ import { downloadHref, openAppHref, storedAppPhone } from "@/lib/payment/app-sig
  * "משתמשים רשומים? לחצו כאן" and the phone verified here. Shown before the store and again on the
  * way back. The words in quotes must stay the app's own (PetichaView loginRow).
  */
+/**
+ * The code goes on the clipboard inside the tap, before the store (owner, 2026-12-13): the app reads
+ * it on its first open and signs in by itself. The steps stay as the way in when it cannot.
+ */
+async function goToStore(signinCode: string | null): Promise<void> {
+  if (signinCode) await copySigninForApp(signinCode);
+  window.location.assign(downloadHref(signinCode));
+}
+
 export default function IphoneSteps({ title, signinCode }: { title: string; signinCode: string | null }) {
   const [phone, setPhone] = useState<string | null>(null);
   useEffect(() => setPhone(storedAppPhone()), []);
@@ -33,7 +42,7 @@ export default function IphoneSteps({ title, signinCode }: { title: string; sign
         ))}
       </ol>
       <div className="pt-6">
-        <Button href={downloadHref(signinCode)} fullPageLoad size="lg" className="min-h-[64px] w-full rounded-[32px] text-[1.25rem]" track="pay:iphone_download">
+        <Button onClick={() => void goToStore(signinCode)} size="lg" className="min-h-[64px] w-full rounded-[32px] text-[1.25rem]" track="pay:iphone_download">
           להורדה מה‑App Store
         </Button>
         {signinCode ? (

@@ -1,6 +1,7 @@
 "use client";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { CANONICAL_HOST } from "@/lib/domains";
 import { GENDER_FOR_PAYMENT } from "@/lib/funnel/storage";
 
 /**
@@ -139,6 +140,25 @@ export function downloadHref(code: string | null, gender: "female" | "male" | nu
   if (code) params.set("signin", code);
   if (gender) params.set("g", gender);
   return `/download?${params.toString()}`;
+}
+
+/**
+ * What an iPhone copies as it leaves for the App Store (owner, 2026-12-13): the store hands the new
+ * app nothing from the site, so the app reads this once on its first open and signs in with the code
+ * (iOS asks the trainee once to allow the paste). Pasted anywhere else it is only the download page.
+ */
+export function clipboardSigninText(code: string, gender: "female" | "male" | null = giftGender()): string {
+  return `https://${CANONICAL_HOST}${downloadHref(code, gender)}`;
+}
+
+/** Copies it inside the tap; a refused copy leaves the steps on screen as the way in. */
+export async function copySigninForApp(code: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(clipboardSigninText(code));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function openAppHref(code: string, gender: "female" | "male" | null = giftGender()): string {
