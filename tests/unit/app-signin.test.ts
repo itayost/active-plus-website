@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { downloadHref, openAppHref, parseAppSignin } from "@/lib/payment/app-signin";
+import { downloadHref, isAppleMobile, openAppHref, parseAppSignin, phoneForDisplay } from "@/lib/payment/app-signin";
 import { storeUrlFor } from "@/lib/store-link";
 
 const CODE = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJ_-12345";
@@ -33,5 +33,30 @@ describe("app sign-in after paying", () => {
     const params = new URLSearchParams(`signin=${CODE}&g=female`);
     expect(decodeURIComponent(storeUrlFor("android", params).split("referrer=")[1])).toBe(`signin=${CODE}&g=female`);
     expect(storeUrlFor("android", new URLSearchParams("g=other"))).not.toContain("g%3D");
+  });
+});
+
+describe("the iPhone steps", () => {
+  it("knows an iPhone, an iPad and an iPad that says Mac", () => {
+    expect(isAppleMobile("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)")).toBe(true);
+    expect(isAppleMobile("Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X)")).toBe(true);
+    expect(isAppleMobile("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "MacIntel", 5)).toBe(true);
+  });
+
+  it("leaves out Android and a real Mac", () => {
+    expect(isAppleMobile("Mozilla/5.0 (Linux; Android 14; SM-A566B)")).toBe(false);
+    expect(isAppleMobile("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "MacIntel", 0)).toBe(false);
+  });
+
+  it("shows the phone as the trainee types it in the app", () => {
+    expect(phoneForDisplay("972546263267")).toBe("054-626-3267");
+    expect(phoneForDisplay("+972546263267")).toBe("054-626-3267");
+    expect(phoneForDisplay("0546263267")).toBe("054-626-3267");
+  });
+
+  it("shows no number it cannot read", () => {
+    expect(phoneForDisplay(null)).toBeNull();
+    expect(phoneForDisplay("")).toBeNull();
+    expect(phoneForDisplay("97231234567")).toBeNull();
   });
 });

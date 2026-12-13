@@ -1,0 +1,51 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Button from "@/components/ui/Button";
+import { downloadHref, openAppHref, storedAppPhone } from "@/lib/payment/app-signin";
+
+/**
+ * The iPhone's way into the app (owner, 2026-12-13). The App Store opens the new app with nothing
+ * from the site, so the app shows its opening screen; the account is reached through its own
+ * "משתמשים רשומים? לחצו כאן" and the phone verified here. Shown before the store and again on the
+ * way back. The words in quotes must stay the app's own (PetichaView loginRow).
+ */
+export default function IphoneSteps({ title, signinCode }: { title: string; signinCode: string | null }) {
+  const [phone, setPhone] = useState<string | null>(null);
+  useEffect(() => setPhone(storedAppPhone()), []);
+  const steps = [
+    "מורידים את האפליקציה מה‑App Store",
+    "פותחים אותה ולוחצים למטה על ״משתמשים רשומים? לחצו כאן״",
+    phone ? `מקלידים את המספר ${phone} ואת הקוד שמגיע ב-SMS` : "מקלידים את מספר הטלפון ואת הקוד שמגיע ב-SMS",
+  ];
+  return (
+    <div className="my-auto flex flex-col">
+      <h1 className="text-center font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
+        {title}
+      </h1>
+      <p className="mt-3 text-center text-[1.0625rem] font-bold text-ink-soft">כך נכנסים אליו באייפון:</p>
+      <ol className="mt-5 grid gap-3">
+        {steps.map((text, i) => (
+          <li key={text} className="flex items-center gap-3 rounded-2xl bg-white px-3 py-3 text-[clamp(1rem,4.5vw,1.125rem)] font-bold leading-snug text-ink shadow-[0_4px_14px_rgb(20_60_40/0.07)]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E3F4E9] font-display text-[1.125rem] font-extrabold text-[#1F6B3D]">{i + 1}</span>
+            <span dir="rtl">{text}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="pt-6">
+        <Button href={downloadHref(signinCode)} fullPageLoad size="lg" className="min-h-[64px] w-full rounded-[32px] text-[1.25rem]" track="pay:iphone_download">
+          להורדה מה‑App Store
+        </Button>
+        {signinCode ? (
+          <a
+            href={openAppHref(signinCode)}
+            data-track="pay:iphone_open_app"
+            className="mt-3 flex min-h-[60px] w-full items-center justify-center rounded-[32px] border-2 border-green-deep bg-white/70 px-5 font-display text-[1.125rem] font-bold text-green-deep"
+          >
+            האפליקציה כבר אצלי, לפתוח
+          </a>
+        ) : null}
+      </div>
+    </div>
+  );
+}

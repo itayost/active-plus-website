@@ -6,12 +6,13 @@ import JourneySteps from "@/components/funnel/JourneySteps";
 import Otp from "@/components/funnel/Otp";
 import Register from "@/components/funnel/Register";
 import WorkoutCta from "@/components/plan/WorkoutCta";
+import IphoneSteps from "@/components/payment/IphoneSteps";
 import PaymentIncludes from "@/components/payment/PaymentIncludes";
 import Button from "@/components/ui/Button";
 import { ClipboardIcon, ClockIcon, HeartIcon, MindIcon, MovementIcon, StrengthIcon } from "@/components/ui/icons";
 import { loadSession, readPlanInputs } from "@/lib/funnel/storage";
 import { tapHaptic } from "@/lib/haptics";
-import { downloadHref, openAppHref, openAppOrStore, storedAppSignin } from "@/lib/payment/app-signin";
+import { downloadHref, onAppleMobile, openAppHref, openAppOrStore, storedAppSignin } from "@/lib/payment/app-signin";
 import { readPaymentGender } from "@/lib/payment/checkout";
 import type { GiftWording } from "@/lib/payment/ending-variant";
 import { claimGiftAndDownload, giftCopyFor, giftStepLabel, offerHeadingFor, TASTER_COPY, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
@@ -52,7 +53,7 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
   const wordingKnown = useGiftWording();
   const wording = wordingKnown ?? "gift";
   const G = taster ? TASTER_COPY : giftCopyFor(wording);
-  const [stage, setStage] = useState<"offer" | "claiming" | "verify" | "claimed">(previewClaimed && !taster ? "claimed" : "offer");
+  const [stage, setStage] = useState<"offer" | "claiming" | "verify" | "claimed" | "iphone">(previewClaimed && !taster ? "claimed" : "offer");
   // Signed out (the sign-in expired, or the page opened in another browser): the phone and its
   // code right here, as the paid checkout does, then the gift is claimed by itself (owner,
   // 2026-11-28: on an iPhone the button only said "צריך לאמת שוב את מספר הטלפון", with no way on).
@@ -73,9 +74,13 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
     const previewGoal = process.env.NODE_ENV !== "production" ? new URLSearchParams(window.location.search).get("goal") : null;
     const chosen = previewGoal ?? inputs?.goal;
     if (chosen && chosen in TASTER_COPY.goalBenefit) setGoal(chosen);
+    // Dev preview of the iPhone steps on any browser (never in production).
+    if (process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).get("iphone")) setStage("iphone");
     const kept = storedAppSignin();
     if (kept) {
       setSigninCode(kept.code);
+      // Back from the App Store: the iPhone steps again, not the offer.
+      if (onAppleMobile()) setStage("iphone");
       // The taster has one screen: its button opens the app (owner, 2026-12-02).
       // The 7 days use the same screen while the two are compared (owner, 2026-12-03).
     }
@@ -90,7 +95,8 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
       return;
     }
     setStage("claiming");
-    const failed = await claimGiftAndDownload(taster);
+    const iphone = onAppleMobile();
+    const failed = await claimGiftAndDownload(taster, !iphone);
     if (failed === "signed_out") {
       setPhoneView({ sub: "phone", phone: "" });
       setStage("verify");
@@ -100,7 +106,7 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
     } else {
       // The store opens over this page: coming back, the button is ready to open the app.
       setSigninCode(storedAppSignin()?.code ?? null);
-      setStage("offer");
+      setStage(iphone ? "iphone" : "offer");
     }
   };
 
@@ -113,8 +119,10 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
       style={{ background: "linear-gradient(180deg, #E4F4EA 0%, #EEF6F8 38%, #F7F9FC 100%)" }}
     >
       <div className="gutter-x flex w-full max-w-[560px] flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] md:shadow-lift-2">
-        <JourneySteps current={stage === "claimed" ? 2 : 1} className={`mb-5 ${wordingKnown === undefined ? "invisible" : ""}`} gift taster={taster} giftStep={giftStepLabel(wording)} />
-        {stage === "claimed" ? (
+        <JourneySteps current={stage === "claimed" || stage === "iphone" ? 2 : 1} className={`mb-5 ${wordingKnown === undefined ? "invisible" : ""}`} gift taster={taster} giftStep={giftStepLabel(wording)} />
+        {stage === "iphone" ? (
+          <IphoneSteps title={taster ? "האימון שלך מחכה באפליקציה" : `${G.claimed.title} ${G.claimed.titleGift}`} signinCode={signinCode} />
+        ) : stage === "claimed" ? (
           <Claimed signinCode={signinCode} wording={wording} level={level} />
         ) : stage === "verify" ? (
           <div>
