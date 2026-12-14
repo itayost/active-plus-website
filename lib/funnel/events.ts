@@ -54,6 +54,11 @@ export const ACTION_EVENTS = [
   "otp_resend_tap",
   "otp_edit_phone_tap",
   "otp_verified",
+  // Owner, 2026-12-14: the gift screen, per device (data.device: android, ios or desktop): the tap on
+  // the gift button, the gift claimed, and the hand-off to the store (Android and desktop go to /download).
+  "gift_claim_tap",
+  "gift_claimed",
+  "store_redirect",
   "questionnaire_answer",
 ] as const;
 

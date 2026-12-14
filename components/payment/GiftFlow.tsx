@@ -11,8 +11,9 @@ import PaymentIncludes from "@/components/payment/PaymentIncludes";
 import Button from "@/components/ui/Button";
 import { ClipboardIcon, ClockIcon, HeartIcon, MindIcon, MovementIcon, StrengthIcon } from "@/components/ui/icons";
 import { loadSession, readPlanInputs } from "@/lib/funnel/storage";
+import { trackFunnelEvent } from "@/lib/funnel/track";
 import { tapHaptic } from "@/lib/haptics";
-import { downloadHref, onAppleMobile, openAppHref, openAppOrStore, storedAppSignin } from "@/lib/payment/app-signin";
+import { deviceKind, downloadHref, onAppleMobile, openAppHref, openAppOrStore, storedAppSignin } from "@/lib/payment/app-signin";
 import { readPaymentGender } from "@/lib/payment/checkout";
 import type { GiftWording } from "@/lib/payment/ending-variant";
 import { claimGiftAndDownload, giftCopyFor, giftStepLabel, offerHeadingFor, TASTER_COPY, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
@@ -96,7 +97,11 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
     }
     setStage("claiming");
     const iphone = onAppleMobile();
-    const failed = await claimGiftAndDownload(taster, !iphone);
+    const device = deviceKind();
+    trackFunnelEvent(session.id, "gift_claim_tap", { device });
+    const failed = await claimGiftAndDownload(taster, !iphone, (at) =>
+      trackFunnelEvent(session.id, at === "claimed" ? "gift_claimed" : "store_redirect", { device }),
+    );
     if (failed === "signed_out") {
       setPhoneView({ sub: "phone", phone: "" });
       setStage("verify");
