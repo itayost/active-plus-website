@@ -13,10 +13,10 @@ import { ClipboardIcon, ClockIcon, HeartIcon, MindIcon, MovementIcon, StrengthIc
 import { loadSession, readPlanInputs } from "@/lib/funnel/storage";
 import { trackFunnelEvent } from "@/lib/funnel/track";
 import { tapHaptic } from "@/lib/haptics";
-import { deviceKind, downloadHref, onAppleMobile, openAppHref, openAppOrStore, storedAppSignin } from "@/lib/payment/app-signin";
+import { deviceKind, downloadHref, onAppleMobile, openAppHref, openAppOrStore, storedAppPhone, storedAppSignin } from "@/lib/payment/app-signin";
 import { readPaymentGender } from "@/lib/payment/checkout";
 import type { GiftWording } from "@/lib/payment/ending-variant";
-import { claimGiftAndDownload, giftCopyFor, giftStepLabel, offerHeadingFor, TASTER_COPY, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
+import { claimGiftAndDownload, giftCopyFor, sendAppLinkToPhone, giftStepLabel, offerHeadingFor, TASTER_COPY, type GiftError, wasExistingAccount } from "@/lib/payment/gift";
 import { useGiftWording } from "@/lib/payment/use-ending";
 
 type Props = {
@@ -54,7 +54,7 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
   const wordingKnown = useGiftWording();
   const wording = wordingKnown ?? "gift";
   const G = taster ? TASTER_COPY : giftCopyFor(wording);
-  const [stage, setStage] = useState<"offer" | "claiming" | "verify" | "claimed" | "iphone">(previewClaimed && !taster ? "claimed" : "offer");
+  const [stage, setStage] = useState<"offer" | "claiming" | "verify" | "claimed" | "iphone" | "desktop">(previewClaimed && !taster ? "claimed" : "offer");
   // Signed out (the sign-in expired, or the page opened in another browser): the phone and its
   // code right here, as the paid checkout does, then the gift is claimed by itself (owner,
   // 2026-11-28: on an iPhone the button only said "צריך לאמת שוב את מספר הטלפון", with no way on).
@@ -77,6 +77,11 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
     if (chosen && chosen in TASTER_COPY.goalBenefit) setGoal(chosen);
     // Dev preview of the iPhone steps on any browser (never in production).
     if (process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).get("iphone")) setStage("iphone");
+    // Dev preview of the computer screen (never in production).
+    if (process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).get("desktop")) {
+      setLinkState("sent");
+      setStage("desktop");
+    }
     const kept = storedAppSignin();
     if (kept) {
       setSigninCode(kept.code);
@@ -86,6 +91,14 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
       // The 7 days use the same screen while the two are compared (owner, 2026-12-03).
     }
   }, []);
+
+  const [linkState, setLinkState] = useState<"sending" | "sent" | "limit" | "failed">("sending");
+  const sendLink = async () => {
+    setLinkState("sending");
+    const result = await sendAppLinkToPhone();
+    setLinkState(result);
+    trackFunnelEvent(session.id, "app_link_sms", { device: "desktop", result });
+  };
 
   const claim = async () => {
     tapHaptic();
@@ -99,8 +112,11 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
     const iphone = onAppleMobile();
     const device = deviceKind();
     trackFunnelEvent(session.id, "gift_claim_tap", { device });
-    const failed = await claimGiftAndDownload(taster, !iphone, (at) =>
-      trackFunnelEvent(session.id, at === "claimed" ? "gift_claimed" : "store_redirect", { device }),
+    const failed = await claimGiftAndDownload(
+      taster,
+      !iphone,
+      (at) => trackFunnelEvent(session.id, at === "claimed" ? "gift_claimed" : "store_redirect", { device }),
+      device === "desktop",
     );
     if (failed === "signed_out") {
       setPhoneView({ sub: "phone", phone: "" });
@@ -108,6 +124,10 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
     } else if (failed) {
       setError(failed);
       setStage("offer");
+    } else if (device === "desktop") {
+      // A computer has no store: the link goes to the phone they verified (owner, 2026-12-14).
+      setStage("desktop");
+      void sendLink();
     } else {
       // The store opens over this page: coming back, the button is ready to open the app.
       setSigninCode(storedAppSignin()?.code ?? null);
@@ -125,7 +145,9 @@ export default function GiftFlow({ previewClaimed = false, taster = false }: Pro
     >
       <div className="gutter-x flex w-full max-w-[560px] flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] md:shadow-lift-2">
         <JourneySteps current={stage === "claimed" || stage === "iphone" ? 2 : 1} className={`mb-5 ${wordingKnown === undefined ? "invisible" : ""}`} gift taster={taster} giftStep={giftStepLabel(wording)} />
-        {stage === "iphone" ? (
+        {stage === "desktop" ? (
+          <DesktopLink state={linkState} onResend={() => void sendLink()} />
+        ) : stage === "iphone" ? (
           <IphoneSteps title={taster ? "האימון שלך מחכה באפליקציה" : `${G.claimed.title} ${G.claimed.titleGift}`} signinCode={signinCode} />
         ) : stage === "claimed" ? (
           <Claimed signinCode={signinCode} wording={wording} level={level} />
@@ -260,4 +282,47 @@ function Claimed({ signinCode, wording, level }: { signinCode: string | null; wo
 /** The first step: a new account opens signed in; an existing one goes straight to its workouts. */
 function copyFirstStep(existing: boolean): string {
   return existing ? "פותחים את האפליקציה ונכנסים ישר לאימון" : "פותחים את האפליקציה, בלי טלפון ובלי קוד";
+}
+
+/** A computer: the gift is claimed and the download link is on its way to the visitor's phone. */
+function DesktopLink({ state, onResend }: { state: "sending" | "sent" | "limit" | "failed"; onResend: () => void }) {
+  const [phone, setPhone] = useState<string | null>(null);
+  useEffect(() => setPhone(storedAppPhone()), []);
+  const line =
+    state === "sending"
+      ? "שולחים לכם הודעה עם הקישור..."
+      : state === "sent"
+        ? `שלחנו הודעה עם קישור להורדה${phone ? ` למספר ${phone}` : " לטלפון שלכם"}`
+        : state === "limit"
+          ? "כבר שלחנו כמה הודעות היום. אפשר לחפש את ההודעה האחרונה בטלפון."
+          : "לא הצלחנו לשלוח הודעה כרגע. אפשר לנסות שוב.";
+  return (
+    <div className="flex flex-1 flex-col">
+      <h1 className="font-display text-[clamp(1.875rem,1.5rem+1.4vw,2.375rem)] font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
+        המתנה שלך מחכה <span className="inline-block text-[#1F6B3D]">בטלפון</span>
+      </h1>
+      <p role="status" className="mt-5 rounded-2xl bg-white px-4 py-4 text-[1.125rem] font-bold leading-snug text-ink shadow-[0_4px_14px_rgb(20_60_40/0.07)]">
+        {line}
+      </p>
+      <ol className="mt-4 grid gap-2">
+        {["פותחים את ההודעה בטלפון", "מורידים את האפליקציה", "נכנסים עם אותו מספר טלפון, והאימון הראשון מחכה"].map((text, i) => (
+          <li key={text} className="flex items-center gap-3 rounded-2xl bg-white px-3 py-2 text-[1.0625rem] font-bold leading-snug text-ink shadow-[0_4px_14px_rgb(20_60_40/0.07)]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E3F4E9] font-display text-[1rem] font-extrabold text-[#1F6B3D]">{i + 1}</span>
+            {text}
+          </li>
+        ))}
+      </ol>
+      <div className="mt-auto pt-5">
+        {state === "failed" || state === "sent" ? (
+          <button
+            type="button"
+            onClick={onResend}
+            className="flex min-h-[60px] w-full items-center justify-center rounded-[32px] border-2 border-green-deep bg-white/70 px-5 font-display text-[1.125rem] font-bold text-green-deep"
+          >
+            {state === "failed" ? "לנסות שוב" : "לא הגיע? שליחה חוזרת"}
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
 }

@@ -59,6 +59,8 @@ export const ACTION_EVENTS = [
   "gift_claim_tap",
   "gift_claimed",
   "store_redirect",
+  // The download link sent by SMS from a computer (data.result: sent, limit or failed).
+  "app_link_sms",
   "questionnaire_answer",
 ] as const;
 

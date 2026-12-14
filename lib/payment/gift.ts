@@ -179,7 +179,13 @@ export function wasExistingAccount(): boolean {
  * replaced by the gift page in history, so coming back to the site (an iPhone after the App
  * Store) lands on its "פתיחת האפליקציה" screen. Returns the error when it could not go on.
  */
-export async function claimGiftAndDownload(taster = false, goToStore = true, onClaimed?: (stage: "claimed" | "store") => void): Promise<GiftError | null> {
+export async function claimGiftAndDownload(
+  taster = false,
+  goToStore = true,
+  onClaimed?: (stage: "claimed" | "store") => void,
+  /** A computer: claim only. The link goes to the phone by SMS (sendAppLinkSms), so no code and no store. */
+  claimOnly = false,
+): Promise<GiftError | null> {
   const [{ loadSupabaseSession }, { createAppSignin, downloadHref, rememberAppPhone }] = await Promise.all([
     import("@/lib/supabase/lazy"),
     import("@/lib/payment/app-signin"),
@@ -198,6 +204,7 @@ export async function claimGiftAndDownload(taster = false, goToStore = true, onC
   onClaimed?.("claimed");
   // Read before createAppSignin forgets this page's session: the iPhone steps show the number.
   rememberAppPhone((await supabase.auth.getSession()).data.session?.user?.phone ?? null);
+  if (claimOnly) return null;
   const signin = await createAppSignin(supabase).catch(() => null);
   try {
     window.history.replaceState(null, "", "/payment");
@@ -209,4 +216,17 @@ export async function claimGiftAndDownload(taster = false, goToStore = true, onC
   onClaimed?.("store");
   window.location.assign(downloadHref(signin?.code ?? null));
   return null;
+}
+
+/**
+ * A computer: sends the download link to the visitor's own verified phone (the server reads the
+ * phone from the sign-in, three a day). True when the text was accepted for sending.
+ */
+export async function sendAppLinkToPhone(): Promise<"sent" | "limit" | "failed"> {
+  const { loadSupabaseSession } = await import("@/lib/supabase/lazy");
+  const supabase = await loadSupabaseSession();
+  if (!supabase) return "failed";
+  const { error, response } = await supabase.functions.invoke("sendAppLinkSms", { body: {} });
+  if (!error) return "sent";
+  return (error as { context?: Response }).context?.status === 429 || response?.status === 429 ? "limit" : "failed";
 }
