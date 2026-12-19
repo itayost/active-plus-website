@@ -1,4 +1,5 @@
 import { MAX_BODY_BYTES, parseFunnelEvent } from "@/lib/funnel/events";
+import { deviceOf } from "@/lib/pageviews/parse";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/request-ip";
 import { createServiceClient } from "@/lib/supabase";
@@ -55,13 +56,17 @@ export async function POST(request: Request) {
   const event = parseFunnelEvent(await readBody(request));
   if (!event) return done();
 
+  // Owner, 2026-12-19: the funnel needs the device to be read by phone kind and system. Worked out here from
+  // the user agent, which is never stored; the server's value wins over anything the page sent.
+  const { device, os } = deviceOf(request.headers.get("user-agent") ?? "");
+
   try {
     const { error } = await createServiceClient()
       .from("funnel_events")
       .insert({
         session_id: event.sessionId,
         step: event.step,
-        data: { ...event.data, funnel_version: FUNNEL_VERSION },
+        data: { ...event.data, device, os, funnel_version: FUNNEL_VERSION },
         client_platform: "web",
         client_version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "dev",
       });
