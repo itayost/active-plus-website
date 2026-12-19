@@ -179,7 +179,7 @@ export function wasExistingAccount(): boolean {
  * replaced by the gift page in history, so coming back to the site (an iPhone after the App
  * Store) lands on its "פתיחת האפליקציה" screen. Returns the error when it could not go on.
  */
-export async function claimGiftAndDownload(taster = false, goToStore = true): Promise<GiftError | null> {
+export async function claimGiftAndDownload(taster = false, goToStore = true, onClaimed?: (stage: "claimed" | "store") => void): Promise<GiftError | null> {
   const [{ loadSupabaseSession }, { createAppSignin, downloadHref, rememberAppPhone }] = await Promise.all([
     import("@/lib/supabase/lazy"),
     import("@/lib/payment/app-signin"),
@@ -195,6 +195,7 @@ export async function claimGiftAndDownload(taster = false, goToStore = true): Pr
   const existing = !result.ok && result.error === "not_eligible";
   if (!result.ok && !existing) return result.error;
   markExistingAccount(existing);
+  onClaimed?.("claimed");
   // Read before createAppSignin forgets this page's session: the iPhone steps show the number.
   rememberAppPhone((await supabase.auth.getSession()).data.session?.user?.phone ?? null);
   const signin = await createAppSignin(supabase).catch(() => null);
@@ -205,6 +206,7 @@ export async function claimGiftAndDownload(taster = false, goToStore = true): Pr
   }
   // An iPhone first sees how to get in from the store (the App Store carries no code).
   if (!goToStore) return null;
+  onClaimed?.("store");
   window.location.assign(downloadHref(signin?.code ?? null));
   return null;
 }

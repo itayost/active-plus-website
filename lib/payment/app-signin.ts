@@ -40,6 +40,16 @@ export function isAppleMobile(userAgent: string, platform = "", touchPoints = 0)
   return platform === "MacIntel" && touchPoints > 1;
 }
 
+/** Which device the gift screen is on, for the funnel only: a phone of either store, or anything else (a computer). */
+export function deviceKind(): "android" | "ios" | "desktop" {
+  try {
+    if (onAppleMobile()) return "ios";
+    return /android/i.test(navigator.userAgent) ? "android" : "desktop";
+  } catch {
+    return "desktop";
+  }
+}
+
 export function onAppleMobile(): boolean {
   try {
     return isAppleMobile(navigator.userAgent, navigator.platform, navigator.maxTouchPoints);
