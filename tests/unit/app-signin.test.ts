@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { downloadHref, isAppleMobile, openAppHref, parseAppSignin, phoneForDisplay } from "@/lib/payment/app-signin";
+import { clipboardSigninText, downloadHref, isAppleMobile, openAppHref, parseAppSignin, phoneForDisplay } from "@/lib/payment/app-signin";
 import { storeUrlFor } from "@/lib/store-link";
 
 const CODE = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJ_-12345";
@@ -58,5 +58,12 @@ describe("the iPhone steps", () => {
     expect(phoneForDisplay(null)).toBeNull();
     expect(phoneForDisplay("")).toBeNull();
     expect(phoneForDisplay("97231234567")).toBeNull();
+  });
+});
+
+describe("clipboardSigninText", () => {
+  it("is the full download link the iPhone app reads on its first open", () => {
+    expect(clipboardSigninText(CODE, null)).toBe(`https://peilimplus.co.il/download?utm_source=website&utm_medium=payment_success&signin=${CODE}`);
+    expect(clipboardSigninText(CODE, "male")).toBe(`https://peilimplus.co.il/download?utm_source=website&utm_medium=payment_success&signin=${CODE}&g=male`);
   });
 });
