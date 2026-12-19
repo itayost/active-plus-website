@@ -44,6 +44,20 @@ describe("POST /api/funnel-event", () => {
     expect(typeof insert.mock.calls[0][0].client_version).toBe("string");
   });
 
+  it("adds the device and system worked out from the user agent, and never stores the agent", async () => {
+    const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148";
+    await POST(
+      new Request("http://localhost/api/funnel-event", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-vercel-forwarded-for": nextIp(), "user-agent": iphone },
+        body: JSON.stringify({ ...valid, data: { gender: "male", os: "windows", device: "desktop" } }),
+      }),
+    );
+    const row = insert.mock.calls[0][0];
+    expect(row.data).toMatchObject({ gender: "male", device: "phone", os: "ios" });
+    expect(JSON.stringify(row)).not.toContain("iPhone");
+  });
+
   it("accepts the text/plain body sendBeacon may send", async () => {
     const res = await post(valid, { type: "text/plain;charset=UTF-8" });
     expect(res.status).toBe(204);
@@ -115,7 +129,7 @@ describe("POST /api/funnel-event", () => {
 
   it("strips PII keys before the insert", async () => {
     await post({ ...valid, data: { phone: "0501234567", name: "x", step: 1 } });
-    expect(insert.mock.calls[0][0].data).toEqual({ step: 1, funnel_version: "v2-web" });
+    expect(insert.mock.calls[0][0].data).toEqual({ step: 1, device: "desktop", os: "other", funnel_version: "v2-web" });
   });
 
   it("answers 204 and logs only the error code when the insert fails", async () => {
